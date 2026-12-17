@@ -14,6 +14,7 @@ import {
   type CoverageCockpitState,
 } from '../lib/coverageCockpit'
 import { LensLogo } from './LensLogo'
+import './CoverageCockpitV2.css'
 
 /**
  * Coverage Cockpit V2 — the first user-visible V2 surface (card DL-BRIDGE-01).
@@ -162,7 +163,7 @@ function CockpitProblem({ view, code }: { view: ProblemView; code?: string }) {
         </>
       }
     >
-      <section className="section-block" aria-labelledby={headingId}>
+      <section className="section-block cockpit-problem" aria-labelledby={headingId}>
         <span className="eyebrow">{view.eyebrow}</span>
         <h1 id={headingId}>{view.heading}</h1>
         {view.body}
@@ -246,7 +247,7 @@ function CockpitShell({ children, banner }: { children: ReactNode; banner: React
         </div>
       </header>
       <div className="demo-banner">{banner}</div>
-      <main>{children}</main>
+      <main className="cockpit-shell__main">{children}</main>
     </div>
   )
 }
@@ -318,31 +319,33 @@ export function CoverageCockpitV2({ state }: { state: CoverageCockpitState }) {
       <section className="section-block" aria-labelledby="cockpit-capability-heading">
         <h2 id="cockpit-capability-heading">Capability lifecycle</h2>
         <p>This table reports lifecycle state. Nothing on this surface transitions a capability.</p>
-        <table className="cockpit-capabilities">
-          <caption>Capability lifecycle — reported, never transitioned</caption>
-          <thead>
-            <tr>
-              <th scope="col">Capability</th>
-              <th scope="col">Lifecycle state</th>
-              <th scope="col">Purpose</th>
-              <th scope="col">Class ceiling</th>
-              <th scope="col">Required gates</th>
-              <th scope="col">Refusal state</th>
-            </tr>
-          </thead>
-          <tbody>
-            {state.capabilities.map((capability) => (
-              <tr key={capability.id}>
-                <th scope="row">{capability.id}</th>
-                <td data-testid={`lifecycle-${capability.id}`}>{capability.lifecycleState}</td>
-                <td>{capability.purposeCode}</td>
-                <td>{capability.classCeiling}</td>
-                <td>{capability.requiredGates.join(', ')}</td>
-                <td>{capability.refusalStatus}</td>
+        <div className="cockpit-table-wrap">
+          <table className="cockpit-capabilities">
+            <caption>Capability lifecycle — reported, never transitioned</caption>
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">Lifecycle state</th>
+                <th scope="col">Purpose</th>
+                <th scope="col">Class ceiling</th>
+                <th scope="col">Required gates</th>
+                <th scope="col">Refusal state</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {state.capabilities.map((capability) => (
+                <tr key={capability.id}>
+                  <th scope="row">{capability.id}</th>
+                  <td data-testid={`lifecycle-${capability.id}`}>{capability.lifecycleState}</td>
+                  <td>{capability.purposeCode}</td>
+                  <td>{capability.classCeiling}</td>
+                  <td>{capability.requiredGates.join(', ')}</td>
+                  <td>{capability.refusalStatus}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </CockpitShell>
   )
