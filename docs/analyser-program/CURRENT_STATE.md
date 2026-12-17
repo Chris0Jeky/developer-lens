@@ -24,8 +24,8 @@ active_slice: >-
   focus rings, touch heatmap/metric behaviour, reduced motion and efficiency) and #461
   (lower dashboard readability, focus states and coverage warning pluralization). The refresh
   changed no data, schema, authority, dependency, capability or privacy boundary. Twenty-six
-  open issues remain; none was closed or reopened by this UI work. Deployment for the #461
-  merge was still in progress when this snapshot was recorded and must be checked live.
+  open issues remain; none was closed or reopened by this UI work. Main Pages deployment for
+  the #461 merge also completed successfully (run 49989358049, updated 06:12:25Z).
 next_value_slice: >-
   Refresh live GitHub, then continue bounded UI/UX or maintenance slices without redoing the
   delivered V2, EvidenceDrawer, Atlas, dashboard or lower-dashboard work. Remaining trackers
@@ -80,9 +80,9 @@ operational_resume:
     found no Lab whyContract dependency; the generated ResearchPack, MethodTrial and
     ResearchFinding v1 artifacts were unchanged. Refresh Lab PRs/checks before any Lab action.
   next_selection: >-
-    Refresh live GitHub and check the #461 Pages deployment, then select a bounded task
-    from the ledger's remaining-work table or continue bounded UI/UX delivery. Preserve
-    #202's activation prerequisites and the release sign-off.
+    Refresh live GitHub, then select a bounded task from the ledger's remaining-work table
+    or continue bounded UI/UX delivery. Preserve #202's activation prerequisites and the
+    release sign-off.
 lab_delivery:
   repository: 'Chris0Jeky/developer-lens-lab'
   main_check: 'Lab main debbf0a6, observed 2026-10-29T02:58:17Z; no Lab proving claim, refresh before action.'
@@ -124,7 +124,7 @@ authority_and_boundary:
 exact_resume_point: >-
   Refresh main/base/head, open PRs, checks and review threads. At the recorded pre-docs
   snapshot Product main was e01c9344 (after #457-#461 merged) with 26 open issues and no
-  Product PR open; check the #461 Pages deployment live. Read this docs PR's own exact-head
+  Product PR open; its Pages deployment succeeded (run 49989358049). Read this docs PR's own exact-head
   evidenced closeout separately from the code-head runs above, then select a bounded task
   from the ledger's remaining-work table. Do not imply local execution of hosted tests or
   turn a native skip into protection proof. The stored endpoint remains off and #202 still
