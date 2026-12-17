@@ -1,0 +1,337 @@
+/* Coverage Cockpit V2 — local-only synthetic coverage surface.
+ * Absence is a styled coverage state, never a zero or a blank cell.
+ * The problem states keep the same visual language with a calm rose/gold caution tint. */
+
+.cockpit-shell__main {
+  padding-top: 34px;
+  padding-bottom: 72px;
+}
+
+.cockpit-shell__main .section-block {
+  margin-bottom: 34px;
+}
+
+.cockpit-shell__main .eyebrow {
+  margin-bottom: 14px;
+}
+
+.cockpit-shell__main h1 {
+  max-width: 900px;
+  margin: 0 0 18px;
+  color: #f5f3fb;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 590;
+  letter-spacing: -0.05em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.cockpit-shell__main h2 {
+  margin: 0 0 8px;
+  color: #f0eef8;
+  font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+  font-weight: 580;
+  letter-spacing: -0.03em;
+}
+
+.cockpit-shell__main .section-block > p {
+  max-width: 760px;
+  margin: 0 0 18px;
+  color: var(--text-muted);
+  line-height: 1.62;
+}
+
+.cockpit-shell__main code {
+  padding: 2px 6px;
+  border: 1px solid rgba(183, 155, 255, 0.2);
+  border-radius: 6px;
+  color: var(--violet-soft);
+  background: rgba(183, 155, 255, 0.075);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.86em;
+}
+
+.cockpit-problem {
+  position: relative;
+  max-width: 920px;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid rgba(255, 140, 163, 0.22);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 140, 163, 0.12), transparent 24rem),
+    radial-gradient(circle at 100% 100%, rgba(255, 209, 102, 0.08), transparent 22rem),
+    linear-gradient(145deg, rgba(24, 22, 39, 0.95), rgba(11, 13, 24, 0.94));
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.cockpit-problem::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 140, 163, 0.75), rgba(255, 209, 102, 0.55), transparent);
+  content: "";
+}
+
+.cockpit-problem .eyebrow {
+  color: #f3a8b8;
+}
+
+.cockpit-problem h1 {
+  max-width: 720px;
+  font-size: clamp(1.85rem, 3.8vw, 3rem);
+}
+
+.cockpit-problem p {
+  max-width: 720px;
+  margin: 0 0 14px;
+  color: #b8b6cb;
+  font-size: 1rem;
+  line-height: 1.66;
+}
+
+.cockpit-problem p:last-child {
+  display: inline-flex;
+  margin-top: 6px;
+  margin-bottom: 0;
+  padding: 8px 13px;
+  align-items: center;
+  border: 1px solid rgba(255, 140, 163, 0.28);
+  border-radius: 99px;
+  color: #f3a8b8;
+  background: rgba(255, 140, 163, 0.07);
+  font-size: 0.86rem;
+  gap: 8px;
+}
+
+.cockpit-problem p:last-child strong {
+  color: #ffe3e9;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.9em;
+  letter-spacing: 0.03em;
+}
+
+.cockpit-coverage {
+  display: grid;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  gap: 12px;
+}
+
+.cockpit-coverage__row {
+  --status-color: var(--text-soft);
+  --status-border: rgba(198, 207, 233, 0.22);
+  --status-bg: rgba(255, 255, 255, 0.045);
+  position: relative;
+  display: grid;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--status-color);
+  border-radius: 0 18px 18px 0;
+  background:
+    linear-gradient(90deg, var(--status-bg), rgba(255, 255, 255, 0.015) 42%),
+    rgba(10, 12, 22, 0.62);
+  grid-template-columns: minmax(180px, 0.62fr) minmax(0, 1.38fr);
+  gap: 10px 24px;
+}
+
+.cockpit-coverage__row[data-status='complete'] {
+  --status-color: var(--aqua);
+  --status-border: rgba(88, 230, 190, 0.3);
+  --status-bg: rgba(88, 230, 190, 0.075);
+}
+
+.cockpit-coverage__row[data-status='refused'],
+.cockpit-coverage__row[data-status='failed'] {
+  --status-color: var(--rose);
+  --status-border: rgba(255, 140, 163, 0.34);
+  --status-bg: rgba(255, 140, 163, 0.085);
+}
+
+.cockpit-coverage__row[data-status='unavailable'],
+.cockpit-coverage__row[data-status='stale'],
+.cockpit-coverage__row[data-status='truncated'] {
+  --status-color: var(--gold);
+  --status-border: rgba(255, 209, 102, 0.32);
+  --status-bg: rgba(255, 209, 102, 0.075);
+}
+
+.cockpit-coverage__row[data-status='restricted'],
+.cockpit-coverage__row[data-status='censored'] {
+  --status-color: var(--violet-soft);
+  --status-border: rgba(183, 155, 255, 0.32);
+  --status-bg: rgba(183, 155, 255, 0.08);
+}
+
+.cockpit-coverage__row[data-status='deleted'] {
+  --status-color: #a8b2c8;
+  --status-border: rgba(168, 178, 200, 0.28);
+  --status-bg: rgba(168, 178, 200, 0.06);
+}
+
+.cockpit-coverage__identity {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cockpit-coverage__status {
+  padding: 4px 9px;
+  border: 1px solid var(--status-border);
+  border-radius: 99px;
+  color: var(--status-color);
+  background: var(--status-bg);
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cockpit-coverage__identity strong {
+  color: #edeaf7;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cockpit-coverage__observed {
+  margin: 0;
+  align-self: start;
+  color: #d3d1e2;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.cockpit-coverage__facts {
+  display: grid;
+  margin: 4px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 18px;
+}
+
+.cockpit-coverage__facts dt {
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cockpit-coverage__facts dd {
+  margin: 3px 0 0;
+  color: #c6c4d6;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.cockpit-table-wrap {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(5, 7, 14, 0.32);
+  overflow-x: auto;
+}
+
+.cockpit-capabilities {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.cockpit-capabilities caption {
+  padding: 13px 16px 4px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.cockpit-capabilities th,
+.cockpit-capabilities td {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cockpit-capabilities thead th {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.66rem;
+  font-weight: 720;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cockpit-capabilities tbody th {
+  color: #edeaf7;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cockpit-capabilities td {
+  color: #c4c2d4;
+  line-height: 1.45;
+}
+
+.cockpit-capabilities td[data-testid^='lifecycle-'] {
+  color: var(--violet-soft);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.cockpit-capabilities tbody tr {
+  transition: background 140ms ease;
+}
+
+.cockpit-capabilities tbody tr:hover {
+  background: rgba(183, 155, 255, 0.05);
+}
+
+.cockpit-capabilities tbody tr:last-child th,
+.cockpit-capabilities tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cockpit-shell__main .section-block > [data-testid='cockpit-coverage-empty'] {
+  padding: 18px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+@media (max-width: 700px) {
+  .cockpit-shell__main {
+    padding-top: 22px;
+  }
+  .cockpit-coverage__row {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 8px;
+  }
+  .cockpit-coverage__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cockpit-problem {
+    padding: 22px 17px;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cockpit-capabilities tbody tr {
+    transition: none;
+  }
+}
