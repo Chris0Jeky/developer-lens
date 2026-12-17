@@ -2,6 +2,14 @@ import { Fragment, Suspense, lazy, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { EvidenceDrawer } from './EvidenceDrawer'
 import { AtlasTableScroll } from './AtlasTableScroll'
+import {
+  CohortBar,
+  FindingAtAGlance,
+  FractionMeter,
+  QuantileDumbbell,
+  ResidualStrip,
+  SensitivityBars,
+} from './IntegrationShapeAtlasVisuals'
 import { useIntegrationShapeEvidenceResolver } from '../lib/evidenceApiResolver'
 import {
   buildIntegrationShapePresentation,
@@ -75,7 +83,7 @@ function OutcomeBadge({ comparison }: { comparison: ComparisonResult }) {
 
 function Stage({ id, title, kicker, children }: { id: string; title: string; kicker: string; children: ReactNode }) {
   return (
-    <section className="atlas-stage" data-testid={id} aria-label={title}>
+    <section className="atlas-stage" data-testid={id} aria-label={title} id={id}>
       <div className="atlas-stage__head">
         <span className="atlas-stage__kicker">{kicker}</span>
         <h3>{title}</h3>
@@ -105,6 +113,8 @@ function DistributionStage({
   }
   const markIds: Record<number, string> = { 0.5: 'mark_p50_delta', 0.75: 'mark_p75_delta', 0.9: 'mark_p90_delta' }
   return (
+    <>
+    <QuantileDumbbell comparison={comparison} />
     <AtlasTableScroll label="Integration interval distribution">
     <table className="atlas-table" data-testid="atlas-distribution-table">
       <thead>
@@ -142,6 +152,7 @@ function DistributionStage({
       </tfoot>
     </table>
     </AtlasTableScroll>
+    </>
   )
 }
 
@@ -163,6 +174,7 @@ function CountsStage({
   const excludedTotal = (result: MetricResult): number => result.counts.excluded.reduce((sum, entry) => sum + entry.count, 0)
   return (
     <div className="atlas-counts" data-testid="atlas-counts">
+      <CohortBar current={current} />
       <dl className="atlas-facts">
         <div>
           <dt>Eligible (current)</dt>
@@ -210,6 +222,9 @@ function CoverageStage({ current }: { current: MetricResult }) {
         <li key={entry.dimension} data-dimension={entry.dimension} data-limited={entry.limiting_reason !== null}>
           <span className="atlas-coverage__dim">{entry.dimension}</span>
           <span className="atlas-coverage__val">{entry.value === null ? '—' : `${Math.round(entry.value * 100)}%`}</span>
+          <span aria-hidden="true" className="atlas-coverage__track">
+            <i style={{ width: entry.value === null ? '0%' : `${Math.round(entry.value * 100)}%` }} />
+          </span>
           {entry.limiting_reason !== null && <span className="atlas-coverage__reason">{entry.limiting_reason}</span>}
         </li>
       ))}
@@ -260,7 +275,7 @@ function OutcomeTable({ outcomes }: { outcomes: readonly IntegrationShapeOutcome
             <Fragment key={row.key}>
               <tr data-outcome={comparison.outcome}>
                 <th scope="row">{row.label}</th>
-                <td>{comparison.matchedFraction === null ? '—' : `${Math.round(comparison.matchedFraction * 1000) / 10}%`}</td>
+                <td><FractionMeter comparison={comparison} /></td>
                 <td>{reading}</td>
               </tr>
               {comparison.outcome !== 'INCOMPARABLE' && (
@@ -280,6 +295,7 @@ function OutcomeTable({ outcomes }: { outcomes: readonly IntegrationShapeOutcome
                           </li>
                         ))}
                       </ul>
+                      {comparison.residual.length > 0 && <ResidualStrip residual={comparison.residual} />}
                       {comparison.residual.length > 0 && <ResidualList segments={comparison.residual} />}
                     </div>
                   </td>
@@ -305,6 +321,7 @@ export function IntegrationShapeAtlasPanel({ presentation }: { presentation: Int
     <article className="atlas-panel" data-testid="integration-shape-atlas">
       <header className="atlas-panel__head">
         <span className="atlas-panel__eyebrow">Analytical value slice · deterministic finding</span>
+        <h1 className="atlas-panel__title">Integration shape</h1>
         <p className="atlas-panel__observation" data-testid="atlas-observation">
           {finding.observation}
         </p>
@@ -318,6 +335,8 @@ export function IntegrationShapeAtlasPanel({ presentation }: { presentation: Int
           </span>
         </div>
       </header>
+
+      <FindingAtAGlance presentation={presentation} />
 
       <Stage id="stage-question" kicker="Question" title="What was asked">
         <p>{presentation.question}</p>
@@ -407,6 +426,7 @@ export function IntegrationShapeAtlasPanel({ presentation }: { presentation: Int
         <p data-testid="atlas-robustness" data-status={finding.robustness.status}>
           Robustness: <strong>{finding.robustness.status}</strong>.
         </p>
+        <SensitivityBars presentation={presentation} />
         <AtlasTableScroll label="Integration shape sensitivity checks">
         <table className="atlas-table" data-testid="atlas-sensitivity">
           <caption>{presentation.sensitivity.label}: open pull requests added at their observed lower bound.</caption>
