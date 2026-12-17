@@ -6287,3 +6287,63 @@ activation, and the stored Phase E endpoint remains unwired/default off.
 **Resume.** Refresh live GitHub before acting on this snapshot. The UI refresh closed no open
 issue; remaining trackers keep their existing scopes. Continue with bounded mission-delivery
 UI/UX or maintenance slices while preserving the release and activation gates above.
+
+### Follow-on closeout and UI polish (PR #462 docs closeout, PRs #463-#466)
+
+The UI refresh was recorded by documentation PR #462 (head `8412a22`, merge
+`fb825d802b4bf9a1477788ab81bde8016f0d1b29`; Pages deploy
+[run 49991257763](https://github.com/Chris0Jeky/developer-lens/actions/runs/49991257763)
+succeeded at 06:25:34Z). Four more UI-only pull requests then closed the remaining presentation
+gaps. None changed data, schema, payload, authority, dependency, capability or privacy
+boundaries, and none closed or reopened an issue.
+
+| PR | Head | Merge | Hosted proof |
+|---|---|---|---|
+| #463 Wrapped chapter polish and Share Studio layout/typography | `04d6d61` | `39e701e5451947be0ec5c82d273c639d32a6cb3a` | Prove [run 49991531109](https://github.com/Chris0Jeky/developer-lens/actions/runs/49991531109/job/154096098419); pointer [run 49991531039](https://github.com/Chris0Jeky/developer-lens/actions/runs/49991531039/job/154096097736) |
+| #464 Method Trial route visual refresh | `c6437e1` | `d0629d7c93d5c31926e7ef8777c7516228e597e1` | Prove [run 49992276632](https://github.com/Chris0Jeky/developer-lens/actions/runs/49992276632/job/154098561500); pointer [run 49992276593](https://github.com/Chris0Jeky/developer-lens/actions/runs/49992276593/job/154098560648) |
+| #465 Mobile journey labels and route-link polish | `51fb851` | `ebc520dcdc1fe8d36496e7b69c4379272ef032cf` | Prove [run 49992855858](https://github.com/Chris0Jeky/developer-lens/actions/runs/49992855858/job/154100423959); pointer [run 49992855734](https://github.com/Chris0Jeky/developer-lens/actions/runs/49992855734/job/154100422349) |
+| #466 Coverage Cockpit V2 state styling | `a5f0cd7` | `2bb1dd63ddfdceed559dfb73f6304bfdc3428f08` | Prove [run 49993661409](https://github.com/Chris0Jeky/developer-lens/actions/runs/49993661409/job/154103054062); pointer [run 49993661454](https://github.com/Chris0Jeky/developer-lens/actions/runs/49993661454/job/154103053611) |
+
+Delivered surfaces and safeguards:
+
+- **#463 (`App.css`, `WrappedExperience.tsx`, `ShareStudio.tsx`)** — Wrapped replaces its two
+  viewport-blur circles with radial-gradient fields, adds an outlined chapter numeral watermark
+  (`data-chapter-index`, hidden on mobile), raises the smallest chapter, reveal, map and footer
+  text, adds focus rings and stops star twinkle under reduced motion. Share Studio becomes a
+  fixed-header grid where the centred preview and the long control column scroll independently
+  on desktop (single-column scroll below 1100px, full-screen sheet at 780px), adds a live-preview
+  meta row, a slow orbit/dot animation with reduced-motion fallback, and readable control,
+  card and boundary typography.
+- **#464 (`MethodTrialRoute.css` only)** — ambient gradients, verdict pill, sample stat cards,
+  per-role method accents, scorecard table surface, softly glowing timeline strokes and legend
+  chips, outcome-tinted gates and claims, styled reproducibility disclosure, focus rings and
+  reduced-motion rules.
+- **#465 (`App.css` only)** — mobile journey labels stay on one line; Sources route links get a
+  readable 12px padded pill hover/focus treatment; the share launcher label rises to 11px.
+- **#466 (`CoverageCockpitV2.css` new, `CoverageCockpitV2.tsx` minimal hooks)** — the previously
+  unstyled route now has styled problem/refusal cards (rose/gold caution tint, refusal-code
+  pill), status-tinted coverage-state rows for all ten statuses with a responsive facts grid,
+  and a rounded, horizontally scrollable capability-lifecycle table. Only class hooks, a CSS
+  import and a wrapper around the existing table were added; copy, projection, data and
+  contracts are unchanged.
+
+Local qualification per PR: narrow Vitest runs (`WrappedExperience` + `ShareStudio` + `App`:
+14 tests; `MethodTrialRoute`: 7; `App` + `JourneyNav`: 11; `CoverageCockpitV2`: 15), `npm run lint`,
+`npm run build` and `npm run verify:context` passed. Headless Chrome screenshots verified Wrapped
+chapters/reveal and mobile, Share Studio desktop/mobile, the Method Trial route desktop/mobile,
+the mobile journey bar, the `V2_UNAVAILABLE` cockpit problem state desktop/mobile, and the
+cockpit ready state desktop via a throwaway scripted fetch mock (no fixture committed). The local
+Windows `npm run check` remains non-green for the 12 pre-existing failures in FR-121; the hosted
+Ubuntu Node 24 Prove runs above are the full-gate proof.
+
+Deployments: `39e701e5` deploy run 49992340056 succeeded at 06:31:52Z; `d0629d7c` deploy run
+49992878819 was cancelled (superseded, not failed); `ebc520dc` deploy run 49993243725 succeeded
+at 06:38:16Z. The `2bb1dd63` deploy run 49994154369 was still in progress when this snapshot was
+written and must be checked live before any deployed-public claim. Live state after these merges:
+26 open issues and 0 open PRs; no issue was modified. Release boundaries are unchanged:
+`Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c)` blocks tagging, #202 gates activation, and the
+stored Phase E endpoint remains unwired/default off.
+
+**Resume.** Refresh live GitHub and check the `2bb1dd63` Pages deployment before acting on this
+snapshot. Continue with bounded UI/UX or maintenance slices without redoing the delivered
+surfaces; keep the release and activation gates above.
