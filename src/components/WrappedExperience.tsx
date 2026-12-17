@@ -668,6 +668,7 @@ export function WrappedExperience({
             animate={reduceMotion ? { opacity: 1 } : 'center'}
             className="wrapped-story"
             custom={direction}
+            data-chapter-index={String(index + 1).padStart(2, '0')}
             drag={reduceMotion ? false : 'x'}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.12}

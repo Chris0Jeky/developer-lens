@@ -327,6 +327,10 @@ export function ShareStudio({ context, data, onClose, open }: ShareStudioProps) 
 
         <div className="share-studio__layout">
           <section className="share-preview" aria-label="Share card preview">
+            <div className="share-preview__meta">
+              <span>Live card preview</span>
+              <span>1200 × 630 · PNG / SVG</span>
+            </div>
             <div
               className="share-preview__card"
               style={
