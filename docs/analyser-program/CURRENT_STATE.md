@@ -6,34 +6,38 @@ completed-slice evidence and history.
 
 ```yaml
 updated: '2026-12-17'
-state_observed_at: '2026-12-17T06:10:01Z'
+state_observed_at: '2026-12-17T06:43:00Z'
 work_class: 'W1/W2 bounded UI/UX presentation improvements; approved W3 explanation-contract work'
-active_wave: 'UI/UX evidence-lab refresh closed; P0.5 release programme #200 remains owner-gated; bounded maintenance and #202 prerequisites'
-remote_refs_last_observed_at: '2026-12-17T06:10:01Z'
+active_wave: 'UI/UX presentation refresh and follow-on polish closed; P0.5 release programme #200 remains owner-gated; bounded maintenance and #202 prerequisites'
+remote_refs_last_observed_at: '2026-12-17T06:43:00Z'
 observation_semantics: >-
   These are timestamped coordinator observations, not perpetual current-head assertions.
   product_main records the already-observed merge before this handoff; it does not predict
   the commit that will publish these docs. Refresh live Git/GitHub before any action.
-product_main: 'e01c934422707078c3e80ff2c561399560709073'
+product_main: '2bb1dd63ddfdceed559dfb73f6304bfdc3428f08'
 lab_main: 'debbf0a6e6c419dbc1de8a057d1d729c28adc658'
 active_slice: >-
-  The 2026-12-17 UI/UX evidence-lab refresh merged five UI-only PRs on top of the 2026-10-29
-  maintenance closeout: #457 (V2 evidence lab hero, prism and story path), #458
-  (EvidenceDrawer slide-over styling), #459 (Integration Shape Atlas at-a-glance visuals and
-  styling, including the stable-pointer repair), #460 (dashboard hero visuals, readability,
-  focus rings, touch heatmap/metric behaviour, reduced motion and efficiency) and #461
-  (lower dashboard readability, focus states and coverage warning pluralization). The refresh
-  changed no data, schema, authority, dependency, capability or privacy boundary. Twenty-six
-  open issues remain; none was closed or reopened by this UI work. Main Pages deployment for
-  the #461 merge also completed successfully (run 49989358049, updated 06:12:25Z).
+  After the 2026-12-17 UI/UX evidence-lab refresh (#457-#461), documentation PR #462 recorded
+  its closeout and four follow-on UI-only PRs closed the remaining presentation gaps: #463
+  (Wrapped chapter polish, radial-gradient atmosphere, watermark numerals, focus/reduced-motion
+  and Share Studio fixed-header independent scrolling with readable typography), #464 (Method
+  Trial route gradients, verdict pill, sample cards, timeline glow, gates and disclosure
+  styling), #465 (single-line mobile journey labels, padded route-link hover pills, share
+  launcher label size) and #466 (previously unstyled Coverage Cockpit V2 problem, coverage-state
+  and capability-lifecycle surfaces plus scrollable table wrapper). No data, payload, schema,
+  authority, dependency, capability or privacy boundary changed. Twenty-six open issues remain;
+  none was closed or reopened by this work. Pages deployments for #457-#466 succeeded (the
+  #464 run was cancelled as superseded by #465's successful deployment; the #466 merge deploy
+  run 49994154369 succeeded at 06:44:51Z).
 next_value_slice: >-
   Refresh live GitHub, then continue bounded UI/UX or maintenance slices without redoing the
-  delivered V2, EvidenceDrawer, Atlas, dashboard or lower-dashboard work. Remaining trackers
-  keep their explicit scopes, including #189 MethodTrialView hardening, #397 deployed-public
-  pointer qualification, #222 Windows proving helpers, #371 label revision and the larger
-  #200/#201/#202/#203/#204/#430 programmes. Keep native Windows/Dev Drive proof gaps explicit.
-  Published v1 bytes remain frozen; any contract effect requires producer/consumer coordination
-  or a new versioned path. Re-create release preparation through #298 only after
+  delivered V2, EvidenceDrawer, Atlas, dashboard,
+  lower-dashboard, Wrapped, Share Studio, Method Trial, navigation or Cockpit styling work.
+  Remaining trackers keep their explicit scopes, including #189 MethodTrialView hardening, #397
+  deployed-public pointer qualification, #222 Windows proving helpers, #371 label revision and
+  the larger #200/#201/#202/#203/#204/#430 programmes. Keep native Windows/Dev Drive proof gaps
+  explicit. Published v1 bytes remain frozen; any contract effect requires producer/consumer
+  coordination or a new versioned path. Re-create release preparation through #298 only after
   Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c).
 blockers: >-
   Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c) remains the sole tag-blocking owner gate.
@@ -54,9 +58,11 @@ blockers: >-
 last_verified_checks: >-
   The 2026-12-17 UI refresh passed exact-head hosted Prove runs for #457 (run 49984805010),
   #458 (run 49984934434), #459 (run 49985566562 on repair head 7e45e83), #460 (run
-  49987833543) and #461 (run 49988878955), plus the Atlas pointer smoke for each. Narrow
-  local Vitest commands passed per PR (12, 44, 32, 17 and 10 tests respectively), with
-  `npm run lint` and `npm run build`; the #461 head tree also passed local
+  49987833543), #461 (run 49988878955), #462 docs closeout (run 49990221225), #463 (run
+  49991531109), #464 (run 49992276632), #465 (run 49992855858) and #466 (run 49993661409),
+  plus the Atlas pointer smoke for each code PR. Local narrow Vitest commands passed per PR
+  (12, 44, 32, 17, 10, 14, 7, 11 and 15 tests respectively), with `npm run lint`,
+  `npm run build` and `npm run verify:context`; the #461 head tree also passed local
   `build:showcase` and all six native pointer sequences in `atlasPointerSmoke.mjs dist`.
   The local Windows `npm run check` is not green because of 12 pre-existing environment-
   specific failures in four unrelated suites, recorded as FR-121; hosted Ubuntu Node 24 runs
@@ -70,19 +76,20 @@ operational_resume:
   consumer: 'The next Product/Lab coordinator.'
   question: 'What is landed, parked, unproved, owner-gated, and agent-executable?'
   product_state: >-
-    At 06:10:01 UTC Product main was e01c9344 with 26 open issues and zero open PRs, before
-    this documentation PR. Five UI-only refresh PRs (#457-#461) were merged on top of the
-    2026-10-29 maintenance closeout; no open issue was changed by them. This observed
-    predecessor is not the future documentation merge. Refresh live state before acting.
+    At 06:43:00 UTC Product main was 2bb1dd63 with 26 open issues and zero open PRs, before
+    this documentation PR. Documentation closeout #462 and follow-on UI PRs #463-#466 were
+    merged on top of the #457-#461 refresh and the 2026-10-29 maintenance closeout; no open
+    issue was changed by them. This observed predecessor is not the future documentation
+    merge. Refresh live state before acting.
   lab_state: >-
     Lab independently advanced to debbf0a6 with zero open PRs after Lab PR #202 merged.
     This product campaign made no Lab changes and claims no Lab proving run. The earlier product consumer-inventory review
     found no Lab whyContract dependency; the generated ResearchPack, MethodTrial and
     ResearchFinding v1 artifacts were unchanged. Refresh Lab PRs/checks before any Lab action.
   next_selection: >-
-    Refresh live GitHub, then select a bounded task from the ledger's remaining-work table
-    or continue bounded UI/UX delivery. Preserve #202's activation prerequisites and the
-    release sign-off.
+    Refresh live GitHub, then select a bounded task from the ledger's remaining-work table or
+    continue bounded UI/UX delivery without redoing the delivered surfaces. Preserve #202's
+    activation prerequisites and the release sign-off.
 lab_delivery:
   repository: 'Chris0Jeky/developer-lens-lab'
   main_check: 'Lab main debbf0a6, observed 2026-10-29T02:58:17Z; no Lab proving claim, refresh before action.'
@@ -123,14 +130,14 @@ authority_and_boundary:
 
 exact_resume_point: >-
   Refresh main/base/head, open PRs, checks and review threads. At the recorded pre-docs
-  snapshot Product main was e01c9344 (after #457-#461 merged) with 26 open issues and no
-  Product PR open; its Pages deployment succeeded (run 49989358049). Read this docs PR's own exact-head
-  evidenced closeout separately from the code-head runs above, then select a bounded task
-  from the ledger's remaining-work table. Do not imply local execution of hosted tests or
-  turn a native skip into protection proof. The stored endpoint remains off and #202 still
-  gates activation. Do not revive the old release/prepare-product-v0.1.0-20260818 branch;
-  #298 owns fresh preparation after Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c).
-  No tag, release or package publication is authorized before that sign-off; existing
-  verified synthetic showcase publication remains within
-  Chris0Jeky/developer-lens::HUMAN_TODO.md::q-4.
+  snapshot Product main was 2bb1dd63 (after #457-#466 merged) with 26 open issues and no
+  Product PR open; its Pages deployment succeeded (run 49994154369, updated 06:44:51Z). Read
+  this docs PR's own exact-head evidenced closeout separately from the code-head runs above,
+  then select a bounded task from the ledger's remaining-work table.
+  Do not imply local execution of hosted tests or turn a native skip into protection proof.
+  The stored endpoint remains off and #202 still gates activation. Do not revive the old
+  release/prepare-product-v0.1.0-20260818 branch; #298 owns fresh preparation after
+  Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c). No tag, release or package publication
+  is authorized before that sign-off; existing verified synthetic showcase publication
+  remains within Chris0Jeky/developer-lens::HUMAN_TODO.md::q-4.
 ```
