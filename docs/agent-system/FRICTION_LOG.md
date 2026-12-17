@@ -3013,3 +3013,14 @@ heading-bounded-retry enforcement remains selected; no new parser or structure i
 - **occurrences:** One new-file handoff in this campaign.
 - **task:** [Product #177](https://github.com/Chris0Jeky/developer-lens/issues/177), completed through [#451](https://github.com/Chris0Jeky/developer-lens/pull/451) and [#454](https://github.com/Chris0Jeky/developer-lens/pull/454), records the full replay-authority handoff and [exact-head hosted result](https://github.com/Chris0Jeky/developer-lens/actions/runs/40808431133/job/123233110498).
 - **promotion:** Retain the explicit full-payload/new-file check in this handoff. One occurrence does not justify a new repository-wide tool or policy layer.
+
+### FR-121 - Windows local full gate fails in unrelated suites
+
+- **first-seen:** 2026-12-17
+- **status:** `workaround-documented`
+- **symptom:** On this Windows host (Node 24.13.1), `npm run check` passes toolchain, lint, context and generated-artifact checks, then `vitest run` ends with 12 failures in four suites unrelated to the UI files under change: `scripts/fastUriNormalization.test.mjs` (4, encoded host octets keep uppercase), `server/storage/migration.test.ts` (6, mocked `link` rejections not observed), `server/storage/v3Restore.test.ts` (1, `EPERM` removing a temp directory) and `scripts/gitIndexMetadata.test.ts` (1, timeout under full-suite load). 2,522 tests passed, 21 skipped.
+- **impact:** The declared local aggregate command cannot be called green on this host, so local narrow tests plus hosted exact-head proof were used for the PRs #457-#461 UI refresh.
+- **workaround:** Each PR ran its narrow Vitest command touching the changed components, `npm run lint`, `npm run build`, headless Chrome screenshots, and the hosted `Prove the pull request` gate on Ubuntu Node 24; the final tree also passed local `build:showcase` and all six native pointer sequences via `scripts/atlasPointerSmoke.mjs dist`. No test was skipped, weakened or rewritten to hide the local failures.
+- **occurrences:** One full `npm run check` invocation on this host during the UI refresh campaign; the four failing suites were not modified.
+- **task:** [Product #222](https://github.com/Chris0Jeky/developer-lens/issues/222) retains bounded Windows proving helpers and runner-capability disposition.
+- **promotion:** Keep local Windows results distinct from hosted full-gate proof; investigate these four suites only when a Windows proof task is selected, with the hosted green run as the comparison baseline.

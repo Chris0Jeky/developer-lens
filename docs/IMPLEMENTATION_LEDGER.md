@@ -6236,3 +6236,55 @@ activation task prerequisites still govern real use. Release tagging remains blo
 only after the sign-off. The publishing PR records this documentation change's own exact-head
 gate and reviews, separately from the code-head receipts above. The recorded main remains an
 observed predecessor; refresh live state before acting.
+
+## 2026-12-17 - UI/UX evidence-lab refresh (PRs #457-#461)
+
+Five UI-only pull requests refreshed the product's presentation surfaces after the maintenance
+closeout. No data, schema, authority, dependency, capability or privacy boundary changed; every
+surface stayed synthetic/showcase or derived from existing presentation data, and no protected
+data was inspected.
+
+| PR | Head | Merge | Hosted proof |
+|---|---|---|---|
+| #457 V2 evidence lab hero, prism and story path | `6d68606` | `ebb61203e43026a4c64d47eff8876faf9cd4accc` | Prove [run 49984805010](https://github.com/Chris0Jeky/developer-lens/actions/runs/49984805010/job/154074215559); pointer [run 49984804969](https://github.com/Chris0Jeky/developer-lens/actions/runs/49984804969/job/154074215719) |
+| #458 EvidenceDrawer slide-over styling | `31f29d3` | `dd151db98e97856106fc25c512b67d383b12ec7d` | Prove [run 49984934434](https://github.com/Chris0Jeky/developer-lens/actions/runs/49984934434/job/154074629135); pointer [run 49984934461](https://github.com/Chris0Jeky/developer-lens/actions/runs/49984934461/job/154074628584) |
+| #459 Integration Shape Atlas at-a-glance visuals and styling | `7e45e83` | `f1db997492403d21b55ab94b5f9c036688b11e62` | Initial pointer [run 49985070688](https://github.com/Chris0Jeky/developer-lens/actions/runs/49985070688) failed on a moving mark target; repair removed the panel entrance transform and hover translation. Prove [run 49985566562](https://github.com/Chris0Jeky/developer-lens/actions/runs/49985566562/job/154076697377) and pointer [run 49985566566](https://github.com/Chris0Jeky/developer-lens/actions/runs/49985566566/job/154076697776) passed on `7e45e83`. |
+| #460 dashboard hero, readability, focus, touch and efficiency polish | `e9a53ec` | `52bb911f9514c67152374f00ad10674a7d580757` | Prove [run 49987833543](https://github.com/Chris0Jeky/developer-lens/actions/runs/49987833543/job/154084043512); pointer [run 49987833535](https://github.com/Chris0Jeky/developer-lens/actions/runs/49987833535/job/154084042939) |
+| #461 lower dashboard readability, focus states and coverage copy | `23b5b61` | `e01c934422707078c3e80ff2c561399560709073` | Prove [run 49988878955](https://github.com/Chris0Jeky/developer-lens/actions/runs/49988878955/job/154087442432); pointer [run 49988878949](https://github.com/Chris0Jeky/developer-lens/actions/runs/49988878949/job/154087441860) |
+
+Delivered surfaces and safeguards:
+
+- `V2Demo.css` scopes an evidence-lab hero, animated CSS/SVG prism, glass panels, story-path rail
+  and reduced-motion fallbacks; tested copy, list structure and privacy wording stayed intact.
+- `EvidenceDrawer.css` styles the previously unstyled claim inspector, including focusable close
+  control, fact grid, layer badges, edge-group cards, disclosure toggles and mobile full width.
+- `IntegrationShapeAtlasVisuals.tsx` adds decorative `aria-hidden` charts (quantile dumbbell,
+  cohort bar, matched-fraction meter, residual strip, diverging sensitivity bars) around the
+  canonical tables, regions, marks and outcome-honesty text; Atlas marks keep stable rects for
+  the native pointer smoke.
+- Dashboard passes raise microcopy contrast and size, restore focus-visible rings, keep the chart
+  legend on mobile, make the heatmap horizontally scrollable with coarse-pointer cell sizes,
+  turn the touch metric explanation into a persistent block, respect reduced motion in
+  `InsightStack`, replace the repainted viewport spotlight with a composited rAF-driven layer,
+  replace large blur filters with radial gradients, and pluralize the single coverage warning.
+
+Local qualification per PR: narrow Vitest commands passed (12 tests #457; 44 #458; 32 #459;
+7 files/17 tests #460; 2 files/10 tests #461), along with `npm run lint` and `npm run build`.
+Headless Chrome screenshots verified the V2, Atlas, drawer and dashboard surfaces at desktop
+1440x900 and mobile 390x844. On the #461 head tree (`23b5b61`, based on `52bb911`), local
+`npm run build:showcase` (including privacy verification) and `node scripts/atlasPointerSmoke.mjs
+dist` passed all six native C0 pointer sequences (3 at 1280, 3 at 390) with drawer visibility
+checks. The local Windows host `npm run check` is not green because of 12 pre-existing
+environment-specific failures in four unrelated suites (recorded as FR-121); the hosted Ubuntu
+Node 24 `Prove the pull request` runs above are the full-gate proof for these merges.
+
+Live issue state after the merges: 26 open issues and 0 open PRs (all queue-position labels
+preserved); UI work did not close or reopen any issue. Main Pages deployments for `ebb6120`,
+`dd151db`, `f1db997` and `52bb911` succeeded; the `e01c934` deployment was still in progress at
+this handoff and must be checked live. Release boundaries are unchanged:
+`Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c)` still blocks tagging, #202 still gates
+activation, and the stored Phase E endpoint remains unwired/default off.
+
+**Resume.** Refresh live GitHub before acting on this snapshot. The UI refresh closed no open
+issue; remaining trackers keep their existing scopes. Continue with bounded mission-delivery
+UI/UX or maintenance slices while preserving the release and activation gates above.
