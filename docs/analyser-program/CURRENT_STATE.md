@@ -26,12 +26,12 @@ active_slice: >-
   launcher label size) and #466 (previously unstyled Coverage Cockpit V2 problem, coverage-state
   and capability-lifecycle surfaces plus scrollable table wrapper). No data, payload, schema,
   authority, dependency, capability or privacy boundary changed. Twenty-six open issues remain;
-  none was closed or reopened by this work. Pages deployments for #457-#465 succeeded (the
-  #464 run was cancelled as superseded by #465's successful deployment); the #466 merge deploy
-  run 49994154369 was still in progress at this snapshot and must be checked live.
+  none was closed or reopened by this work. Pages deployments for #457-#466 succeeded (the
+  #464 run was cancelled as superseded by #465's successful deployment; the #466 merge deploy
+  run 49994154369 succeeded at 06:44:51Z).
 next_value_slice: >-
-  Refresh live GitHub and check the #466 Pages deployment, then continue bounded UI/UX or
-  maintenance slices without redoing the delivered V2, EvidenceDrawer, Atlas, dashboard,
+  Refresh live GitHub, then continue bounded UI/UX or maintenance slices without redoing the
+  delivered V2, EvidenceDrawer, Atlas, dashboard,
   lower-dashboard, Wrapped, Share Studio, Method Trial, navigation or Cockpit styling work.
   Remaining trackers keep their explicit scopes, including #189 MethodTrialView hardening, #397
   deployed-public pointer qualification, #222 Windows proving helpers, #371 label revision and
@@ -87,9 +87,9 @@ operational_resume:
     found no Lab whyContract dependency; the generated ResearchPack, MethodTrial and
     ResearchFinding v1 artifacts were unchanged. Refresh Lab PRs/checks before any Lab action.
   next_selection: >-
-    Refresh live GitHub and check the #466 Pages deployment, then select a bounded task from
-    the ledger's remaining-work table or continue bounded UI/UX delivery without redoing the
-    delivered surfaces. Preserve #202's activation prerequisites and the release sign-off.
+    Refresh live GitHub, then select a bounded task from the ledger's remaining-work table or
+    continue bounded UI/UX delivery without redoing the delivered surfaces. Preserve #202's
+    activation prerequisites and the release sign-off.
 lab_delivery:
   repository: 'Chris0Jeky/developer-lens-lab'
   main_check: 'Lab main debbf0a6, observed 2026-10-29T02:58:17Z; no Lab proving claim, refresh before action.'
@@ -131,9 +131,9 @@ authority_and_boundary:
 exact_resume_point: >-
   Refresh main/base/head, open PRs, checks and review threads. At the recorded pre-docs
   snapshot Product main was 2bb1dd63 (after #457-#466 merged) with 26 open issues and no
-  Product PR open; check the #466 Pages deployment live (run 49994154369 was in progress at
-  this snapshot). Read this docs PR's own exact-head evidenced closeout separately from the
-  code-head runs above, then select a bounded task from the ledger's remaining-work table.
+  Product PR open; its Pages deployment succeeded (run 49994154369, updated 06:44:51Z). Read
+  this docs PR's own exact-head evidenced closeout separately from the code-head runs above,
+  then select a bounded task from the ledger's remaining-work table.
   Do not imply local execution of hosted tests or turn a native skip into protection proof.
   The stored endpoint remains off and #202 still gates activation. Do not revive the old
   release/prepare-product-v0.1.0-20260818 branch; #298 owns fresh preparation after

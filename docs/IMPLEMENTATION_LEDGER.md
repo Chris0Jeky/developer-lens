@@ -6338,12 +6338,11 @@ Ubuntu Node 24 Prove runs above are the full-gate proof.
 
 Deployments: `39e701e5` deploy run 49992340056 succeeded at 06:31:52Z; `d0629d7c` deploy run
 49992878819 was cancelled (superseded, not failed); `ebc520dc` deploy run 49993243725 succeeded
-at 06:38:16Z. The `2bb1dd63` deploy run 49994154369 was still in progress when this snapshot was
-written and must be checked live before any deployed-public claim. Live state after these merges:
-26 open issues and 0 open PRs; no issue was modified. Release boundaries are unchanged:
+at 06:38:16Z; `2bb1dd63` deploy run 49994154369 succeeded at 06:44:51Z. Live state after these
+merges: 26 open issues and 0 open PRs; no issue was modified. Release boundaries are unchanged:
 `Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c)` blocks tagging, #202 gates activation, and the
 stored Phase E endpoint remains unwired/default off.
 
-**Resume.** Refresh live GitHub and check the `2bb1dd63` Pages deployment before acting on this
-snapshot. Continue with bounded UI/UX or maintenance slices without redoing the delivered
-surfaces; keep the release and activation gates above.
+**Resume.** Refresh live GitHub before acting on this snapshot. Continue with bounded UI/UX or
+maintenance slices without redoing the delivered surfaces; keep the release and activation
+gates above.
