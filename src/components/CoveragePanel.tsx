@@ -67,7 +67,8 @@ export function CoveragePanel({ meta }: { meta: DashboardMeta }) {
       {meta.warnings.length > 0 && (
         <details className="coverage-warnings">
           <summary>
-            <AlertTriangle size={15} aria-hidden="true" /> {meta.warnings.length} coverage notes
+            <AlertTriangle size={15} aria-hidden="true" /> {meta.warnings.length} coverage{' '}
+            {meta.warnings.length === 1 ? 'note' : 'notes'}
           </summary>
           <ul>
             {meta.warnings.map((warning) => (
