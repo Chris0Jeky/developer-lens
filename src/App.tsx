@@ -1,4 +1,12 @@
-import { Suspense, lazy, useCallback, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import {
   Activity,
   ArrowRight,
@@ -142,10 +150,30 @@ function DashboardApp() {
     setShareContext(null)
     showcaseRoute(publicDemoData, wrappedOpen ? 'story' : 'home')
   }, [publicDemoData, wrappedOpen])
+  // Coalesce pointer moves into one rAF write of the spotlight transform inputs, and skip the
+  // work entirely for touch or when motion is reduced (the spotlight is hidden then anyway).
+  const pointerFrame = useRef<number | null>(null)
+  const pointerTarget = useRef<HTMLDivElement | null>(null)
+  const pointerPosition = useRef({ x: 0, y: 0 })
+  useEffect(
+    () => () => {
+      if (pointerFrame.current !== null) window.cancelAnimationFrame(pointerFrame.current)
+    },
+    [],
+  )
   const followDashboardPointer = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'touch') return
-    event.currentTarget.style.setProperty('--spotlight-x', `${event.clientX}px`)
-    event.currentTarget.style.setProperty('--spotlight-y', `${event.clientY}px`)
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    pointerTarget.current = event.currentTarget
+    pointerPosition.current = { x: event.clientX, y: event.clientY }
+    if (pointerFrame.current !== null) return
+    pointerFrame.current = window.requestAnimationFrame(() => {
+      pointerFrame.current = null
+      const target = pointerTarget.current
+      if (!target) return
+      target.style.setProperty('--spotlight-x', `${pointerPosition.current.x}px`)
+      target.style.setProperty('--spotlight-y', `${pointerPosition.current.y}px`)
+    })
   }, [])
   const publicShowcase =
     data?.meta.privacy === 'public-demo' || import.meta.env.VITE_STATIC_DEMO === 'true'
@@ -154,6 +182,7 @@ function DashboardApp() {
     <div className="app" id="top" onPointerMove={followDashboardPointer}>
       <div className="ambient ambient--one" aria-hidden="true" />
       <div className="ambient ambient--two" aria-hidden="true" />
+      <div className="spotlight" aria-hidden="true" />
       <header className="app-header">
         <a className="brand-link" href="#top">
           <LensLogo />
