@@ -1699,7 +1699,7 @@ button.heatmap__cell:focus-visible {
 
 .language-method p {
   margin: 10px 0 0;
-  color: #626c82;
+  color: #8a93a8;
   line-height: 1.65;
 }
 
@@ -1715,9 +1715,10 @@ button.heatmap__cell:focus-visible {
   display: flex;
   margin-bottom: 18px;
   align-items: center;
-  gap: 22px;
-  color: #717a90;
-  font-size: 9px;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  color: #8e97ac;
+  font-size: 10.5px;
 }
 
 .signal-lab__guide span {
@@ -1780,9 +1781,10 @@ button.heatmap__cell:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  color: #788197;
-  font-size: 9px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: #949db1;
+  font-size: 10px;
   font-weight: 650;
   text-transform: uppercase;
 }
@@ -1794,8 +1796,8 @@ button.heatmap__cell:focus-visible {
 }
 
 .signal-card__topline span:last-child {
-  color: #5f687c;
-  font-size: 8px;
+  color: #8c95aa;
+  font-size: 9.5px;
 }
 
 .signal-card__value {
@@ -1814,44 +1816,50 @@ button.heatmap__cell:focus-visible {
 }
 
 .signal-card__value span {
-  color: #b9bdcb;
-  font-size: 12px;
+  color: #c5c8d4;
+  font-size: 13px;
   font-weight: 620;
 }
 
 .signal-card__context {
   margin: 17px 0 0;
-  color: #8f98ad;
-  font-size: 10px;
+  color: #a3abc0;
+  font-size: 11.5px;
   font-weight: 590;
 }
 
 .signal-card__meaning {
   min-height: 63px;
   margin: 18px 0 0;
-  color: #70798f;
-  font-size: 10px;
+  color: #8c95aa;
+  font-size: 11.5px;
   line-height: 1.65;
 }
 
 .signal-card__basis {
   margin-top: 18px;
-  color: #60697e;
-  font-size: 9px;
+  color: #858ea3;
+  font-size: 10px;
 }
 
 .signal-card details {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.055);
-  color: #626c82;
-  font-size: 9px;
+  color: #8c95aa;
+  font-size: 10.5px;
 }
 
 .signal-card summary {
-  color: #8d95a8;
+  color: #a9b1c4;
   cursor: pointer;
   font-weight: 620;
+}
+
+.signal-card summary:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--aqua);
+  outline-offset: 3px;
 }
 
 .signal-card details p {
@@ -1871,10 +1879,10 @@ button.heatmap__cell:focus-visible {
   min-height: 42px;
   padding: 0 23px;
   border-bottom: 1px solid var(--line);
-  color: #535d72;
-  font-size: 7px;
+  color: #7f899f;
+  font-size: 9.5px;
   font-weight: 750;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -1891,6 +1899,12 @@ button.heatmap__cell:focus-visible {
 .repo-row:hover,
 .repo-row:focus-within { background: rgba(255, 255, 255, 0.024); }
 
+.repo-row:focus-visible {
+  background: rgba(255, 255, 255, 0.024);
+  outline: 2px solid var(--aqua);
+  outline-offset: -2px;
+}
+
 .repo-row > span,
 .repo-row__identity > span {
   display: flex;
@@ -1900,8 +1914,8 @@ button.heatmap__cell:focus-visible {
 }
 
 .repo-row strong {
-  color: #ced1dc;
-  font-size: 10px;
+  color: #d6d9e2;
+  font-size: 12px;
   font-weight: 610;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1912,8 +1926,8 @@ button.heatmap__cell:focus-visible {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #626b81;
-  font-size: 8px;
+  color: #858ea3;
+  font-size: 10px;
 }
 
 .repo-row__identity {
@@ -1929,9 +1943,9 @@ button.heatmap__cell:focus-visible {
   place-items: center;
   border: 1px solid var(--line);
   border-radius: 7px;
-  color: #6a7489;
+  color: #8a94a9;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 7px;
+  font-size: 9px;
   font-style: normal;
 }
 
@@ -1945,21 +1959,33 @@ button.heatmap__cell:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  color: #5e687c;
+  color: #858ea3;
   background: rgba(255, 255, 255, 0.012);
-  font-size: 8px;
+  font-size: 10px;
 }
 
 .repo-ledger__footer button {
-  min-height: 32px;
-  padding: 7px 11px;
-  border: 1px solid rgba(183, 155, 255, 0.16);
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid rgba(183, 155, 255, 0.22);
   border-radius: 9px;
-  color: #a999d1;
-  background: rgba(183, 155, 255, 0.045);
+  color: #b7a7e0;
+  background: rgba(183, 155, 255, 0.055);
   cursor: pointer;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 680;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.repo-ledger__footer button:hover {
+  border-color: rgba(183, 155, 255, 0.42);
+  color: #e4dcf8;
+  background: rgba(183, 155, 255, 0.1);
+}
+
+.repo-ledger__footer button:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: 2px;
 }
 
 .dna-panel {
@@ -2012,13 +2038,13 @@ button.heatmap__cell:focus-visible {
 .dna-copy li {
   position: relative;
   padding-left: 16px;
-  color: #b7bbc9;
-  font-size: 9px;
+  color: #c5c9d5;
+  font-size: 11.5px;
 }
 
 .dna-copy li::before {
   position: absolute;
-  top: 3px;
+  top: 4px;
   left: 0;
   width: 6px;
   height: 6px;
@@ -2060,8 +2086,8 @@ button.heatmap__cell:focus-visible {
   display: flex;
   align-items: center;
   flex-direction: column;
-  color: #717b90;
-  font-size: 8px;
+  color: #8d97ad;
+  font-size: 9.5px;
   text-transform: uppercase;
 }
 
@@ -2087,8 +2113,8 @@ button.heatmap__cell:focus-visible {
   align-items: center;
   grid-template-columns: 8px 1fr auto;
   gap: 9px;
-  color: #7b8498;
-  font-size: 9px;
+  color: #939cb0;
+  font-size: 10.5px;
 }
 
 .theme-legend i {
@@ -2098,8 +2124,8 @@ button.heatmap__cell:focus-visible {
 }
 
 .theme-legend strong {
-  color: #b7bbc8;
-  font-size: 9px;
+  color: #cdd0db;
+  font-size: 10.5px;
   font-weight: 600;
 }
 
@@ -2130,8 +2156,8 @@ button.heatmap__cell:focus-visible {
 .change-stream__intro p {
   max-width: 335px;
   margin: 0;
-  color: #737c91;
-  font-size: 10px;
+  color: #8f98ad;
+  font-size: 11.5px;
   line-height: 1.7;
 }
 
@@ -2163,8 +2189,8 @@ button.heatmap__cell:focus-visible {
 }
 
 .change-stream__list strong {
-  color: #c8cbd6;
-  font-size: 10px;
+  color: #d3d6e0;
+  font-size: 12px;
   font-weight: 610;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2172,8 +2198,15 @@ button.heatmap__cell:focus-visible {
 }
 
 .change-stream__list small {
-  color: #60697d;
-  font-size: 8px;
+  color: #858ea3;
+  font-size: 10px;
+}
+
+.change-stream__item:focus-visible {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  outline: 2px solid var(--aqua);
+  outline-offset: -2px;
 }
 
 .pr-status {
@@ -2198,8 +2231,8 @@ button.heatmap__cell:focus-visible {
 }
 
 .change-stream__stats strong {
-  color: #7bcfb6;
-  font-size: 8px;
+  color: #88dcc4;
+  font-size: 9.5px;
   text-transform: capitalize;
 }
 
@@ -2219,8 +2252,8 @@ button.heatmap__cell:focus-visible {
 }
 
 .delivery-badge small {
-  color: #626b7f;
-  font-size: 8px;
+  color: #858ea3;
+  font-size: 10px;
 }
 
 .insights-section {
@@ -2232,12 +2265,12 @@ button.heatmap__cell:focus-visible {
   z-index: -1;
   top: 100px;
   left: 50%;
-  width: 70%;
-  height: 50%;
+  width: 78%;
+  height: 56%;
   border-radius: 50%;
-  background: rgba(116, 81, 196, 0.09);
+  background: radial-gradient(ellipse at center, rgba(116, 81, 196, 0.16), transparent 68%);
   content: "";
-  filter: blur(120px);
+  pointer-events: none;
   transform: translateX(-50%);
 }
 
@@ -2736,8 +2769,8 @@ button.heatmap__cell:focus-visible {
   display: flex;
   align-items: center;
   flex-direction: column;
-  color: #697287;
-  font-size: 7px;
+  color: #8b95ab;
+  font-size: 9.5px;
   text-transform: uppercase;
 }
 
@@ -2759,8 +2792,8 @@ button.heatmap__cell:focus-visible {
 .coverage-score p {
   max-width: 310px;
   margin: 0;
-  color: #788196;
-  font-size: 9px;
+  color: #8f98ad;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -2797,21 +2830,21 @@ button.heatmap__cell:focus-visible {
 .source-status--unavailable { color: #586177; }
 
 .coverage-sources strong {
-  color: #c7cad5;
-  font-size: 10px;
+  color: #d2d5df;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .coverage-sources p {
   margin: 4px 0 0;
-  color: #626b80;
-  font-size: 7px;
+  color: #858ea3;
+  font-size: 10px;
   line-height: 1.5;
 }
 
 .coverage-sources > div > span:last-child {
-  color: #848da1;
-  font-size: 9px;
+  color: #9da5b8;
+  font-size: 10.5px;
   font-weight: 620;
 }
 
@@ -2825,16 +2858,22 @@ button.heatmap__cell:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #ad9564;
+  color: #c2a870;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 10.5px;
+}
+
+.coverage-warnings summary:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--aqua);
+  outline-offset: 3px;
 }
 
 .coverage-warnings ul {
   margin: 14px 0 0;
   padding-left: 20px;
-  color: #6f788d;
-  font-size: 8px;
+  color: #8d96ab;
+  font-size: 10.5px;
   line-height: 1.7;
 }
 
@@ -2859,14 +2898,15 @@ button.heatmap__cell:focus-visible {
 }
 
 .privacy-contract strong {
-  color: #bcdacf;
-  font-size: 10px;
+  color: #c6e2d8;
+  font-size: 11.5px;
   font-weight: 630;
 }
 
 .privacy-contract span {
-  color: #677e78;
-  font-size: 8px;
+  color: #87a49c;
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .app-footer {
@@ -2882,8 +2922,9 @@ button.heatmap__cell:focus-visible {
 
 .app-footer p {
   margin: 0;
-  color: #5e677b;
-  font-size: 9px;
+  color: #838ca1;
+  font-size: 10.5px;
+  line-height: 1.55;
   text-align: center;
 }
 
@@ -2892,9 +2933,15 @@ button.heatmap__cell:focus-visible {
   align-items: center;
   justify-content: flex-end;
   gap: 7px;
-  color: #6a7387;
-  font-size: 8px;
+  color: #919aae;
+  font-size: 10px;
+  line-height: 1.5;
   text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.app-footer > a:hover {
+  color: var(--aqua);
 }
 
 .loading-state,
