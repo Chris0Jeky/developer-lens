@@ -21,6 +21,7 @@ import type {
   WhyWalkStep,
 } from '../../server/storage/whyResolver.js'
 import type { AnalyticReference } from '../../shared/findings.js'
+import './EvidenceDrawer.css'
 
 /**
  * Evidence Drawer — the universal claim inspector (card DL-UX-ED).
