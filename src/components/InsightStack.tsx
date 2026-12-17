@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, FlaskConical, Layers3 } from 'lucide-react'
 import type { Insight, InsightOrder } from '../../shared/types'
 
@@ -23,6 +23,7 @@ const ORDER_ICONS = {
 
 export function InsightStack({ insights }: { insights: Insight[] }) {
   const [filter, setFilter] = useState<'all' | InsightOrder>('all')
+  const reduceMotion = useReducedMotion()
   const visible = useMemo(
     () => (filter === 'all' ? insights : insights.filter((insight) => insight.order === filter)),
     [filter, insights],
@@ -77,10 +78,10 @@ export function InsightStack({ insights }: { insights: Insight[] }) {
           return (
             <motion.article
               className={`insight-card insight-card--${insight.order}`}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-60px' }}
-              transition={{ delay: Math.min(index, 5) * 0.055 }}
+              transition={reduceMotion ? { duration: 0 } : { delay: Math.min(index, 5) * 0.055 }}
               key={insight.id}
               tabIndex={0}
             >
