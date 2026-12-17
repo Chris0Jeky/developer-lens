@@ -2716,17 +2716,22 @@ button.heatmap__cell:focus-visible {
 
 .section-links > a {
   display: inline-flex;
+  padding: 6px 10px;
   align-items: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #a6afc2;
+  font-size: 12px;
   gap: 7px;
-  color: #9099ad;
-  font-size: 11px;
   text-decoration: none;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
 
 .section-links > a:hover,
 .section-links > a:focus-visible {
+  border-color: rgba(88, 230, 190, 0.16);
   color: var(--aqua);
+  background: rgba(88, 230, 190, 0.055);
 }
 
 .coverage-panel {
@@ -3733,7 +3738,7 @@ button.heatmap__cell:focus-visible {
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
   cursor: pointer;
   gap: 8px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 710;
   letter-spacing: 0.02em;
   transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease;
@@ -4534,8 +4539,9 @@ button.heatmap__cell:focus-visible {
   }
   .journey-nav a::after { display: none; }
   .journey-nav a[aria-current="location"] { background: rgba(183, 155, 255, 0.1); }
-  .journey-nav a strong { font-size: 10px; }
-  .journey-nav a span { font-size: 8px; }
+  .journey-nav a strong { font-size: 10px; letter-spacing: 0; white-space: nowrap; }
+  .journey-nav a span { font-size: 8px; letter-spacing: 0; white-space: nowrap; }
+  .journey-nav a[aria-current="location"] { color: var(--text); }
   .hero-section { grid-template-columns: 1fr 430px; gap: 30px; }
   .metric-grid { grid-template-columns: repeat(3, 1fr); }
   .metric-card:nth-child(3) { border-right: 0; }
