@@ -14,8 +14,8 @@ and §5 (A7 — cross-repository compatibility checking is mandatory).
 2. **Responsibility split** — product owns stable contracts, compatibility, release and default
    runtime; the lab owns experimental pipelines, research UIs, fixture producers, evaluation and
    E2E research flows.
-3. **Model routing** — the same table: flagship coordinator, Opus 5 low scout, Opus 5 high builder
-   and reviewer, Sonnet 4.6 high mechanic ([WORK_CLASSES.md](WORK_CLASSES.md)).
+3. **Model routing** — the same table: flagship coordinator, Opus 5.5 low scout, Opus 5.5 high builder
+   and reviewer, Opus 5.5 medium mechanic ([WORK_CLASSES.md](WORK_CLASSES.md)).
 4. **Risk tiers** — the same W0–W4 classes and the same mandatory-escalation list.
 5. **Queue vocabulary** — the same labels (`now`/`next`/`later`/`idea`/`agent-generated`/
    `owner-gated`/`human-action`/`product`/`lab`/`cross-repo`/`release`/`experimental`) and the same

@@ -24,7 +24,7 @@ after an already-verified merge; remove clean coordinator-owned worktrees; updat
 descriptions, topics or release notes; fix formatting and broken links; inventory dependencies;
 sweep post-merge comments.
 
-- **Route:** `dl-mechanic` (Sonnet 4.6 high) applies the writes; `dl-scout` may only propose them
+- **Route:** `dl-mechanic` (Opus 5.5 medium) applies the writes; `dl-scout` may only propose them
   (it is read-only by prompt); Governor Lite may own the lane.
 - **Codex route (clarified 2026-08-16):** when Sol/Terra delegates, native `gpt-5.6-luna` is
   preferred for paved, directly verifiable W1 child work. The coordinator retains the judgment
@@ -39,7 +39,7 @@ A contained CI or workflow gap with obvious acceptance criteria; a new context-v
 compatible dependency upgrade; an isolated bug fix under existing semantics; a packaging script;
 prompt-library or control-plane generation.
 
-- **Route:** `dl-implementer` (Opus 5 high) implements; `dl-reviewer` (Opus 5 high) reviews in a
+- **Route:** `dl-implementer` (Opus 5.5 high) implements; `dl-reviewer` (Opus 5.5 high) reviews in a
   **separate context**; the coordinator steps in only when the slice turns cross-cutting.
 - **Codex route (clarified 2026-08-16):** when Sol/Terra delegates, native `gpt-5.6-luna` is
   preferred for paved, directly verifiable W2 child work, including focused implementation, tests,
@@ -85,7 +85,7 @@ external account or legal decisions.
 | Scout | Opus 5, **low** effort | `.claude/agents/dl-scout.md` | Discovery, archaeology, large reads, GitHub inspection, inventory, comparison, idea mining. Its read-only property is prompt-enforced (it carries Bash for git/gh inspection), unlike the reviewer, which is read-only by construction |
 | Builder | Opus 5, **high** effort | `.claude/agents/dl-implementer.md` | One bounded implementation slice at a time |
 | Reviewer | Opus 5, **high** effort | `.claude/agents/dl-reviewer.md` | Fresh-context adversarial review, separate context from implementation |
-| Mechanic | Sonnet 4.6, **high** effort | `.claude/agents/dl-mechanic.md` | Deterministic sweeps only |
+| Mechanic | Opus 5.5, **medium** effort | `.claude/agents/dl-mechanic.md` | Deterministic sweeps only |
 
 Rules that bind the table:
 

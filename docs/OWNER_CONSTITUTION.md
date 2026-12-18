@@ -155,6 +155,11 @@ umbrella brand is a later owner choice (N6).
   including focused implementation, tests, and checks. Terra/Sol children are for genuinely
   judgment-heavy investigation or review, or for implementing an already-approved W3 design;
   architecture, contracts, methodology, and final decisions remain coordinator-owned.
+- **Estate model alignment (2026-12-18; A5 roles unchanged):** the estate retired Sonnet on
+  2026-12-06 and every Opus before 5.5, so the A5 Claude pins move up one version at the same
+  role: `dl-scout` Opus 5.5 low, `dl-implementer` and `dl-reviewer` Opus 5.5 high, and the
+  mechanic `dl-mechanic` Opus 5.5 medium (the estate's route for former Sonnet high work; Haiku
+  stays excluded here). Codex-side routing and the G4 boundary are unchanged by this note.
 - **A6 ideas:** all three modes (cheap capture, commissioned proposal, bounded exploratory
   branch); agent-generated ideas are labelled as such and pass an independent critic before
   promotion — protocol in [docs/agent-system/IDEA_PROTOCOL.md](agent-system/IDEA_PROTOCOL.md).
