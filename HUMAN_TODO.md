@@ -193,6 +193,14 @@ publication route remains active.
   route for arranging private contact. Publishing the dedicated monitored address remains an open
   q-10/release action. The q-10(c) five-minute aesthetic sign-off still blocks each release tag.
 
+## Owner inbox
+
+Generated from the agent-hq decision inbox, the only source for these items. Answer in the estate cockpit or in chat; agents regenerate the list with `py -3 scripts/decisions.py render --write <this file> --repo <id>` in agent-hq, never by hand.
+
+<!-- owner-inbox:begin (generated from agent-hq decisions; do not edit) -->
+No open owner decisions in the agent-hq inbox for this repository.
+<!-- owner-inbox:end -->
+
 ## Changelog
 
 - 2026-08-18 (constitution-v2 reconciliation): replaced q-6’s stale “seven genuinely open”
