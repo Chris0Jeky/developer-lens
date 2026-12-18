@@ -233,7 +233,7 @@ tests"), made concrete:
      rule binds.
 
    **Attempt cap.** Attempts across a family lineage — the original `candidate_id` plus every
-   successor admitted under (ii) — are capped at **three per lineage per tier** (law 11), and every
+   successor admitted under (ii) — are capped at **three per lineage per tier** (law 8), and every
    one of them consumes the **same family `m`**. The third failure records `rejected_for_now` on
    the lineage; only a reviewed new-evidence decision reopens it. (Corrected 2026-08-04: without
    carried family membership and a cap, per-wave families would reset `m` and void both the FDR
