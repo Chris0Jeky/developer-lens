@@ -35,21 +35,19 @@ Use the repository's tracked sources rather than caching project state in this s
 1. Prefer the first dependency-safe incomplete product slice in
    `docs/analyser-program/CURRENT_STATE.md`; the ledger is history, never the task source.
 2. State objective, owned paths, non-goals, acceptance behavior, rollback and focused checks.
-3. Start inline and fan out only for useful disjoint lanes. Native `gpt-5.6-luna` subagents are
-   generally available without defining custom agents; once Sol/Terra delegates, use Luna by
-   default for every clear, bounded, well-paved, directly verifiable lane, including focused
-   implementation, tests, checks, formatting, triage, extraction, and W1/W2 mechanical migrations
-   under an already-approved recipe, not migration design or W3 implementation. Set the Luna model
-   explicitly when spawning it; do not create a custom agent or
-   launch nested Codex merely to select this model. For a decomposable queue, discover the live
-   collaboration ceiling, fill every useful Luna slot with a unique disjoint lane, and replenish
+3. Start inline and fan out only for useful disjoint lanes. Once Sol/Terra delegates, use the
+   estate's small-tier pool (it replaced GPT-5.6 Luna, retired 2026-12-18; see `AGENTS.md` "Codex
+   swarm routing") by default for every clear, bounded, well-paved, directly verifiable lane,
+   including focused implementation, tests, checks, formatting, triage, extraction, and W1/W2
+   mechanical migrations under an already-approved recipe, not migration design or W3
+   implementation. Start a member through its estate wrapper; do not create a custom agent or
+   launch nested Codex merely to select a model. For a decomposable queue, discover the live
+   collaboration ceiling, fill every useful pool slot with a unique disjoint lane, and replenish
    slots as results arrive. Keep one writer per checkout; parallel write lanes require separate
-   coordinator-owned worktrees and non-overlapping paths. In Codex, when Sol/Terra delegates,
-   prefer native `gpt-5.6-luna` for paved, directly verifiable W1/W2 child work, including focused
-   implementation, tests, and checks. Keep Terra/Sol children for genuinely judgment-heavy
-   investigation or review, or for implementing an already-approved W3 design; architecture,
-   contracts, methodology, and final decisions remain coordinator-owned. Existing authority, privacy,
-   proving, review, and merge rules remain binding.
+   coordinator-owned worktrees and non-overlapping paths. Keep Terra/Sol children for genuinely
+   judgment-heavy investigation or review, or for implementing an already-approved W3 design;
+   architecture, contracts, methodology, and final decisions remain coordinator-owned. Existing
+   authority, privacy, proving, review, and merge rules remain binding.
 4. Use invented fixtures first. An approved real migration or sensitive-source task must still
    define exact local scope, read-only credentials, retained fields, coverage behavior, deletion,
    rollback and failure tests before activation.

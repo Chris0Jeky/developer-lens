@@ -26,9 +26,9 @@ sweep post-merge comments.
 
 - **Route:** `dl-mechanic` (Opus 5.5 medium) applies the writes; `dl-scout` may only propose them
   (it is read-only by prompt); Governor Lite may own the lane.
-- **Codex route (clarified 2026-08-16):** when Sol/Terra delegates, native `gpt-5.6-luna` is
-  preferred for paved, directly verifiable W1 child work. The coordinator retains the judgment
-  boundary; a child does not reinterpret the approved recipe.
+- **Codex route (2026-08-16; Luna replaced 2026-12-18):** when Sol/Terra delegates, the estate's
+  small-tier pool is preferred for paved, directly verifiable W1 child work. The coordinator
+  retains the judgment boundary; a child does not reinterpret the approved recipe.
 - **Writes:** tracked files and GitHub metadata inside the approved plan.
 - **Review:** focused verification against the narrowest proof. Escalate to a high-effort model the
   moment the "mechanical" recipe requires a judgment call.
@@ -41,9 +41,9 @@ prompt-library or control-plane generation.
 
 - **Route:** `dl-implementer` (Opus 5.5 high) implements; `dl-reviewer` (Opus 5.5 high) reviews in a
   **separate context**; the coordinator steps in only when the slice turns cross-cutting.
-- **Codex route (clarified 2026-08-16):** when Sol/Terra delegates, native `gpt-5.6-luna` is
-  preferred for paved, directly verifiable W2 child work, including focused implementation, tests,
-  and checks. Terra/Sol children are for genuinely judgment-heavy investigation or review, or for
+- **Codex route (2026-08-16; Luna replaced 2026-12-18):** when Sol/Terra delegates, the estate's
+  small-tier pool is preferred for paved, directly verifiable W2 child work, including focused
+  implementation, tests, and checks. Terra/Sol children are for genuinely judgment-heavy investigation or review, or for
   implementing an already-approved W3 design; architecture, contracts, methodology, and final
   decisions remain coordinator-owned.
 - **Writes:** the slice's owned paths, stated up front.
@@ -57,7 +57,7 @@ A new product/lab contract; a data-charter change; source-activation architectur
 policy; a new analytical lens; migration design; public/private publication design; stable vs
 experimental channel design.
 
-- **Route:** the flagship coordinator (Fable 5) owns design and sequencing; `dl-scout` performs
+- **Route:** the flagship coordinator (Fable 5.2) owns design and sequencing; `dl-scout` performs
   archaeology; `dl-implementer` implements the approved design; an independent substantial review
   follows. Governor Lite may **execute** a flagship-approved W3 plan but may never invent one.
 - **Codex boundary (clarified 2026-08-16):** Terra/Sol children may investigate, review, or
@@ -81,7 +81,7 @@ external account or legal decisions.
 
 | Role | Model / effort | Agent pin | Owns |
 |---|---|---|---|
-| Coordinator | Fable 5 | — (the session itself) | Authority interpretation, architecture, sequencing, conflict resolution, final merge judgment |
+| Coordinator | Fable 5.2 | — (the session itself) | Authority interpretation, architecture, sequencing, conflict resolution, final merge judgment |
 | Scout | Opus 5.5, **low** effort | `.claude/agents/dl-scout.md` | Discovery, archaeology, large reads, GitHub inspection, inventory, comparison, idea mining. Its read-only property is prompt-enforced (it carries Bash for git/gh inspection), unlike the reviewer, which is read-only by construction |
 | Builder | Opus 5.5, **high** effort | `.claude/agents/dl-implementer.md` | One bounded implementation slice at a time |
 | Reviewer | Opus 5.5, **high** effort | `.claude/agents/dl-reviewer.md` | Fresh-context adversarial review, separate context from implementation |
@@ -118,7 +118,7 @@ routing table.
 
 ## Governor Lite capability boundary
 
-Terra, Opus 5 and Opus 4.8 Ultra (and equivalents) run as **Governor Lite**: reliable inside a
+Terra and Opus 5.5 (and equivalents) run as **Governor Lite**: reliable inside a
 narrower domain, not a substitute for flagship ingenuity. Prompt:
 [PROMPT_LIBRARY.md](PROMPT_LIBRARY.md) §2.
 

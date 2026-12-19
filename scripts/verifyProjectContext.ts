@@ -318,7 +318,7 @@ for (const path of liveAuthorityFiles) {
 }
 
 const swarmMarkers: Record<string, readonly string[]> = {
-  'AGENTS.md': ['discover the live collaboration ceiling', 'keep every useful Luna slot occupied'],
+  'AGENTS.md': ['discover the live collaboration ceiling', 'keep every useful pool slot occupied'],
   '.agents/skills/developer-lens-continuation/SKILL.md': [
     'discover the live collaboration ceiling',
     'replenish slots as results arrive',
