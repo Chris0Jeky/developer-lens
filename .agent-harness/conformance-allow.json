@@ -1,0 +1,18 @@
+{
+  "allow": [
+    {
+      "rule": "retired-model",
+      "path": "AGENTS.md",
+      "match": "G4 is owner-approved only for OpenAI `gpt-5.6-luna`",
+      "reason": "The G4 data approval (HUMAN_TODO.md q-3) names the product's external model, not an agent route. Only the owner may change the approved model.",
+      "decided": "2026-08-04"
+    },
+    {
+      "rule": "retired-model",
+      "path": "CLAUDE.md",
+      "match": "G4 is owner-approved only for OpenAI `gpt-5.6-luna`",
+      "reason": "The G4 data approval (HUMAN_TODO.md q-3) names the product's external model, not an agent route. Only the owner may change the approved model.",
+      "decided": "2026-08-04"
+    }
+  ]
+}

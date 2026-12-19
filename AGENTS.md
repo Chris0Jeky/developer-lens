@@ -33,7 +33,7 @@ The repository governor (sense → reconcile → classify → prioritise → sel
 merge → learn), work classes W0–W4, prompt library (including Governor Lite for non-flagship
 orchestrators), and cross-repo contract live under `docs/agent-system/` with machine-readable
 policy in `.agent-harness/governor.yaml`. Binding owner policy: `docs/OWNER_CONSTITUTION.md`.
-Codex Sol/Luna/Terra specialisation maps onto the same work classes.
+Codex Sol/Terra/small-tier-pool specialisation maps onto the same work classes.
 
 ## Prompt operating system
 
@@ -64,21 +64,22 @@ Foundation rules that bind every runtime:
 
 ## Codex swarm routing
 
-Start inline and fan out only for useful disjoint lanes. Native `gpt-5.6-luna` subagents are
-generally available without defining custom agents; once Sol/Terra delegates, Luna is the default
-for every clear, bounded, well-paved, directly verifiable lane, including focused implementation,
-tests, checks, formatting, triage, extraction, and W1/W2 mechanical migrations under an
-already-approved recipe, not migration design or W3 implementation. Set the Luna model explicitly
-when spawning it; do not create a custom agent or launch nested Codex merely to
-select this model. For decomposable work, discover the live collaboration ceiling and keep every
-useful Luna slot occupied from a deduplicated queue; replenish slots as results arrive and never
+Start inline and fan out only for useful disjoint lanes. GPT-5.6 Luna is retired (owner decision
+2026-12-18); the estate's small-tier pool takes its place here and wherever a shared prompt says
+"Sol/Terra/Luna routing". The Codex runtime note in the estate's `docs/laws/routing.md`
+(claude-config) names the members and their order and outranks an older installed skill; do not copy
+the list. Once Sol/Terra delegates, the pool is the default for every clear, bounded, well-paved,
+directly verifiable lane, including focused implementation, tests, checks, formatting, triage,
+extraction, and W1/W2 mechanical migrations under an already-approved recipe, not migration design
+or W3 implementation. Start a member through its estate wrapper and within its limits, never with
+private data; Haiku stays excluded here. Do not create a custom agent or launch nested Codex merely
+to select a model. For decomposable work, discover the live collaboration ceiling and keep every
+useful pool slot occupied from a deduplicated queue; replenish slots as results arrive and never
 hard-code a smaller normal fleet. Use one writer per checkout; parallel writers require separate
-coordinator-owned worktrees and non-overlapping paths. In Codex, when Sol/Terra delegates, prefer
-native `gpt-5.6-luna` for paved, directly verifiable W1/W2 child work, including focused
-implementation, tests, and checks. Keep Terra/Sol children for genuinely judgment-heavy
-investigation or review, or for implementing an already-approved W3 design; architecture,
-contracts, methodology, and final decisions remain coordinator-owned. Existing authority,
-privacy, proving, review, and merge rules remain binding.
+coordinator-owned worktrees and non-overlapping paths. Keep Terra/Sol children for genuinely
+judgment-heavy investigation or review, or for implementing an already-approved W3 design;
+architecture, contracts, methodology, and final decisions remain coordinator-owned. Existing
+authority, privacy, proving, review, and merge rules remain binding.
 
 ## Prove and close
 

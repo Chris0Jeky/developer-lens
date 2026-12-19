@@ -160,6 +160,12 @@ umbrella brand is a later owner choice (N6).
   role: `dl-scout` Opus 5.5 low, `dl-implementer` and `dl-reviewer` Opus 5.5 high, and the
   mechanic `dl-mechanic` Opus 5.5 medium (the estate's route for former Sonnet high work; Haiku
   stays excluded here). Codex-side routing and the G4 boundary are unchanged by this note.
+- **GPT-5.6 Luna retired as an agent route (owner decision 2026-12-18; A5 roles unchanged):** where
+  A5, the 2026-08-16 clarification or the register below gives Luna paved W1/W2 child work, the
+  estate's small-tier pool takes it; members and order live in the estate routing docs. The
+  register stays verbatim: its A5 model names are read through this note and the one above, and its
+  roles still bind. Who coordinates is unchanged by this note. `U5` and G4, which name Luna as the
+  product's external model, are not agent routing and are untouched.
 - **A6 ideas:** all three modes (cheap capture, commissioned proposal, bounded exploratory
   branch); agent-generated ideas are labelled as such and pass an independent critic before
   promotion — protocol in [docs/agent-system/IDEA_PROTOCOL.md](agent-system/IDEA_PROTOCOL.md).
