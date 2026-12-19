@@ -66,17 +66,18 @@ Foundation rules that bind every runtime:
 
 Start inline and fan out only for useful disjoint lanes. GPT-5.6 Luna is retired (owner decision
 2026-12-18); the estate's small-tier pool takes its place here and wherever a shared prompt says
-"Sol/Terra/Luna routing". The estate `route-codex-work` skill names the members and their order; do
-not copy the list. Once Sol/Terra delegates, the pool is the default for every clear, bounded,
-well-paved, directly verifiable lane, including focused implementation, tests, checks, formatting,
-triage, extraction, and W1/W2 mechanical migrations under an already-approved recipe, not migration
-design or W3 implementation. Start a member through its estate wrapper and within its limits, never
-with private data; Haiku stays excluded here. Do not create a custom agent or launch nested Codex
-merely to select a model. For decomposable work, discover the live collaboration ceiling and keep
-every useful pool slot occupied from a deduplicated queue; replenish slots as results arrive and
-never hard-code a smaller normal fleet. Use one writer per checkout; parallel writers require
-separate coordinator-owned worktrees and non-overlapping paths. Keep Terra/Sol children for
-genuinely judgment-heavy investigation or review, or for implementing an already-approved W3 design;
+"Sol/Terra/Luna routing". The Codex runtime note in the estate's `docs/laws/routing.md`
+(claude-config) names the members and their order and outranks an older installed skill; do not copy
+the list. Once Sol/Terra delegates, the pool is the default for every clear, bounded, well-paved,
+directly verifiable lane, including focused implementation, tests, checks, formatting, triage,
+extraction, and W1/W2 mechanical migrations under an already-approved recipe, not migration design
+or W3 implementation. Start a member through its estate wrapper and within its limits, never with
+private data; Haiku stays excluded here. Do not create a custom agent or launch nested Codex merely
+to select a model. For decomposable work, discover the live collaboration ceiling and keep every
+useful pool slot occupied from a deduplicated queue; replenish slots as results arrive and never
+hard-code a smaller normal fleet. Use one writer per checkout; parallel writers require separate
+coordinator-owned worktrees and non-overlapping paths. Keep Terra/Sol children for genuinely
+judgment-heavy investigation or review, or for implementing an already-approved W3 design;
 architecture, contracts, methodology, and final decisions remain coordinator-owned. Existing
 authority, privacy, proving, review, and merge rules remain binding.
 

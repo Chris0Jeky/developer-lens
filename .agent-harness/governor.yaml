@@ -59,7 +59,7 @@ model_roles:
   mechanic: { target: opus-5-5-medium, agent: dl-mechanic, role: deterministic-sweeps }
   governor_lite: { target: [terra, opus-5-5], role: 'W0-W2 autonomous, W3 only with approved plan' }
 codex_delegation:
-  # Members and order live in the estate routing docs (`route-codex-work`), never copied here.
+  # Members and order live in the estate's docs/laws/routing.md (Codex runtime note), never copied here.
   small_tier_pool: { target: estate-small-tier-pool, work_classes: [W1, W2], role: 'paved, directly verifiable child work' }
   terra_sol: { target: [terra, sol], role: 'genuinely judgment-heavy investigation/review or approved-W3 implementation' }
   coordinator: { role: 'architecture, contracts, methodology, and final decisions' }
