@@ -55,8 +55,7 @@ rollback/deletion behavior, and proving checks. Never track or publish those inp
 
 ## Run and prove
 
-Use one Node major per installation because `better-sqlite3` is ABI-specific; in every fresh worktree run `npm ci` before proving because its local `node_modules` is absent by design.
-On Windows use PowerShell and quote paths; prefer explicit Vitest paths over shell globs.
+Use one Node major per installation because `better-sqlite3` is ABI-specific; in every fresh worktree run `npm ci` before proving because its local `node_modules` is absent by design. On Windows use PowerShell and quote paths; prefer explicit Vitest paths over shell globs.
 
 | Seam | Narrow proof |
 |---|---|
@@ -87,7 +86,8 @@ On Windows use PowerShell and quote paths; prefer explicit Vitest paths over she
   authority interpretation, contract design, and final merge judgment stay with it.
 - Delegate discovery to `dl-scout` (Opus 5.5 low), implementation to `dl-implementer`, adversarial
   review to `dl-reviewer` (both Opus 5.5 high; owner decision A5 of 2026-08-08 supersedes the q-9
-  Opus 4.8 pin), mechanical sweeps to `dl-mechanic` (Opus 5.5 medium). Never route work to Haiku.
+  Opus 4.8 pin), mechanical sweeps to `dl-mechanic` (Opus 5.5 medium). Haiku 5.5 may
+  take quick mechanical work and searches, one per independent job; never Haiku 4.5 or older.
 - One writer per checkout; parallel writers require separate coordinator-owned worktrees and
   non-overlapping paths. Subagents can move HEAD — pin git state in prompts, re-verify after each.
 - Keep volatile SHAs, PR/check state and next-slice evidence in the implementation ledger, not this

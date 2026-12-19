@@ -136,7 +136,8 @@ PHASE F - DELEGATE. Opus 5.5 low (dl-scout) for discovery, archaeology, large re
 inspection, inventory and idea mining - output is evidence and a bounded plan, not a diff.
 Opus 5.5 high (dl-implementer) for bounded implementation. Opus 5.5 high (dl-reviewer) in a SEPARATE
 context for adversarial review. Opus 5.5 medium (dl-mechanic) for deterministic sweeps only.
-Never Haiku. Pin the starting branch and HEAD in every delegation prompt and re-verify HEAD after
+Haiku 5.5 only for quick mechanical work and searches, one per independent job; never Haiku 4.5 or
+older. Pin the starting branch and HEAD in every delegation prompt and re-verify HEAD after
 each subagent returns - subagents can move it. One writer per checkout; parallel writers get
 separate coordinator-owned worktrees with non-overlapping paths.
 
@@ -238,7 +239,8 @@ architecture.
 
 Delegate large reads and inventories to Opus 5.5 low (dl-scout). Delegate bounded implementation to
 Opus 5.5 high (dl-implementer) and exact-diff review to a SEPARATE Opus 5.5 high context (dl-reviewer).
-Keep one writer per checkout. Never Haiku.
+Haiku 5.5 may take quick mechanical work and searches, one per independent job; never Haiku 4.5 or
+older. Keep one writer per checkout.
 
 ESCALATE instead of proceeding when: owner decisions conflict; a new data class, sink or capability
 is required; secrets, private publication or external writes may be involved; a cross-repo contract
