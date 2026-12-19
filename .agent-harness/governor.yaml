@@ -57,6 +57,7 @@ model_roles:
   builder: { target: opus-5-5-high, agent: dl-implementer, role: bounded-implementation }
   reviewer: { target: opus-5-5-high, agent: dl-reviewer, role: fresh-context-adversarial-review }
   mechanic: { target: opus-5-5-medium, agent: dl-mechanic, role: deterministic-sweeps }
+  quick_mechanical: { target: claude-haiku-5-5, role: 'quick mechanical work and searches, one per independent job; never Haiku 4.5 or older' }
   governor_lite: { target: [terra, opus-5-5], role: 'W0-W2 autonomous, W3 only with approved plan' }
 codex_delegation:
   # Members and order live in the estate's docs/laws/routing.md (Codex runtime note), never copied here.
