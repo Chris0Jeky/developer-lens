@@ -49,7 +49,7 @@ friction:
   promotion_trigger: second-independent-occurrence
   forbidden_detail: [process-ids, absolute-paths, tokens, private-identifiers]
 model_roles:
-  # Owner decision A5 (supersedes q-9); versions follow the 2026-12-18 alignment in OWNER_CONSTITUTION §5.
+  # Owner decision A5 (supersedes q-9); model versions follow the estate routing docs.
   # Never commit an invented model ID; if a pin stops resolving, keep the last working pin and
   # open one owner-visible compatibility issue.
   coordinator: { target: fable-5-2, role: 'authority interpretation, architecture, sequencing, merge judgment' }
