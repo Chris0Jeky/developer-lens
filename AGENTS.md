@@ -72,7 +72,8 @@ the list. Once Sol/Terra delegates, the pool is the default for every clear, bou
 directly verifiable lane, including focused implementation, tests, checks, formatting, triage,
 extraction, and W1/W2 mechanical migrations under an already-approved recipe, not migration design
 or W3 implementation. Start a member through its estate wrapper and within its limits, never with
-private data; Haiku stays excluded here. Do not create a custom agent or launch nested Codex merely
+private data. Haiku 5.5 may take quick mechanical work and searches, one per independent job; Haiku
+4.5 and older stay excluded. Do not create a custom agent or launch nested Codex merely
 to select a model. For decomposable work, discover the live collaboration ceiling and keep every
 useful pool slot occupied from a deduplicated queue; replenish slots as results arrive and never
 hard-code a smaller normal fleet. Use one writer per checkout; parallel writers require separate

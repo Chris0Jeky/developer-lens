@@ -97,7 +97,8 @@ Rules that bind the table:
 - The mechanic never interprets owner policy and never designs a data or model boundary. If a
   "mechanical" recipe reaches `shared/` contracts, authority prose, `HUMAN_TODO.md`, or anything
   the data charter marks private, it stops and reports.
-- Never route repository work to Haiku.
+- Haiku 5.5 (`claude-haiku-5-5`) may take quick mechanical work and searches, one per independent
+  job. Never route repository work to Haiku 4.5 or older.
 - The coordinator delegates rather than implements; its scarce resource is judgment, not tokens.
 
 ### Model-identifier discipline
