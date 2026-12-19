@@ -24,7 +24,7 @@ after an already-verified merge; remove clean coordinator-owned worktrees; updat
 descriptions, topics or release notes; fix formatting and broken links; inventory dependencies;
 sweep post-merge comments.
 
-- **Route:** `dl-mechanic` (Sonnet 4.6 high) applies the writes; `dl-scout` may only propose them
+- **Route:** `dl-mechanic` (Opus 5.5 medium) applies the writes; `dl-scout` may only propose them
   (it is read-only by prompt); Governor Lite may own the lane.
 - **Codex route (clarified 2026-08-16):** when Sol/Terra delegates, native `gpt-5.6-luna` is
   preferred for paved, directly verifiable W1 child work. The coordinator retains the judgment
@@ -39,7 +39,7 @@ A contained CI or workflow gap with obvious acceptance criteria; a new context-v
 compatible dependency upgrade; an isolated bug fix under existing semantics; a packaging script;
 prompt-library or control-plane generation.
 
-- **Route:** `dl-implementer` (Opus 5 high) implements; `dl-reviewer` (Opus 5 high) reviews in a
+- **Route:** `dl-implementer` (Opus 5.5 high) implements; `dl-reviewer` (Opus 5.5 high) reviews in a
   **separate context**; the coordinator steps in only when the slice turns cross-cutting.
 - **Codex route (clarified 2026-08-16):** when Sol/Terra delegates, native `gpt-5.6-luna` is
   preferred for paved, directly verifiable W2 child work, including focused implementation, tests,
@@ -82,10 +82,10 @@ external account or legal decisions.
 | Role | Model / effort | Agent pin | Owns |
 |---|---|---|---|
 | Coordinator | Fable 5 | — (the session itself) | Authority interpretation, architecture, sequencing, conflict resolution, final merge judgment |
-| Scout | Opus 5, **low** effort | `.claude/agents/dl-scout.md` | Discovery, archaeology, large reads, GitHub inspection, inventory, comparison, idea mining. Its read-only property is prompt-enforced (it carries Bash for git/gh inspection), unlike the reviewer, which is read-only by construction |
-| Builder | Opus 5, **high** effort | `.claude/agents/dl-implementer.md` | One bounded implementation slice at a time |
-| Reviewer | Opus 5, **high** effort | `.claude/agents/dl-reviewer.md` | Fresh-context adversarial review, separate context from implementation |
-| Mechanic | Sonnet 4.6, **high** effort | `.claude/agents/dl-mechanic.md` | Deterministic sweeps only |
+| Scout | Opus 5.5, **low** effort | `.claude/agents/dl-scout.md` | Discovery, archaeology, large reads, GitHub inspection, inventory, comparison, idea mining. Its read-only property is prompt-enforced (it carries Bash for git/gh inspection), unlike the reviewer, which is read-only by construction |
+| Builder | Opus 5.5, **high** effort | `.claude/agents/dl-implementer.md` | One bounded implementation slice at a time |
+| Reviewer | Opus 5.5, **high** effort | `.claude/agents/dl-reviewer.md` | Fresh-context adversarial review, separate context from implementation |
+| Mechanic | Opus 5.5, **medium** effort | `.claude/agents/dl-mechanic.md` | Deterministic sweeps only |
 
 Rules that bind the table:
 
@@ -107,8 +107,9 @@ for subagents and explicitly rejected Opus 5). The supersession is recorded in
 [docs/OWNER_CONSTITUTION.md](../OWNER_CONSTITUTION.md) §5 and §6 and in
 [HUMAN_TODO.md](../../HUMAN_TODO.md).
 
-Runtime-verified 2026-08-08: the Claude runtime resolves `opus` to `claude-opus-5`, and the agent
-pins in `.claude/agents/` carry that identifier.
+Runtime-verified 2026-08-08: the Claude runtime resolved `opus` to `claude-opus-5`, and the agent
+pins in `.claude/agents/` carried that identifier; since the 2026-12-18 estate model alignment they
+pin `claude-opus-5-5` (OWNER_CONSTITUTION §5).
 
 **Never commit an invented or unverified model ID.** If a pin stops resolving, keep the last
 working pin in place, document the intended target next to it, and open exactly one owner-visible

@@ -85,9 +85,9 @@ On Windows use PowerShell and quote paths; prefer explicit Vitest paths over she
 
 - The coordinating session owns orchestration, decisions, and architecture: slice selection,
   authority interpretation, contract design, and final merge judgment stay with it.
-- Delegate discovery to `dl-scout` (Opus 5 low), implementation to `dl-implementer`, adversarial
-  review to `dl-reviewer` (both Opus 5 high; owner decision A5 of 2026-08-08 supersedes the q-9
-  Opus 4.8 pin), mechanical sweeps to `dl-mechanic` (Sonnet 4.6 high). Never route work to Haiku.
+- Delegate discovery to `dl-scout` (Opus 5.5 low), implementation to `dl-implementer`, adversarial
+  review to `dl-reviewer` (both Opus 5.5 high; owner decision A5 of 2026-08-08 supersedes the q-9
+  Opus 4.8 pin), mechanical sweeps to `dl-mechanic` (Opus 5.5 medium). Never route work to Haiku.
 - One writer per checkout; parallel writers require separate coordinator-owned worktrees and
   non-overlapping paths. Subagents can move HEAD — pin git state in prompts, re-verify after each.
 - Keep volatile SHAs, PR/check state and next-slice evidence in the implementation ledger, not this

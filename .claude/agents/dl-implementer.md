@@ -1,7 +1,7 @@
 ---
 name: dl-implementer
-description: Bounded implementation worker for one Developer Lens slice (Opus 5, high effort — owner decision A5 of 2026-08-08 superseding the 2026-08-07 q-9 pin; see docs/OWNER_CONSTITUTION.md §5). Use for judgment-heavy code changes the coordinator has scoped — owned paths, acceptance behavior, and focused checks stated up front. Never for orchestration, authority decisions, or merges.
-model: claude-opus-5
+description: Bounded implementation worker for one Developer Lens slice (Opus 5.5, high effort — owner decision A5 of 2026-08-08 superseding the 2026-08-07 q-9 pin; see docs/OWNER_CONSTITUTION.md §5). Use for judgment-heavy code changes the coordinator has scoped — owned paths, acceptance behavior, and focused checks stated up front. Never for orchestration, authority decisions, or merges.
+model: claude-opus-5-5
 effort: high
 ---
 

@@ -710,9 +710,9 @@ export const SHARED_BLOCK_REQUIRED_CLAUSES: Readonly<Record<string, readonly str
 
 /** Exact unpinned clause every active Product prompt carries outside the shared blocks. */
 export const PRODUCT_CLAUDE_ROUTING_CLAUSE = [
-  'CLAUDE ROUTING: read CLAUDE.md; delegate large/discovery reads to Opus 5 low `dl-scout`,',
-  'bounded implementation to Opus 5 high `dl-implementer`, fresh-context review to Opus 5 high',
-  '`dl-reviewer`, and mechanical sweeps to Sonnet 4.6 high `dl-mechanic`.',
+  'CLAUDE ROUTING: read CLAUDE.md; delegate large/discovery reads to Opus 5.5 low `dl-scout`,',
+  'bounded implementation to Opus 5.5 high `dl-implementer`, fresh-context review to Opus 5.5 high',
+  '`dl-reviewer`, and mechanical sweeps to Opus 5.5 medium `dl-mechanic`.',
 ].join('\n')
 
 export const PRODUCT_CLAUDE_ROUTING_TOKENS = [
