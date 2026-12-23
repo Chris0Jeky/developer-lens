@@ -33,6 +33,8 @@ const context = new Proxy(
 
 class FakeRecorder {
   static last: FakeRecorder
+  /** Holds the finished file back, as a browser does for a moment. */
+  static slow = false
   static isTypeSupported = (type: string) => type === 'video/webm'
   state = 'inactive'
   ondataavailable?: (event: { data: Blob }) => void
@@ -44,6 +46,9 @@ class FakeRecorder {
   }
   stop() {
     this.state = 'inactive'
+    if (!FakeRecorder.slow) this.finish()
+  }
+  finish() {
     this.ondataavailable?.({ data: new Blob(['film']) })
     this.onstop?.()
   }
@@ -69,6 +74,7 @@ describe('the replay clip', () => {
   beforeEach(() => {
     written.length = 0
     saved = []
+    FakeRecorder.slow = false
     vi.stubGlobal('MediaRecorder', FakeRecorder)
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never)
     Object.defineProperty(HTMLCanvasElement.prototype, 'captureStream', {
@@ -167,6 +173,19 @@ describe('the replay clip', () => {
     if (!message) return
     expect(screen.getByText(message)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Record the clip' })).toBeInTheDocument()
+  })
+
+  it('saves nothing when the confirmation is withdrawn while the file is being finished', async () => {
+    const user = userEvent.setup()
+    FakeRecorder.slow = true
+    open(local)
+    await user.click(screen.getByRole('checkbox', { name: /reviewed this/i }))
+    await user.click(screen.getByRole('button', { name: 'Record the clip' }))
+    await run(15)
+    expect(FakeRecorder.last.state).toBe('inactive')
+    await user.click(screen.getByRole('checkbox', { name: /reviewed this/i }))
+    await act(async () => FakeRecorder.last.finish())
+    expect(saved).toEqual([])
   })
 
   it('keeps recording when only the kind of full file changes', async () => {
