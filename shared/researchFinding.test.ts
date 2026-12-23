@@ -7,6 +7,7 @@ import { createForbiddenPatterns, forbiddenPatternViolations } from '../scripts/
 import { fixtureSha256, normalizeGeneratedText, renderResearchFindingSchema, renderResearchFindingFixture } from '../scripts/generateResearchFinding.js'
 import {
   GATES,
+  LEGACY_CONFOUND_GUARD_LABEL,
   LIMITATIONS,
   METRICS,
   METHODS,
@@ -44,7 +45,15 @@ function schemaConstPairs(value: unknown, codeKey: string, textKeys: string[]): 
     const properties = object.properties as Record<string, unknown> | undefined
     if (properties && typeof properties === 'object') {
       const code = (properties[codeKey] as Record<string, unknown> | undefined)?.const
-      const texts = textKeys.map((key) => (properties[key] as Record<string, unknown> | undefined)?.const)
+      const texts = textKeys.map((key) => {
+        const text = properties[key] as { const?: unknown, enum?: unknown[] } | undefined
+        // confound_guard is the only entry with a second accepted text.
+        if (code === 'confound_guard' && text?.enum) {
+          expect(text.enum).toEqual([GATES.confound_guard, LEGACY_CONFOUND_GUARD_LABEL])
+          return text.enum[0]
+        }
+        return text?.const
+      })
       if (typeof code === 'string' && texts.every((text) => typeof text === 'string')) found.push([code, ...texts as string[]])
     }
     Object.values(object).forEach(visit)
@@ -111,6 +120,27 @@ describe('ResearchFindingProjection.v1', () => {
     contradictory.gates[4].passed = true
     contradictory.gates[5].passed = false
     expect(() => ResearchFindingSchema.parse(contradictory)).toThrow()
+  })
+
+  it('writes the new confound_guard text and still reads a finding with the earlier one', async () => {
+    const fixture = await readFixture()
+    const validate = new Ajv2020({ allErrors: true, strict: true }).compile(JSON.parse(await readFile(schemaPath, 'utf8')))
+    const withLabel = (index: number, label: string) => {
+      const finding = structuredClone(fixture)
+      finding.gates[index].label = label
+      finding.provenance.bundle_hash = computeResearchFindingBundleHash(finding as any)
+      return finding
+    }
+    expect(fixture.gates[6]).toEqual({ code: 'confound_guard', label: 'Candidate confound false-alert rate does not exceed the baseline', passed: true })
+    const earlier = withLabel(6, LEGACY_CONFOUND_GUARD_LABEL)
+    // The bundle hash v1 published before #371, so this is the finding a consumer may still hold.
+    expect(earlier.provenance.bundle_hash).toBe('sha256:070bf161dbd7fa5bcb858d484024de69f315550ce8692776b241899d54c4cf35')
+    expect(validate(earlier), JSON.stringify(validate.errors)).toBe(true)
+    expect(ResearchFindingSchema.safeParse(earlier).success).toBe(true)
+    for (const invalid of [withLabel(6, 'Candidate confound guard'), withLabel(5, LEGACY_CONFOUND_GUARD_LABEL)]) {
+      expect(validate(invalid)).toBe(false)
+      expect(ResearchFindingSchema.safeParse(invalid).success).toBe(false)
+    }
   })
 
   it('publishes registries consistently in the README', async () => {

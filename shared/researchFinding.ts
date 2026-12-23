@@ -29,8 +29,10 @@ export const GATES = {
   delay_budget: 'Candidate meets delay budget',
   false_alert_improvement: 'Candidate false alerts are lower than baseline',
   not_worse_detection: 'Candidate detection is not worse',
-  confound_guard: 'Candidate confound guard is measured',
+  confound_guard: 'Candidate confound false-alert rate does not exceed the baseline',
 } as const
+// Findings exported before #371 carry this label. Readers accept it; writers use GATES.
+export const LEGACY_CONFOUND_GUARD_LABEL = 'Candidate confound guard is measured' as const
 export type GateCode = keyof typeof GATES
 
 // Preregistered candidate constants, hand-copied from inline literals in the pinned source
@@ -135,7 +137,7 @@ const gate = z.discriminatedUnion('code', [
   z.strictObject({ code: z.literal('delay_budget'), label: z.literal(GATES.delay_budget), passed: z.boolean().nullable() }),
   z.strictObject({ code: z.literal('false_alert_improvement'), label: z.literal(GATES.false_alert_improvement), passed: z.boolean().nullable() }),
   z.strictObject({ code: z.literal('not_worse_detection'), label: z.literal(GATES.not_worse_detection), passed: z.boolean().nullable() }),
-  z.strictObject({ code: z.literal('confound_guard'), label: z.literal(GATES.confound_guard), passed: z.boolean().nullable() }),
+  z.strictObject({ code: z.literal('confound_guard'), label: z.enum([GATES.confound_guard, LEGACY_CONFOUND_GUARD_LABEL]), passed: z.boolean().nullable() }),
 ])
 const limitation = z.discriminatedUnion('code', [
   z.strictObject({ code: z.literal('c0_synthetic_only'), display_text: z.literal(LIMITATIONS.c0_synthetic_only) }),
