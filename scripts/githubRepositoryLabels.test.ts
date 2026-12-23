@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, it } from 'vitest'
+import { parse } from 'yaml'
 import { repositoryLabels } from './githubRepositoryLabels.js'
 
 const environment = {
@@ -198,5 +201,29 @@ describe('hosted repository label lookup', () => {
     const h = harness([ok()])
     await repositoryLabels(environment, h.dependencies)
     assert.ok(h.requests[0]?.init?.signal instanceof AbortSignal)
+  })
+})
+
+describe('the pull request gate signs the lookup', () => {
+  interface Workflow {
+    permissions?: unknown
+    env?: unknown
+    jobs: Record<string, { permissions?: unknown; env?: unknown; steps: Array<{ name?: string; run?: string; env?: unknown }> }>
+  }
+  const gate = parse(readFileSync(resolve('.github/workflows/pr-gate.yml'), 'utf8')) as Workflow
+
+  it('hands a read-only token to the one step that looks labels up', () => {
+    assert.deepEqual(gate.permissions, { contents: 'read' })
+    assert.equal(gate.env, undefined)
+    const jobs = Object.values(gate.jobs)
+    for (const job of jobs) {
+      assert.equal(job.permissions, undefined)
+      assert.equal(job.env, undefined)
+    }
+    const signed = jobs.flatMap(({ steps }) => steps).filter((step) => /token/iu.test(JSON.stringify(step)))
+    assert.deepEqual(
+      signed.map(({ env, run }) => ({ env, run })),
+      [{ env: { GITHUB_TOKEN: '${{ github.token }}' }, run: 'npm run verify:context' }],
+    )
   })
 })
