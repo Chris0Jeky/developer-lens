@@ -65,6 +65,11 @@ export interface RepositoryMetric {
   secondHalfActivity: number
   momentum: number
   engagement: number
+  /**
+   * Weighted activity per week, in step with `DashboardData.weekly`; same weights as `engagement`.
+   * Missing from a dashboard file written before this field existed.
+   */
+  weeklyAttention?: number[]
   primaryLanguage?: string
   languageColor?: string
   topics: string[]

@@ -63,46 +63,46 @@ export function PulseChart({ weekly }: PulseChartProps) {
         <AreaChart data={weekly} margin={{ top: 18, right: 2, bottom: 0, left: -26 }}>
           <defs>
             <linearGradient id="commitGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#a884ff" stopOpacity={0.55} />
-              <stop offset="100%" stopColor="#a884ff" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#f1cd92" stopOpacity={0.55} />
+              <stop offset="100%" stopColor="#f1cd92" stopOpacity={0.02} />
             </linearGradient>
             <linearGradient id="reviewGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#54e5c1" stopOpacity={0.42} />
-              <stop offset="100%" stopColor="#54e5c1" stopOpacity={0.01} />
+              <stop offset="0%" stopColor="#70c9b7" stopOpacity={0.42} />
+              <stop offset="100%" stopColor="#70c9b7" stopOpacity={0.01} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="rgba(177, 190, 222, .08)" />
+          <CartesianGrid vertical={false} stroke="rgba(222, 205, 177, .08)" />
           <XAxis
             dataKey="label"
             axisLine={false}
             tickLine={false}
             interval={stride - 1}
-            tick={{ fill: '#8490a8', fontSize: 11 }}
+            tick={{ fill: '#8798a5', fontSize: 11 }}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#657087', fontSize: 10 }}
+            tick={{ fill: '#687784', fontSize: 10 }}
             tickFormatter={(value: number) =>
               value > 999 ? `${Math.round(value / 1000)}k` : String(value)
             }
           />
-          <Tooltip content={<PulseTooltip />} cursor={{ stroke: 'rgba(255,255,255,.16)' }} />
+          <Tooltip content={<PulseTooltip />} cursor={{ stroke: 'rgba(255, 255, 255,.16)' }} />
           <Area
             type="monotone"
             dataKey="commits"
             name="Commits"
-            stroke="#b99cff"
+            stroke="#f0be73"
             fill="url(#commitGradient)"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, fill: '#d8c7ff', strokeWidth: 0 }}
+            activeDot={{ r: 4, fill: '#f9e8cd', strokeWidth: 0 }}
           />
           <Area
             type="monotone"
             dataKey="reviews"
             name="Reviews"
-            stroke="#54e5c1"
+            stroke="#70c9b7"
             fill="url(#reviewGradient)"
             strokeWidth={1.5}
             dot={false}
@@ -111,7 +111,7 @@ export function PulseChart({ weekly }: PulseChartProps) {
             type="monotone"
             dataKey="pullRequests"
             name="Pull requests"
-            stroke="#ffcc66"
+            stroke="#8fb9e6"
             fill="transparent"
             strokeWidth={1.5}
             dot={false}

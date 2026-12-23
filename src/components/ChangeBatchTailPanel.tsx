@@ -12,7 +12,7 @@ import { useChangeBatchTailView, type ChangeBatchTailSource } from '../lib/chang
 import './IntegrationShapeAtlas.css'
 
 /**
- * Phase E (#174) — the second evidence-aware lens on the Atlas surface: change-batch size versus
+ * Phase E (#246457) — the second evidence-aware lens on the Atlas surface: change-batch size versus
  * the opened-to-merge tail. It renders a gated `ChangeBatchTailView` — the explicitly synthetic
  * one offline and in the showcase, or a stored one when the default-off local endpoint serves a
  * view that passed every gate. Every rendered number is a mark whose claim reference opens the

@@ -67,12 +67,12 @@ function DumbbellChart({ quantiles }: { quantiles: readonly Quantile[] }) {
       <defs>
         <linearGradient id={lineId} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#6dd5ff" stopOpacity="0.85" />
-          <stop offset="55%" stopColor="#b89bff" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#58e6be" stopOpacity="0.95" />
+          <stop offset="55%" stopColor="#f4d6a6" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#73cbb9" stopOpacity="0.95" />
         </linearGradient>
         <linearGradient id={areaId} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#6dd5ff" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="#58e6be" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#73cbb9" stopOpacity="0.14" />
         </linearGradient>
       </defs>
       {ticks.map((tick) => (

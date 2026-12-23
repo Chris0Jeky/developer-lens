@@ -43,19 +43,19 @@ function EvidencePrism() {
         <svg className="v2-prism__graphic" focusable="false" viewBox="0 0 560 520">
           <defs>
             <linearGradient id="v2PrismSurface" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#f4eeff" stopOpacity="0.42" />
-              <stop offset="42%" stopColor="#b89bff" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#58e6be" stopOpacity="0.16" />
+              <stop offset="0%" stopColor="#fdf8f0" stopOpacity="0.42" />
+              <stop offset="42%" stopColor="#f4d6a6" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#73cbb9" stopOpacity="0.16" />
             </linearGradient>
             <linearGradient id="v2BeamObs" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#58e6be" stopOpacity="0" />
-              <stop offset="55%" stopColor="#58e6be" stopOpacity="0.78" />
-              <stop offset="100%" stopColor="#9ff5df" stopOpacity="0.95" />
+              <stop offset="0%" stopColor="#73cbb9" stopOpacity="0" />
+              <stop offset="55%" stopColor="#73cbb9" stopOpacity="0.78" />
+              <stop offset="100%" stopColor="#afe5da" stopOpacity="0.95" />
             </linearGradient>
             <linearGradient id="v2BeamDet" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#b89bff" stopOpacity="0" />
-              <stop offset="55%" stopColor="#b89bff" stopOpacity="0.78" />
-              <stop offset="100%" stopColor="#ddd0ff" stopOpacity="0.95" />
+              <stop offset="0%" stopColor="#f4d6a6" stopOpacity="0" />
+              <stop offset="55%" stopColor="#f4d6a6" stopOpacity="0.78" />
+              <stop offset="100%" stopColor="#faecd5" stopOpacity="0.95" />
             </linearGradient>
             <linearGradient id="v2BeamHyp" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#ff8ca3" stopOpacity="0" />
@@ -64,8 +64,8 @@ function EvidencePrism() {
             </linearGradient>
             <radialGradient id="v2PrismCore" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-              <stop offset="38%" stopColor="#d9caff" stopOpacity="0.7" />
-              <stop offset="100%" stopColor="#8d6adf" stopOpacity="0" />
+              <stop offset="38%" stopColor="#f9e9d0" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="#dfb26a" stopOpacity="0" />
             </radialGradient>
             <filter id="v2PrismGlow" x="-60%" y="-60%" width="220%" height="220%">
               <feGaussianBlur stdDeviation="7" result="blur" />
@@ -97,14 +97,14 @@ function EvidencePrism() {
               className="v2-prism__facet v2-prism__facet--body"
               d="M280 168 L362 260 L280 352 L198 260 Z"
               fill="url(#v2PrismSurface)"
-              stroke="rgba(236, 230, 255, 0.46)"
+              stroke="rgba(252, 245, 233, 0.46)"
               strokeWidth="1.3"
             />
             <path
               className="v2-prism__facet v2-prism__facet--inner"
               d="M280 206 L326 260 L280 314 L234 260 Z"
-              fill="rgba(11, 13, 26, 0.58)"
-              stroke="rgba(216, 203, 255, 0.34)"
+              fill="rgba(11, 19, 26, 0.58)"
+              stroke="rgba(249, 234, 209, 0.34)"
               strokeWidth="1"
             />
             <path className="v2-prism__edge" d="M280 168 L280 352 M198 260 L362 260" />

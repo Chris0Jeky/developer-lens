@@ -23,6 +23,7 @@ describe('Developer Lens app', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+    window.localStorage.clear()
     window.history.replaceState({}, '', '/')
   })
 
@@ -37,8 +38,8 @@ describe('Developer Lens app', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    expect(await screen.findByText('Your development trail,')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /go past totals/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Where did the attention go?' })).toBeInTheDocument()
+    expect(screen.getByRole('slider', { name: 'Week' })).toBeInTheDocument()
     const wrappedTrigger = screen.getByRole('button', { name: /start your wrapped/i })
     await user.click(wrappedTrigger)
     expect(
@@ -65,7 +66,7 @@ describe('Developer Lens app', () => {
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
     render(<App />)
-    await screen.findByText('Your development trail,')
+    await screen.findByRole('heading', { name: 'Where did the attention go?' })
 
     await user.click(screen.getByRole('button', { name: '1 year' }))
     expect(fetchMock).toHaveBeenCalledWith(
@@ -84,7 +85,7 @@ describe('Developer Lens app', () => {
     )
     const user = userEvent.setup()
     render(<App />)
-    await screen.findByText('Your development trail,')
+    await screen.findByRole('heading', { name: 'Where did the attention go?' })
 
     await user.click(screen.getByRole('button', { name: /start your wrapped/i }))
     await screen.findByRole('dialog', { name: /developer lens wrapped/i }, LAZY_SURFACE)
@@ -136,45 +137,64 @@ describe('Developer Lens app', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('reaches the Integration Shape Atlas from the dashboard rather than a typed URL', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => demo,
-      }),
-    )
-    render(<App />)
-    await screen.findByText('Your development trail,')
+  function serve(data: typeof demo | typeof publicDemo) {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => data }))
+  }
 
+  it('reaches the Lab exhibits from the room navigation rather than a typed URL', async () => {
+    serve(publicDemo)
+    const user = userEvent.setup()
+    render(<App />)
+    const rooms = await screen.findByRole('navigation', { name: 'Rooms' })
+    await screen.findByRole('heading', { name: 'Where did the attention go?' })
+
+    await user.click(within(rooms).getByRole('link', { name: 'Lab' }))
+    expect(window.location.search).toBe('?view=lab')
+    expect(within(rooms).getByRole('link', { name: 'Lab' })).toHaveAttribute('aria-current', 'page')
     const surfaces = screen.getByRole('navigation', { name: /evidence surfaces/i })
-    expect(
-      within(surfaces).getByRole('link', { name: /integration shape atlas/i }),
-    ).toHaveAttribute('href', '?view=integration-shape')
+    expect(within(surfaces).getByRole('link', { name: /integration shape atlas/i })).toHaveAttribute(
+      'href',
+      '?view=integration-shape',
+    )
     expect(
       within(surfaces).getByRole('link', { name: /method trial.*more complex detector was rejected/i }),
     ).toHaveAttribute('href', '?view=method-trial')
-    expect(within(surfaces).getByRole('link', { name: /coverage cockpit/i })).toHaveAttribute(
-      'href',
-      '?view=cockpit-v2',
-    )
   })
 
-  it('offers the Atlas but not the local-only cockpit on the hosted showcase', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => publicDemo,
-      }),
-    )
+  it.each([
+    ['offers the cockpit beside a private dashboard', demo, true],
+    ['hides the local-only cockpit on the hosted showcase', publicDemo, false],
+  ])('%s', async (_name, data, offered) => {
+    serve(data)
+    window.history.replaceState({}, '', '/?view=sources')
     render(<App />)
-    await screen.findByText('Public demo')
+    await screen.findByRole('heading', { name: /cannot see/i }, LAZY_SURFACE)
+    expect(screen.queryAllByRole('link', { name: /coverage cockpit/i })).toHaveLength(offered ? 1 : 0)
+  })
 
-    const surfaces = screen.getByRole('navigation', { name: /evidence surfaces/i })
-    expect(within(surfaces).getByRole('link', { name: /integration shape atlas/i })).toBeInTheDocument()
-    expect(within(surfaces).getByRole('link', { name: /method trial.*more complex detector was rejected/i })).toBeInTheDocument()
-    expect(within(surfaces).queryByRole('link', { name: /coverage cockpit/i })).not.toBeInTheDocument()
+  it('lands an old one-page link on its section of System', async () => {
+    serve(publicDemo)
+    window.history.replaceState({}, '', '/#projects')
+    render(<App />)
+    const tabs = await screen.findByRole('navigation', { name: /sections/i }, LAZY_SURFACE)
+    expect(within(tabs).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('opens a private dashboard on Story once and on System afterwards', async () => {
+    serve({ ...demo, meta: { ...demo.meta, mode: 'private' as const } })
+    const first = render(<App />)
+    await screen.findByRole('heading', { name: 'Where did the attention go?' })
+    first.unmount()
+
+    render(<App />)
+    expect(await screen.findByRole('navigation', { name: /sections/i }, LAZY_SURFACE)).toBeInTheDocument()
+  })
+
+  it('never lets the sample change where the next visit opens', async () => {
+    serve(publicDemo)
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Where did the attention go?' })
+    expect(window.localStorage.length).toBe(0)
   })
 
   it('renders the Atlas route with a way back to the dashboard', { timeout: 30_000 }, async () => {

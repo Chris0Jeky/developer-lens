@@ -41,7 +41,7 @@ describe('deferred dashboard surfaces stay unevaluated until interaction', () =>
     )
     const user = userEvent.setup()
     render(<App />)
-    await screen.findByText('Your development trail,')
+    await screen.findByRole('heading', { name: 'Where did the attention go?' })
 
     expect(evaluated).toEqual([])
 
