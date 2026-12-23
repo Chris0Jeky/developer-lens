@@ -92,7 +92,7 @@ export function StoryRoom({ data, navigate, onOpenShare, onOpenWrapped, publicSh
         <button onClick={onOpenShare} type="button">
           <Share2 aria-hidden="true" size={18} />
           <strong>Share or export</strong>
-          <span>A card, a caption or one file that opens anywhere.</span>
+          <span>A card, a caption, a short clip of this replay, or one file that opens anywhere.</span>
         </button>
       </section>
 

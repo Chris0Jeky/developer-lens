@@ -48,7 +48,7 @@ What the running product actually does:
 - Six-axis development DNA — Focus, Shipping, Collaboration, Consistency, Breadth, Stewardship — and a plain-language builder archetype. Both are deterministic readings of the same aggregates, not a score of the person (`server/analytics.ts`).
 - Signal Lab cards for integration window, change-batch shape, coordination regularity, feedback surface, cadence concentration, and portfolio transition. Each card shows its formula, basis, and limit.
 - Evidence drawers with confidence, source coverage, limitations, missingness, and counter-hypotheses.
-- An interactive dashboard and a nine-chapter Wrapped narrative, with Share Studio cards, captions, a compact report, and self-contained portable dashboard and Wrapped files.
+- An interactive dashboard and a nine-chapter Wrapped narrative, with Share Studio cards, captions, a compact report, a 13-second clip of the Story replay, and self-contained portable dashboard and Wrapped files.
 - An offline V2 story at `/?demo=v2`, and a coverage cockpit at `/?view=cockpit-v2` once `npm run seed:v2` has written the synthetic store and the local API is running.
 - An Integration Shape Atlas (`/?view=integration-shape`), including a synthetic change-batch tail (opened-to-merge quantiles, censored strata, clickable evidence walks). The hosted and offline Atlas use invented data. The stored local endpoint `GET /api/v2/lenses/change-batch-tail` is default-off and answers 404 until a stored source is wired (`server/api/v2/changeBatchTail.ts`).
 - A frozen Method Trial (`/?view=method-trial`): a candidate matched the baseline detection rate and raised false alerts, so the candidate was rejected and the deterministic baseline kept. "Benchmarked" is not "shipped."

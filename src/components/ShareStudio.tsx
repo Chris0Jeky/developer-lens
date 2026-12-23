@@ -32,6 +32,7 @@ import {
 } from '../lib/portableExportPayload'
 import { buildPortableExperienceReport } from '../lib/portableExportReport'
 import { showcaseShareRequested, type ShareChannel } from '../lib/showcaseUsage'
+import { ReplayClip } from './ReplayClip'
 
 interface ShareStudioProps {
   context: ShareContext
@@ -321,8 +322,8 @@ export function ShareStudio({ context, data, onClose, open }: ShareStudioProps) 
           </button>
         </header>
         <p className="sr-only" id="share-studio-description">
-          Preview and export a privacy-aware social card, post caption, summary report, full dashboard,
-          or complete Wrapped story.
+          Preview and export a privacy-aware social card, post caption, summary report, clip of the
+          replay, full dashboard, or complete Wrapped story.
         </p>
 
         <div className="share-studio__layout">
@@ -424,6 +425,34 @@ export function ShareStudio({ context, data, onClose, open }: ShareStudioProps) 
               </button>
             </div>
 
+            {!publicDemo && (
+              <>
+                <div className="share-full__label">Project names in the clip and the full file</div>
+                <div className="share-full__redaction" aria-label="Repository name redaction" role="group">
+                  <button
+                    aria-pressed={repositoryRedaction === 'private-aliases'}
+                    className={repositoryRedaction === 'private-aliases' ? 'is-active' : ''}
+                    onClick={() => chooseRepositoryRedaction('private-aliases')}
+                    type="button"
+                  >
+                    <strong>Alias private</strong>
+                    <span>Recommended · retain public names</span>
+                  </button>
+                  <button
+                    aria-pressed={repositoryRedaction === 'all-aliases'}
+                    className={repositoryRedaction === 'all-aliases' ? 'is-active' : ''}
+                    onClick={() => chooseRepositoryRedaction('all-aliases')}
+                    type="button"
+                  >
+                    <strong>Alias every project</strong>
+                    <span>Maximum portfolio privacy</span>
+                  </button>
+                </div>
+              </>
+            )}
+
+            <ReplayClip data={data} exportAllowed={exportAllowed} payload={portablePayload} save={downloadBlob} />
+
             <section className="share-full" aria-labelledby="share-full-title">
               <header>
                 <span><Sparkles size={15} aria-hidden="true" /> Full experience</span>
@@ -454,32 +483,6 @@ export function ShareStudio({ context, data, onClose, open }: ShareStudioProps) 
                 </button>
               </div>
 
-              {!publicDemo && (
-                <>
-                  <div className="share-full__label">Repository names</div>
-                  <div className="share-full__redaction" aria-label="Repository name redaction" role="group">
-                    <button
-                      aria-pressed={repositoryRedaction === 'private-aliases'}
-                      className={repositoryRedaction === 'private-aliases' ? 'is-active' : ''}
-                      onClick={() => chooseRepositoryRedaction('private-aliases')}
-                      type="button"
-                    >
-                      <strong>Alias private</strong>
-                      <span>Recommended · retain public names</span>
-                    </button>
-                    <button
-                      aria-pressed={repositoryRedaction === 'all-aliases'}
-                      className={repositoryRedaction === 'all-aliases' ? 'is-active' : ''}
-                      onClick={() => chooseRepositoryRedaction('all-aliases')}
-                      type="button"
-                    >
-                      <strong>Alias every project</strong>
-                      <span>Maximum portfolio privacy</span>
-                    </button>
-                  </div>
-                </>
-              )}
-
               <details className="share-full__details">
                 <summary>What crosses the boundary?</summary>
                 <p>
@@ -489,6 +492,10 @@ export function ShareStudio({ context, data, onClose, open }: ShareStudioProps) 
                 <p>
                   Excluded: identity, URLs, descriptions, topics, PR titles, exact dates, raw events,
                   filenames, paths, warnings, and arbitrary source insight prose.
+                </p>
+                <p>
+                  The replay clip shows project names under the choice above, their language colours, and each
+                  drawn project&rsquo;s share of the activity week by week.
                 </p>
                 <p>Fresh aliases reduce direct identification but are not an anonymity guarantee when
                   a project’s aggregate activity pattern is distinctive.</p>

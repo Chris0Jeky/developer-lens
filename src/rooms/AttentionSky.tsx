@@ -8,8 +8,9 @@ import {
   RINGS,
   SKY_EXTENT,
   skyMoments,
-  turn,
+  TRAIL_STEPS,
   valueAt,
+  weekFigure,
   type Sky,
   type SkyLight,
 } from '../lib/attentionSky'
@@ -84,16 +85,7 @@ function toPercent(value: number): number {
   return 50 + (value / SKY_EXTENT) * 50
 }
 
-/** A line through the repositories active in one week, in the order they stand around the centre. */
-function weekFigure(lights: readonly SkyLight[], week: number, playhead: number): string {
-  const active = lights
-    .filter((light) => (light.weights[week] ?? 0) > 0)
-    .map((light) => ({ ...lightPosition(light, playhead), turn: turn(light.angle) }))
-    .sort((a, b) => a.turn - b.turn)
-  if (active.length < 2) return ''
-  const path = active.map(({ x, y }) => `${x},${y}`)
-  return (active.length > 2 ? [...path, path[0]] : path).join(' ')
-}
+const pointList = (points: ReadonlyArray<{ x: number; y: number }>) => points.map(({ x, y }) => `${x},${y}`).join(' ')
 
 /** Measures the drawing and every label in it, again whenever a size or a font changes one of them. */
 function useSkyFrame(sky: Sky) {
@@ -121,8 +113,6 @@ function useSkyFrame(sky: Sky) {
   }, [sky])
   return { stage, frame }
 }
-
-const TRAIL_STEPS = [0.6, 1.2, 1.8, 2.4, 3, 3.6]
 
 function Trail({ light, playhead }: { light: SkyLight; playhead: number }) {
   let previous = lightPosition(light, playhead)
@@ -192,8 +182,8 @@ export function AttentionSky({
           {RINGS.map(({ share }) => (
             <circle className="sky__ring" cx="0" cy="0" key={share} r={radiusForShare(share)} />
           ))}
-          <polyline className="sky__figure" opacity={1 - mix} points={weekFigure(sky.lights, before, playhead)} />
-          <polyline className="sky__figure" opacity={mix} points={weekFigure(sky.lights, before + 1, playhead)} />
+          <polyline className="sky__figure" opacity={1 - mix} points={pointList(weekFigure(sky.lights, before, playhead))} />
+          <polyline className="sky__figure" opacity={mix} points={pointList(weekFigure(sky.lights, before + 1, playhead))} />
           <g className="sky__trails">
             {visible.map((light) => (
               <Trail key={light.key} light={light} playhead={playhead} />

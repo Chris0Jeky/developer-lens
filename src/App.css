@@ -3978,6 +3978,19 @@ button.heatmap__cell:focus-visible {
   line-height: 1.55;
 }
 
+.share-clip canvas {
+  width: min(100%, 300px);
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-clip canvas[data-recording] {
+    visibility: hidden;
+  }
+}
+
 .share-full__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
