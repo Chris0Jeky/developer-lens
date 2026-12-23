@@ -52,6 +52,32 @@ describe('the Lab', () => {
     expect(within(screen.getByRole('region', { name: 'Turn the dial' })).getByRole('slider')).toHaveFocus()
   })
 
+  it('turns the dial on the weeks of the window and names every week it speaks up in', () => {
+    const steady = data.weekly.map((week, index) => ({ ...week, total: index === 15 ? 60 : 20 + (index % 3) }))
+    const own = { ...data, meta: { ...data.meta, mode: 'private' as const }, weekly: steady }
+    render(<LabRoom data={own} />)
+    const exhibit = screen.getByRole('region', { name: 'Now point it at your own weeks' })
+    expect(exhibit).toHaveTextContent(`Speaks up once in the ${steady.length - 10} weeks it can judge.`)
+    expect(exhibit).toHaveTextContent(`Week of ${steady[15].label}: 60 events, where about 21 had been usual.`)
+    expect(within(exhibit).getByRole('img')).toHaveAccessibleName(`Alerts in weeks of ${steady[15].label}`)
+    fireEvent.change(within(exhibit).getByRole('slider'), { target: { value: '1' } })
+    expect(exhibit).not.toHaveTextContent('Silent')
+  })
+
+  it('leaves the cut first and last week out, says when a source was incomplete, and needs nine full weeks', () => {
+    // Read as a full week, the last one would raise the loudest alarm of all.
+    const weekly = data.weekly.slice(0, 11).map((week, index) => ({ ...week, total: index % 10 === 0 ? 0 : 20 }))
+    const meta = { ...data.meta, coverage: [{ ...data.meta.coverage[0], status: 'partial' as const }] }
+    const { unmount } = render(<LabRoom data={{ ...data, meta, weekly }} />)
+    const exhibit = screen.getByRole('region', { name: 'Now point it at this sample' })
+    expect(exhibit).toHaveTextContent('Silent in the 1 week it can judge.')
+    expect(exhibit).toHaveTextContent('a quiet week may only mean that less was collected')
+    unmount()
+
+    render(<LabRoom data={{ ...data, weekly: weekly.slice(0, 10) }} />)
+    expect(screen.getByText(/needs at least 9 full weeks/i)).toBeInTheDocument()
+  })
+
   it('reads a window of quick merges in hours, never as 0 days', () => {
     const opened = Date.parse(data.meta.from)
     const quick = Array.from({ length: 12 }, (_, index) => ({

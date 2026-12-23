@@ -793,6 +793,11 @@
   color: var(--ink);
 }
 
+.app--lab .range-switch button.is-active {
+  color: var(--paper);
+  background: var(--ink);
+}
+
 .app--lab .lens-logo__mark {
   border-color: var(--ink);
 }
@@ -1221,6 +1226,18 @@
 
 .dial__record .record__line {
   height: 64px;
+}
+
+.dial__alerts {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.dial__alerts strong {
+  color: var(--ink);
 }
 
 .survival__axis {
