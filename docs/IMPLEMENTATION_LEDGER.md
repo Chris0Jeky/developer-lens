@@ -6351,7 +6351,7 @@ gates above.
 
 The owner asked for a redesign that brings back the fun and delivers what the Lab had found.
 
-| PR | Merge | What changed |
+| PR | Merge or deploy run | What changed |
 |---|---|---|
 | #479 | deploy 51302406626 | The six-month sample tells a story, and the page says how to run the tool |
 | #480 | `a4bfb0be` | A folder named `app.git` is counted apart from `app` |

@@ -10,7 +10,7 @@ export function SourcesRoom({ data, publicShowcase }: { data: DashboardData; pub
         <p>
           {publicShowcase
             ? 'Run on your own repositories, this page lists each source and what it could not collect. The public sample is generated, so its file is complete.'
-            : 'Each source behind these charts, and what it could not collect.'}
+            : 'Each source behind your charts, and what it could not collect.'}
         </p>
       </div>
       <article className="panel coverage-wrap">
