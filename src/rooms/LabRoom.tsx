@@ -1,4 +1,9 @@
+import { Suspense, lazy } from 'react'
 import { ArrowRight } from 'lucide-react'
+import type { DashboardData } from '../../shared/types'
+import { OpenDurationExhibit } from './OpenDurationExhibit'
+
+const SpotTheChange = lazy(() => import('./SpotTheChange'))
 
 const EXHIBITS = [
   {
@@ -15,16 +20,24 @@ const EXHIBITS = [
   },
 ] as const
 
-export function LabRoom() {
+export function LabRoom({ data }: { data: DashboardData }) {
   return (
     <div className="lab-room">
       <header className="lab-opening">
         <h1>A pattern is only a guess until something could prove it wrong.</h1>
         <p>
-          This is where readings are tested before anyone relies on them. Everything here uses invented data,
-          including on your own computer.
+          This is where readings are tested before anyone relies on them. The puzzle and the trials use invented
+          records.{' '}
+          {data.meta.mode === 'demo'
+            ? 'So does everything else on this page.'
+            : 'The question about open changes uses your own pull requests.'}
         </p>
       </header>
+      <Suspense fallback={<p className="exhibit__closed">Opening the exhibits…</p>}>
+        <SpotTheChange />
+      </Suspense>
+      <OpenDurationExhibit data={data} />
+      <h2 className="exhibits__title">The full trials</h2>
       <nav aria-label="Evidence surfaces" className="exhibits">
         {EXHIBITS.map(({ body, href, name, title }) => (
           <a href={href} key={href}>

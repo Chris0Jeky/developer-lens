@@ -186,7 +186,7 @@ function DashboardApp() {
                 publicShowcase={publicShowcase}
               />
             )}
-            {room === 'lab' && <LabRoom />}
+            {room === 'lab' && <LabRoom data={data} />}
             <Suspense fallback={null}>
               {room === 'system' && (
                 <SystemRoom data={data} navigate={navigate} publicShowcase={publicShowcase} section={section} />
