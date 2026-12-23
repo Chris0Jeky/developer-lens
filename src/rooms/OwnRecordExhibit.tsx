@@ -4,7 +4,7 @@ import { fullNumber } from '../lib/format'
 import { alertWeeks, HISTORY, LAB_THRESHOLD, readWeeks, THRESHOLD_RANGE } from '../lib/weeklyAlarm'
 import { AlertMarks, WeeklyRecord } from './WeeklyRecord'
 
-/** Below this, one event more or less already looks surprising to the method. */
+/** Below this usual, the method is easily startled: its smallest spread is a quarter of an event. */
 const FEW_EVENTS = 5
 
 export function OwnRecordExhibit({ data }: { data: DashboardData }) {
@@ -19,7 +19,7 @@ export function OwnRecordExhibit({ data }: { data: DashboardData }) {
   const judged = readings.filter((reading) => reading !== undefined)
   const alerts = alertWeeks(readings.map((reading) => reading?.surprise), threshold)
   const sample = data.meta.mode === 'demo'
-  const incomplete = data.meta.coverage.some(({ status }) => status !== 'complete')
+  const incomplete = !sample && data.meta.coverage.some(({ status }) => status !== 'complete')
   const quiet = judged.some(({ usual }) => usual < FEW_EVENTS)
 
   return (
@@ -80,7 +80,7 @@ export function OwnRecordExhibit({ data }: { data: DashboardData }) {
             It compares each week with up to {HISTORY.weeks} before it and needs {HISTORY.needed} of them, so the first weeks
             are not judged. The first and last week of the window can be cut short and are left out.
             {incomplete && ' Some sources were incomplete, so a quiet week may only mean that less was collected.'}
-            {quiet && ' In a stretch with only a few events a week, one more is enough to startle it.'}
+            {quiet && ' Where only a few events a week are usual, a small change can already look surprising.'}
           </p>
         </div>
       ) : (

@@ -68,8 +68,8 @@ describe('the Lab', () => {
     // Read as a full week, the last one would raise the loudest alarm of all.
     const weekly = data.weekly.slice(0, 11).map((week, index) => ({ ...week, total: index % 10 === 0 ? 0 : 20 }))
     const meta = { ...data.meta, coverage: [{ ...data.meta.coverage[0], status: 'partial' as const }] }
-    const { unmount } = render(<LabRoom data={{ ...data, meta, weekly }} />)
-    const exhibit = screen.getByRole('region', { name: 'Now point it at this sample' })
+    const { unmount } = render(<LabRoom data={{ ...data, meta: { ...meta, mode: 'private' }, weekly }} />)
+    const exhibit = screen.getByRole('region', { name: 'Now point it at your own weeks' })
     expect(exhibit).toHaveTextContent('Silent in the 1 week it can judge.')
     expect(exhibit).toHaveTextContent('a quiet week may only mean that less was collected')
     unmount()
@@ -86,7 +86,7 @@ describe('the Lab', () => {
       createdAt: new Date(opened).toISOString(),
       mergedAt: new Date(opened + (index + 1) * 3_600_000).toISOString(),
     }))
-    render(<LabRoom data={{ ...data, pullRequests: quick }} />)
+    const { rerender } = render(<LabRoom data={{ ...data, pullRequests: quick }} />)
     const curve = screen.getByRole('region', { name: /stay open/i })
     expect(curve).toHaveTextContent('After 6 hours, about 50% of changes are still open.')
     expect(curve).toHaveTextContent('half are done by 6 hours')
@@ -94,6 +94,11 @@ describe('the Lab', () => {
     expect(slider).toHaveAttribute('max', '10')
     fireEvent.change(slider, { target: { value: '10' } })
     expect(curve.querySelector('i')!.style.left).toBe('100%')
+
+    // The other window counts in days: ten hours must not turn into ten days.
+    rerender(<LabRoom data={data} />)
+    expect(within(curve).getByRole('slider')).toHaveAccessibleName('Time since a change was opened, in days')
+    expect(within(curve).getByRole('slider')).toHaveValue('0')
   })
 
   it('keeps open changes in the count, and draws no curve from too few', () => {

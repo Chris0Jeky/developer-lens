@@ -798,6 +798,10 @@
   background: var(--ink);
 }
 
+.app--lab .range-switch button:focus-visible {
+  outline-color: var(--pencil);
+}
+
 .app--lab .lens-logo__mark {
   border-color: var(--ink);
 }
