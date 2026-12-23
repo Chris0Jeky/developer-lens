@@ -260,6 +260,7 @@ function TimelineFigure({ representativeCase }: { representativeCase: MethodTria
 }
 
 export function MethodTrialViewPanel({ view }: { view: MethodTrialView }) {
+  const selections = view.scorecard.threshold_selection
   const baselineAlerts = view.scorecard.baseline.false_alerts_per_year
   const candidateAlerts = view.scorecard.candidate.false_alerts_per_year
   const additionalAlerts =
@@ -347,8 +348,10 @@ export function MethodTrialViewPanel({ view }: { view: MethodTrialView }) {
         <p className="method-trial-emphasis">
           {additionalAlerts === null
             ? `The candidate added an unavailable number of additional false alerts per year, ${detectionGainClause(view.scorecard.baseline.detection_rate, view.scorecard.candidate.detection_rate)}.`
-            : `The candidate added exactly ${additionalAlerts.toFixed(4)} false alerts per year, ${detectionGainClause(view.scorecard.baseline.detection_rate, view.scorecard.candidate.detection_rate)}.`}{' '}
-          Neither threshold selection was viable, so the complete deterministic baseline remains the retained fallback.
+            : `The candidate ${additionalAlerts < 0 ? 'removed' : 'added'} exactly ${Math.abs(additionalAlerts).toFixed(4)} false alerts per year, ${detectionGainClause(view.scorecard.baseline.detection_rate, view.scorecard.candidate.detection_rate)}.`}{' '}
+          {selections.baseline.viable || selections.candidate.viable
+            ? 'The complete deterministic baseline remains the retained fallback.'
+            : 'Neither threshold selection was viable, so the complete deterministic baseline remains the retained fallback.'}
         </p>
       </section>
 
