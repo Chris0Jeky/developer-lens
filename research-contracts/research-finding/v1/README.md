@@ -3,8 +3,8 @@
 This is the producer-owned, strict `ResearchFindingProjection.v1` contract for immutable
 research evidence. The schema is structural transport validation; consumers must also run the
 semantic and privacy rules in [`shared/researchFinding.ts`](../../../shared/researchFinding.ts).
-Unknown fields and codes fail closed. v1 grows only by a new schema version, with one recorded exception
-(see Amendments).
+Unknown fields and codes fail closed. v1 grows only by a new schema version, with one
+exception after first consumption (see the last amendment).
 
 The current producer is `developer-lens-lab` and emits C0 only. C0 means invented synthetic
 evidence; C1 is structurally admitted for a future bounded aggregate producer. A commit or hash

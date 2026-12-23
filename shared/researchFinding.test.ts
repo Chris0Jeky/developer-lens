@@ -45,10 +45,14 @@ function schemaConstPairs(value: unknown, codeKey: string, textKeys: string[]): 
     const properties = object.properties as Record<string, unknown> | undefined
     if (properties && typeof properties === 'object') {
       const code = (properties[codeKey] as Record<string, unknown> | undefined)?.const
-      // An enum lists the text writers use first, then the earlier texts readers still accept.
       const texts = textKeys.map((key) => {
         const text = properties[key] as { const?: unknown, enum?: unknown[] } | undefined
-        return text?.const ?? text?.enum?.[0]
+        // confound_guard is the only entry with a second accepted text.
+        if (code === 'confound_guard' && text?.enum) {
+          expect(text.enum).toEqual([GATES.confound_guard, LEGACY_CONFOUND_GUARD_LABEL])
+          return text.enum[0]
+        }
+        return text?.const
       })
       if (typeof code === 'string' && texts.every((text) => typeof text === 'string')) found.push([code, ...texts as string[]])
     }
