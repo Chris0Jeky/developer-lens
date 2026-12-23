@@ -181,6 +181,7 @@
 .sky__stage {
   position: relative;
   height: clamp(360px, 100svh - 370px, 680px);
+  container-type: inline-size;
   grid-area: stage;
 }
 
@@ -255,20 +256,61 @@
   position: absolute;
   top: calc(50% + var(--size) / 2 + 5px);
   left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  overflow: clip;
+  width: max-content;
+  max-width: 100cqw;
   color: var(--text);
   font-size: 13px;
   line-height: 1.2;
+  overflow-clip-margin: 8px;
+  text-overflow: ellipsis;
   text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
   transform: translateX(var(--anchor));
+  transition: opacity 0.2s;
   white-space: nowrap;
+}
+
+.sky__light svg {
+  margin-right: 4px;
 }
 
 .sky__light--above span {
   top: auto;
   bottom: calc(50% + var(--size) / 2 + 5px);
+}
+
+.sky__light--right span,
+.sky__light--left span {
+  top: 50%;
+  left: calc(50% + var(--size) / 2 + 5px);
+  transform: translateY(-50%);
+}
+
+.sky__light--left span {
+  right: calc(50% + var(--size) / 2 + 5px);
+  left: auto;
+}
+
+/* A name with no room leaves at once and comes back gently. A pointer or the keyboard can still ask
+   for it; a tap cannot leave it lying there, and the caption names the light it chose. */
+.sky__light--crowded span {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.sky__light--crowded:focus-visible span {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .sky__light--crowded:hover span {
+    opacity: 1;
+  }
+}
+
+.sky__light:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  z-index: 1;
 }
 
 .sky__light--quiet span {

@@ -20,8 +20,6 @@ export interface SkyLight {
   isPrivate: boolean
   /** Fixed direction from the centre, in radians. Only the distance carries meaning. */
   angle: number
-  /** Which side of the light its name stands on, fixed for the whole window. */
-  nameAbove: boolean
   weights: number[]
   /** Part of the trailing four weeks this repository held, week by week, 0 to 1. */
   shares: number[]
@@ -98,7 +96,6 @@ export function buildSky(
         color: repository.languageColor ?? '#c9d3dc',
         isPrivate: repository.isPrivate,
         angle: index * GOLDEN_ANGLE - Math.PI / 2,
-        nameAbove: false,
         weights,
         shares: weekly.map((_, week) => {
           const total = trailingTotals[week]
@@ -112,7 +109,6 @@ export function buildSky(
       }
     })
   const peakCumulative = Math.max(1, ...lights.map((light) => light.cumulative.at(-1) ?? 0))
-  placeNames(lights, weekly.length, peakCumulative)
   return {
     weeks: weekly.map(({ week, label, total }) => ({ week, label, total })),
     lights,
@@ -134,6 +130,14 @@ export function radiusForShare(share: number): number {
   return 1 - 0.86 * Math.min(1, Math.max(0, share) / 0.6) ** 0.6
 }
 
+/** The circles drawn behind the lights, and what each one stands for. */
+export const RINGS = [
+  { share: 0.5, label: 'half' },
+  { share: 0.25, label: 'a quarter' },
+  { share: 0.1, label: 'a tenth' },
+  { share: 0, label: 'quiet' },
+] as const
+
 export function lightPosition(light: SkyLight, playhead: number): { x: number; y: number } {
   const radius = radiusForShare(valueAt(light.shares, playhead))
   return { x: Math.cos(light.angle) * radius, y: Math.sin(light.angle) * radius }
@@ -141,54 +145,6 @@ export function lightPosition(light: SkyLight, playhead: number): { x: number; y
 
 export function lightSize(light: SkyLight, playhead: number, peakCumulative: number): number {
   return 9 + Math.sqrt(valueAt(light.cumulative, playhead) / peakCumulative) * 34
-}
-
-/** The sky on a small phone, where names have the least room. */
-const PHONE = { width: 358, height: 400, letter: 6.4, line: 15 }
-
-/**
- * Puts each name above or below its light, whichever leaves the fewest names touching across the
- * window. The side never changes during play, so nothing jumps.
- */
-function placeNames(lights: SkyLight[], weekCount: number, peakCumulative: number): void {
-  const nameBox = (light: SkyLight, week: number) => {
-    const { x, y } = lightPosition(light, week)
-    const width = light.name.length * PHONE.letter + (light.isPrivate ? 13 : 0)
-    const across = (x / SKY_EXTENT + 1) / 2
-    const offset = lightSize(light, week, peakCumulative) / 2 + 5
-    const middle = ((y / SKY_EXTENT + 1) / 2) * PHONE.height
-    return {
-      left: across * (PHONE.width - width),
-      width,
-      top: light.nameAbove ? middle - offset - PHONE.line : middle + offset,
-    }
-  }
-  const touching = (light: SkyLight) => {
-    let count = 0
-    for (let week = light.firstWeek; week < weekCount; week += 1) {
-      const box = nameBox(light, week)
-      for (const other of lights) {
-        if (other === light || week < other.firstWeek) continue
-        const next = nameBox(other, week)
-        if (
-          box.left < next.left + next.width &&
-          next.left < box.left + box.width &&
-          Math.abs(box.top - next.top) < PHONE.line
-        ) {
-          count += 1
-        }
-      }
-    }
-    return count
-  }
-  // ponytail: three greedy passes, not a full search; enough for the 12 lights that are ever drawn.
-  for (let pass = 0; pass < 3; pass += 1) {
-    for (const light of lights) {
-      const before = touching(light)
-      light.nameAbove = !light.nameAbove
-      if (touching(light) >= before) light.nameAbove = !light.nameAbove
-    }
-  }
 }
 
 function percent(share: number): string {

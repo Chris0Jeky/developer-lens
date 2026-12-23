@@ -9,6 +9,9 @@ on:
       - 'shared/**'
       - 'scripts/atlasPointer*'
       - 'scripts/atlasDrawer*'
+      - scripts/skySmoke.mjs
+      - server/demo.ts
+      - server/analytics.ts
       - scripts/exportDemo.ts
       - package.json
       - package-lock.json
@@ -42,3 +45,6 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome)"
           "$CHROME_PATH" --version
           node scripts/atlasPointerSmoke.mjs dist
+      - name: Measure every label of the opening map while it replays
+        shell: bash
+        run: CHROME_PATH="$(command -v google-chrome)" node scripts/skySmoke.mjs dist

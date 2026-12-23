@@ -32,14 +32,6 @@ describe('buildSky', () => {
     expect(buildSky([], weeks(2))).toBeUndefined()
   })
 
-  it('uses both sides for names when many lights would crowd one', () => {
-    const steady = [1, 1, 1, 1, 1]
-    const crowd = Array.from({ length: 9 }, (_, index) => repository(`a-long-repository-name-${index}`, steady))
-    const apart = buildSky([repository('a', steady), repository('b', steady)], weeks(5))!
-    expect(apart.lights.map((light) => light.nameAbove)).toEqual([false, false])
-    expect(new Set(buildSky(crowd, weeks(5))!.lights.map((light) => light.nameAbove)).size).toBe(2)
-  })
-
   it('always draws a repository that leads some week, however small its total', () => {
     const steady = Array.from({ length: 13 }, (_, index) => repository(`steady-${index}`, [9, 9, 9, 9, 0, 0, 0, 0]))
     const sky = buildSky([...steady, repository('late', [0, 0, 0, 0, 0, 0, 0, 5])], weeks(8))!
