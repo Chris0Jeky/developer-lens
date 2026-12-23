@@ -79,7 +79,7 @@ function OrbitStory({ data }: { data: DashboardData }) {
             style={{
               width: size,
               height: size,
-              background: repo.languageColor ?? 'rgba(181,150,255,.72)',
+              background: repo.languageColor ?? 'rgba(243, 212, 162,.72)',
               borderStyle: repo.isPrivate ? 'dashed' : 'solid',
             }}
             title={repo.displayName}

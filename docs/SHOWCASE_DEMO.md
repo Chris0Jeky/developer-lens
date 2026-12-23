@@ -6,8 +6,9 @@ Use the [live Method Trial](https://chris0jeky.github.io/developer-lens/?view=me
 complete decision story. It shows why a more complex detector was rejected while the deterministic
 baseline remained. The earlier [synthetic V2 story](https://chris0jeky.github.io/developer-lens/?demo=v2)
 remains the shorter 3-5 minute product-only fallback. The regular
-[public showcase](https://chris0jeky.github.io/developer-lens/) contains the broader dashboard and
-Wrapped experience, including a visible link to the Method Trial under *Coverage & privacy*.
+[public showcase](https://chris0jeky.github.io/developer-lens/) opens on *Story*, a map of where the
+attention went that you can play week by week. *System* holds the charts, *Lab* links to the Method
+Trial, and *Sources* says what the data cannot see.
 
 ## Boundary to state first
 
@@ -63,8 +64,8 @@ of the API and lab. For the shorter fallback, open <http://127.0.0.1:5173/?demo=
 3. **1:30 - Inspect guardrails.** Missing or partial sources lower coverage; they never become zero.
 4. **2:15 - End with reflection.** Read **Question to carry forward**, which asks what evidence could
    change an interpretation rather than prescribing action or producing a productivity score.
-5. **3:00 - Widen the view if useful.** Open the regular public showcase for the dashboard and
-   Wrapped story, all generated from the separate synthetic dataset.
+5. **3:00 - Widen the view if useful.** Open the regular public showcase, press play on the Story
+   map, then start Wrapped, all generated from the separate synthetic dataset.
 
 ## What has been achieved
 

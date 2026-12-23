@@ -18,7 +18,7 @@
 .cockpit-shell__main h1 {
   max-width: 900px;
   margin: 0 0 18px;
-  color: #f5f3fb;
+  color: #fbf8f3;
   font-size: clamp(2rem, 4.4vw, 3.5rem);
   font-weight: 590;
   letter-spacing: -0.05em;
@@ -28,7 +28,7 @@
 
 .cockpit-shell__main h2 {
   margin: 0 0 8px;
-  color: #f0eef8;
+  color: #f7f4f0;
   font-size: clamp(1.35rem, 2.1vw, 1.8rem);
   font-weight: 580;
   letter-spacing: -0.03em;
@@ -43,10 +43,10 @@
 
 .cockpit-shell__main code {
   padding: 2px 6px;
-  border: 1px solid rgba(183, 155, 255, 0.2);
+  border: 1px solid rgba(244, 214, 166, 0.2);
   border-radius: 6px;
   color: var(--violet-soft);
-  background: rgba(183, 155, 255, 0.075);
+  background: rgba(244, 214, 166, 0.075);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.86em;
 }
@@ -59,8 +59,8 @@
   border-radius: 26px;
   background:
     radial-gradient(circle at 0% 0%, rgba(255, 140, 163, 0.12), transparent 24rem),
-    radial-gradient(circle at 100% 100%, rgba(255, 209, 102, 0.08), transparent 22rem),
-    linear-gradient(145deg, rgba(24, 22, 39, 0.95), rgba(11, 13, 24, 0.94));
+    radial-gradient(circle at 100% 100%, rgba(124, 172, 204, 0.08), transparent 22rem),
+    linear-gradient(145deg, rgba(22, 31, 39, 0.95), rgba(11, 18, 24, 0.94));
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.04);
   overflow: hidden;
 }
@@ -87,7 +87,7 @@
 .cockpit-problem p {
   max-width: 720px;
   margin: 0 0 14px;
-  color: #b8b6cb;
+  color: #b8c1c9;
   font-size: 1rem;
   line-height: 1.66;
 }
@@ -123,7 +123,7 @@
 
 .cockpit-coverage__row {
   --status-color: var(--text-soft);
-  --status-border: rgba(198, 207, 233, 0.22);
+  --status-border: rgba(228, 220, 203, 0.22);
   --status-bg: rgba(255, 255, 255, 0.045);
   position: relative;
   display: grid;
@@ -133,15 +133,15 @@
   border-radius: 0 18px 18px 0;
   background:
     linear-gradient(90deg, var(--status-bg), rgba(255, 255, 255, 0.015) 42%),
-    rgba(10, 12, 22, 0.62);
+    rgba(10, 16, 22, 0.62);
   grid-template-columns: minmax(180px, 0.62fr) minmax(0, 1.38fr);
   gap: 10px 24px;
 }
 
 .cockpit-coverage__row[data-status='complete'] {
   --status-color: var(--aqua);
-  --status-border: rgba(88, 230, 190, 0.3);
-  --status-bg: rgba(88, 230, 190, 0.075);
+  --status-border: rgba(115, 203, 185, 0.3);
+  --status-bg: rgba(115, 203, 185, 0.075);
 }
 
 .cockpit-coverage__row[data-status='refused'],
@@ -162,14 +162,14 @@
 .cockpit-coverage__row[data-status='restricted'],
 .cockpit-coverage__row[data-status='censored'] {
   --status-color: var(--violet-soft);
-  --status-border: rgba(183, 155, 255, 0.32);
-  --status-bg: rgba(183, 155, 255, 0.08);
+  --status-border: rgba(244, 214, 166, 0.32);
+  --status-bg: rgba(244, 214, 166, 0.08);
 }
 
 .cockpit-coverage__row[data-status='deleted'] {
-  --status-color: #a8b2c8;
-  --status-border: rgba(168, 178, 200, 0.28);
-  --status-bg: rgba(168, 178, 200, 0.06);
+  --status-color: #aab9c6;
+  --status-border: rgba(170, 185, 198, 0.28);
+  --status-bg: rgba(170, 185, 198, 0.06);
 }
 
 .cockpit-coverage__identity {
@@ -193,7 +193,7 @@
 }
 
 .cockpit-coverage__identity strong {
-  color: #edeaf7;
+  color: #f5f2ec;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.86rem;
   font-weight: 600;
@@ -203,7 +203,7 @@
 .cockpit-coverage__observed {
   margin: 0;
   align-self: start;
-  color: #d3d1e2;
+  color: #dfdbd4;
   font-size: 0.95rem;
   line-height: 1.5;
 }
@@ -228,7 +228,7 @@
 
 .cockpit-coverage__facts dd {
   margin: 3px 0 0;
-  color: #c6c4d6;
+  color: #d3cfc7;
   font-size: 0.82rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -238,7 +238,7 @@
   margin-top: 14px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: rgba(5, 7, 14, 0.32);
+  background: rgba(6, 10, 13, 0.32);
   overflow-x: auto;
 }
 
@@ -274,14 +274,14 @@
 }
 
 .cockpit-capabilities tbody th {
-  color: #edeaf7;
+  color: #f5f2ec;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.82rem;
   font-weight: 600;
 }
 
 .cockpit-capabilities td {
-  color: #c4c2d4;
+  color: #c3ccd3;
   line-height: 1.45;
 }
 
@@ -296,7 +296,7 @@
 }
 
 .cockpit-capabilities tbody tr:hover {
-  background: rgba(183, 155, 255, 0.05);
+  background: rgba(244, 214, 166, 0.05);
 }
 
 .cockpit-capabilities tbody tr:last-child th,

@@ -516,7 +516,7 @@ export function IntegrationShapeAtlasPanel({ presentation }: { presentation: Int
 }
 
 /**
- * Phase E (#174): the change-batch lens is its own lazy chunk, so the integration-shape panel
+ * Phase E (#246457): the change-batch lens is its own lazy chunk, so the integration-shape panel
  * renders exactly as before and the second lens arrives beneath it without delaying it.
  */
 const ChangeBatchTailSection = lazy(() =>
@@ -524,7 +524,7 @@ const ChangeBatchTailSection = lazy(() =>
 )
 
 /**
- * The route entry: computes the composition once and renders the panel, then the Phase E (#174)
+ * The route entry: computes the composition once and renders the panel, then the Phase E (#246457)
  * change-batch lens beneath it. The lens renders its explicitly synthetic view unless the
  * default-off local endpoint serves a gated stored view (see `lib/changeBatchTailSource.ts`).
  */

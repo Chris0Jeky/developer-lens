@@ -132,12 +132,12 @@ export function RepoConstellation({ repositories }: RepoConstellationProps) {
                 <stop offset="0%" stopColor="#ffffff" stopOpacity=".95" />
                 <stop
                   offset="34%"
-                  stopColor={repo.languageColor ?? '#a987f2'}
+                  stopColor={repo.languageColor ?? '#f0c989'}
                   stopOpacity=".9"
                 />
                 <stop
                   offset="100%"
-                  stopColor={repo.languageColor ?? '#5d36b5'}
+                  stopColor={repo.languageColor ?? '#b58436'}
                   stopOpacity=".38"
                 />
               </radialGradient>
@@ -154,7 +154,7 @@ export function RepoConstellation({ repositories }: RepoConstellationProps) {
             const radius = radiusOf(repo)
             const isSelected = repo.key === selected.key
             const movement = repo.secondHalfActivity - repo.firstHalfActivity
-            const movementColor = movement > 0 ? '#58e6be' : movement < 0 ? '#ff8ca3' : '#8a92a6'
+            const movementColor = movement > 0 ? '#73cbb9' : movement < 0 ? '#ff8ca3' : '#8c99a4'
 
             return (
               <motion.g
@@ -221,7 +221,7 @@ export function RepoConstellation({ repositories }: RepoConstellationProps) {
                   fill={`url(#repoGlow-${index})`}
                   filter={isSelected || index < 2 ? 'url(#softGlow)' : undefined}
                   r={radius}
-                  stroke={repo.isPrivate ? '#ffd166' : 'rgba(236,231,255,.72)'}
+                  stroke={repo.isPrivate ? '#ffd166' : 'rgba(252, 245, 234,.72)'}
                   strokeDasharray={repo.isPrivate ? '5 4' : undefined}
                   strokeWidth={repo.isPrivate ? 1.8 : 0.9}
                 />
@@ -231,7 +231,7 @@ export function RepoConstellation({ repositories }: RepoConstellationProps) {
                   cy={y - radius * 0.67}
                   fill={movementColor}
                   r={isSelected ? 4.2 : 3.2}
-                  stroke="#0b0c15"
+                  stroke="#0b1015"
                   strokeWidth="2"
                 />
                 {repo.isPrivate && radius > 25 && (

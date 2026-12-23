@@ -53,7 +53,7 @@ const THEME_META: Record<string, { label: string; color: string }> = {
 
 interface RepoAccumulator {
   dates: Set<string>
-  weeks: Set<string>
+  weeks: Map<string, number>
   commits: number
   localCommits: number
   pullRequests: number
@@ -351,7 +351,7 @@ function buildArchetype(
 function repoAccumulator(): RepoAccumulator {
   return {
     dates: new Set(),
-    weeks: new Set(),
+    weeks: new Map(),
     commits: 0,
     localCommits: 0,
     pullRequests: 0,
@@ -894,6 +894,7 @@ function buildInsights(args: {
         `${summary.mergedPullRequests} merged pull requests`,
       ],
       caveat: 'This is a multi-signal hypothesis, not evidence of business impact or intent.',
+      reflectionQuestion: 'What did this period of steadying make possible that these numbers cannot show?',
       eventCount: summary.commits + summary.pullRequests,
     })
   }
@@ -918,6 +919,7 @@ function buildInsights(args: {
         `${busiestCrossRepoWeek.repositories} repositories active in the strongest cross-repo week`,
       ],
       caveat: 'This inference describes the event shape. GitHub metadata alone cannot prove which work was agent-assisted.',
+      reflectionQuestion: 'Which of these changes needed your judgement, and which only needed to happen?',
       eventCount:
         summary.pullRequests + summary.reviews + summary.commits,
     })
@@ -961,7 +963,7 @@ export function analyzeDataset(raw: RawDataset): DashboardData {
     const week = weekKey(occurredAt)
     const stats = repoActivity.get(key) ?? repoAccumulator()
     stats.dates.add(date)
-    stats.weeks.add(week)
+    stats.weeks.set(week, (stats.weeks.get(week) ?? 0) + weight)
     if (parseISO(occurredAt).getTime() < midpointTime) stats.firstHalfActivity += weight
     else stats.secondHalfActivity += weight
     repoActivity.set(key, stats)
@@ -1081,6 +1083,7 @@ export function analyzeDataset(raw: RawDataset): DashboardData {
           2,
         ),
         engagement,
+        weeklyAttention: weekly.map(({ week }) => stats.weeks.get(week) ?? 0),
         primaryLanguage: rawRepository?.primaryLanguage?.name,
         languageColor: rawRepository?.primaryLanguage?.color,
         topics: rawRepository?.topics ?? [],
