@@ -40,12 +40,14 @@ export function StoryRoom({ data, navigate, onOpenShare, onOpenWrapped, publicSh
       </header>
 
       {sky ? (
-        <AttentionSky
-          key={`${data.meta.range}-${data.meta.from}`}
-          onNavigate={navigate}
-          sky={sky}
-          systemHref={roomHref('system', 'projects')}
-        />
+        <AttentionSky key={`${data.meta.range}-${data.meta.from}`} sky={sky}>
+          A commit counts 1, a pull request 5, a review 3 and an issue 2.
+          {sky.hiddenCount > 0 &&
+            ` ${sky.hiddenCount} more ${sky.hiddenCount === 1 ? 'repository is' : 'repositories are'} counted but not drawn.`}{' '}
+          <a href={roomHref('system', 'projects')} onClick={navigate}>
+            Every repository is in System, under Projects.
+          </a>
+        </AttentionSky>
       ) : (
         <p className="story-room__stale">
           {data.repositories.length === 0

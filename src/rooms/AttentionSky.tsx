@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { Lock, Pause, Play } from 'lucide-react'
 import {
@@ -16,7 +16,6 @@ import {
 } from '../lib/attentionSky'
 import { percentage } from '../lib/format'
 import { chooseSides, estimateFrame, labelsWithRoom, type SkyFrame } from '../lib/skyNames'
-import type { Navigate } from './useRoom'
 
 const MS_PER_WEEK = 430
 const SEEK_MS = 650
@@ -140,15 +139,8 @@ function Trail({ light, playhead }: { light: SkyLight; playhead: number }) {
   )
 }
 
-export function AttentionSky({
-  onNavigate,
-  sky,
-  systemHref,
-}: {
-  onNavigate: Navigate
-  sky: Sky
-  systemHref: string
-}) {
+/** `children` finishes the reading guide: what counts as activity here, and what is not drawn. */
+export function AttentionSky({ children, sky }: { children: ReactNode; sky: Sky }) {
   const last = sky.weeks.length - 1
   const reduceMotion = useReducedMotion() ?? false
   const { playhead, playing, jump, seek, toggle } = usePlayhead(last, reduceMotion)
@@ -305,7 +297,7 @@ export function AttentionSky({
           ) : (
             <>
               <h2>The window opens</h2>
-              <p>Lights appear as each repository is first seen.</p>
+              <p>Each light appears when it is first seen.</p>
             </>
           )}
         </div>
@@ -334,13 +326,8 @@ export function AttentionSky({
         <summary>How to read it, and the same week as a list</summary>
         <p>
           Closer to the centre means a larger part of the last four weeks. A bigger light has more activity
-          so far in the window. Direction only keeps the lights apart. Lines join the repositories active in
-          the same week. A commit counts 1, a pull request 5, a review 3 and an issue 2: this maps where
-          activity was visible, not what it was worth.
-          {sky.hiddenCount > 0 && ` ${sky.hiddenCount} more ${sky.hiddenCount === 1 ? 'repository is' : 'repositories are'} counted but not drawn.`}{' '}
-          <a href={systemHref} onClick={onNavigate}>
-            Every repository is in System, under Projects.
-          </a>
+          so far in the window. Direction only keeps the lights apart. Lines join the lights active in the same
+          week. This maps where activity was visible, not what it was worth. {children}
         </p>
         <ul>
           {standing.map((light) => (

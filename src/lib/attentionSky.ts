@@ -60,8 +60,10 @@ function sum(values: readonly number[]): number {
  * before repositories carried a weekly series, so a caller can say so instead of drawing a guess.
  */
 export function buildSky(
-  repositories: readonly RepositoryMetric[],
-  weekly: readonly WeeklyActivity[],
+  repositories: ReadonlyArray<
+    Pick<RepositoryMetric, 'key' | 'displayName' | 'isPrivate' | 'languageColor' | 'weeklyAttention'>
+  >,
+  weekly: ReadonlyArray<Pick<WeeklyActivity, 'week' | 'label' | 'total'>>,
 ): Sky | undefined {
   const series = repositories.flatMap((repository) =>
     repository.weeklyAttention?.length === weekly.length

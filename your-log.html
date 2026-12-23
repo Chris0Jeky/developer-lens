@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      This page reads a visitor's own Git log. It loads no usage or error collection, and this policy
+      makes the browser refuse every connection, form, frame and piece of HTML built from text.
+      scripts/verifyShowcase.ts fails when the policy changes. It also stops the dev server's live
+      reload, so look at this page in a showcase build.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Turn the output of one git log command into a moving map of your folders. It is read in your browser tab only: nothing is uploaded or saved."
+    />
+    <meta name="theme-color" content="#0a1621" />
+    <title>Your own Git log | Developer Lens</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/yourLog.tsx"></script>
+  </body>
+</html>
