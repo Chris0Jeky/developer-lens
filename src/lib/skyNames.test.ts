@@ -50,9 +50,9 @@ describe('labels of the opening map', () => {
   })
 
   it('never lets the chosen name leave the drawing', () => {
-    const sky = buildSky([repository('x'.repeat(60), [1])], weeks(1))!
-    const frame = estimateFrame(sky)
+    const sky = buildSky([repository('a', [1])], weeks(1))!
     const [{ key }] = sky.lights
+    const frame = { ...estimateFrame(sky), names: { [key]: 400 } }
     expect(labelsWithRoom(sky, frame, chooseSides(sky, frame), 0, key).names.size).toBe(0)
   })
 
