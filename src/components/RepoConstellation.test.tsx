@@ -42,6 +42,11 @@ describe('repository exploration', () => {
     expect(screen.getByText(/12 mapped · 13 observed/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /\+1 more in the ledger/i })).toBeInTheDocument()
 
+    const names = [...document.querySelectorAll('.constellation__label')]
+    expect(names.map((name) => name.textContent)).toEqual(
+      repositories.slice(0, 12).map((repo) => repo.displayName),
+    )
+
     const repositoryTwo = screen.getByRole('button', { name: /repository 2;.*select for details/i })
     await user.click(repositoryTwo)
     const detail = document.querySelector('.constellation__detail')

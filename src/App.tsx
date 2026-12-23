@@ -113,6 +113,8 @@ function PullRequestRow({ pullRequest }: { pullRequest: PullRequestMetric }) {
   )
 }
 
+const RUN_IT_YOURSELF_URL = 'https://github.com/Chris0Jeky/developer-lens#private-local-lens'
+
 const ShareStudio = lazy(() =>
   import('./components/ShareStudio').then((module) => ({ default: module.ShareStudio })),
 )
@@ -224,8 +226,11 @@ function DashboardApp() {
               <Sparkles size={15} aria-hidden="true" />
               {publicShowcase ? (
                 <span>
-                  Public showcase · every event and repository below is synthetic. No GitHub account
-                  data is hosted.
+                  This is a sample: every project and event below is invented. Developer Lens builds
+                  the same page from your own GitHub and Git history, on your computer.{' '}
+                  <a href={RUN_IT_YOURSELF_URL} rel="noreferrer" target="_blank">
+                    Run it on your repositories
+                  </a>
                 </span>
               ) : (
                 <span>

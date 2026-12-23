@@ -63,8 +63,9 @@ function momentumLabel(repo: RepositoryMetric) {
   return `${repo.momentum}× late / early activity`
 }
 
+/** Sixteen characters is what fits between two neighbours on a phone; the panel shows the full name. */
 function shortName(name: string) {
-  return name.length > 20 ? `${name.slice(0, 18)}…` : name
+  return name.length > 16 ? `${name.slice(0, 15)}…` : name
 }
 
 export function RepoConstellation({ repositories }: RepoConstellationProps) {
@@ -76,6 +77,7 @@ export function RepoConstellation({ repositories }: RepoConstellationProps) {
   const selected = visible.find((repo) => repo.key === selectedKey) ?? visible[0]
   const lensConfig = LENSES[lens]
   const maximum = Math.max(...visible.map(lensConfig.value), 1)
+  const radiusOf = (repo: RepositoryMetric) => 17 + Math.sqrt(lensConfig.value(repo) / maximum) * 42
   const privateCount = repositories.filter((repo) => repo.isPrivate).length
   const hiddenCount = Math.max(0, repositories.length - visible.length)
 
@@ -149,9 +151,8 @@ export function RepoConstellation({ repositories }: RepoConstellationProps) {
           {visible.map((repo, index) => {
             const [x, y] = POSITIONS[index]
             const value = lensConfig.value(repo)
-            const radius = 17 + Math.sqrt(value / maximum) * 42
+            const radius = radiusOf(repo)
             const isSelected = repo.key === selected.key
-            const labelVisible = isSelected || index < 3
             const movement = repo.secondHalfActivity - repo.firstHalfActivity
             const movementColor = movement > 0 ? '#58e6be' : movement < 0 ? '#ff8ca3' : '#8a92a6'
 
@@ -241,19 +242,27 @@ export function RepoConstellation({ repositories }: RepoConstellationProps) {
                     strokeWidth="1.4"
                   />
                 )}
-                {labelVisible && (
-                  <text
-                    className="constellation__label"
-                    x={x}
-                    y={y + radius + 18}
-                    textAnchor="middle"
-                  >
-                    {shortName(repo.displayName)}
-                  </text>
-                )}
               </motion.g>
             )
           })}
+          {/* Painted after every bubble so a neighbour never covers a name. Each bubble's button
+              already announces its repository, so the visible names are hidden from it. */}
+          <g aria-hidden="true">
+            {visible.map((repo, index) => {
+              const [x, y] = POSITIONS[index]
+              return (
+                <text
+                  className={`constellation__label${repo.key === selected.key ? ' is-selected' : ''}`}
+                  key={repo.key}
+                  textAnchor="middle"
+                  x={x}
+                  y={y + radiusOf(repo) + 9}
+                >
+                  {shortName(repo.displayName)}
+                </text>
+              )
+            })}
+          </g>
         </svg>
         {hiddenCount > 0 && (
           <a className="constellation__more" href="#repo-ledger">

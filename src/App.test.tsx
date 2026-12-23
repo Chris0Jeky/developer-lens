@@ -121,7 +121,11 @@ describe('Developer Lens app', () => {
     render(<App />)
 
     expect(await screen.findByText('Public demo')).toBeInTheDocument()
-    expect(screen.getByText(/every event and repository below is synthetic/i)).toBeInTheDocument()
+    expect(screen.getByText(/every project and event below is invented/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Run it on your repositories' })).toHaveAttribute(
+      'href',
+      'https://github.com/Chris0Jeky/developer-lens#private-local-lens',
+    )
     expect(screen.getByText(/no personal github data/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /AGPL-3.0-only source/i })).toHaveAttribute(
       'href',
