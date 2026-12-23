@@ -68,8 +68,12 @@ function dateKey(value: string): string {
   return value.slice(0, 10)
 }
 
+/**
+ * Names reach the analysis without a remote's `.git` ending (`normalizeRepoName` in localGit.ts), so
+ * one that still has it is a folder called that, and the storage import keeps it apart from `app`.
+ */
 function normalizedRepo(value: string): string {
-  return value.toLowerCase().replace(/\.git$/i, '')
+  return value.toLowerCase()
 }
 
 function weekKey(value: string): string {

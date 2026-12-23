@@ -134,6 +134,19 @@ describe('same-named repositories without a remote stay separate (#410)', () => 
     )
     assert.equal(parseV1Dataset(JSON.stringify(raw)).repositories.length, 2)
   }))
+  it('counts folders app and app.git as two, in the analysis as in the storage import', () => fixture(async (root) => {
+    repository(root, 'app', 'first')
+    repository(root, 'app.git', 'second')
+    const { commits, repositories, coverage } = await collect([root])
+    assert.deepEqual(repositories.map(({ id }) => id).sort(), ['local:app', 'local:app.git'])
+    const raw = { ...createDemoDataset('6m', new Date(window[1])), commits, repositories, coverage: [coverage],
+      commitDaysByRepository: [], pullRequests: [], reviews: [], issues: [] }
+    assert.equal(parseV1Dataset(JSON.stringify(raw)).repositories.length, 2)
+    assert.deepEqual(
+      analyzeDataset(raw).repositories.map(({ nameWithOwner, localCommits }) => [nameWithOwner, localCommits]).sort(),
+      [['app', 1], ['app.git', 1]],
+    )
+  }))
   it('numbers a third repository and still leaves out a copy of the second', () => fixture(async (root) => {
     for (const [parent, message] of [['a', 'first'], ['b', 'second'], ['c', 'second'], ['d', 'third']]) {
       repository(join(root, parent), 'app', message)
