@@ -89,6 +89,8 @@ export function useRoom(): Place & { navigate: Navigate; keepWeek: (week: string
     if (!owed.current) return
     window.clearTimeout(owed.current.timer)
     const address = new URL(window.location.href)
+    // Without a view the address opens whichever room is home, and only System has weeks.
+    if (!address.searchParams.has('view')) address.searchParams.set('view', 'system')
     address.searchParams.set('week', owed.current.week)
     owed.current = undefined
     window.history.replaceState(window.history.state, '', address)

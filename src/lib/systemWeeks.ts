@@ -11,6 +11,8 @@ const TONES = [
   '#f0be73', '#6da8ff', '#ff8f6b', '#6fd6bf', '#b592ff',
   '#c9dd6b', '#ff8cb4', '#58cbe8', '#e2d3b4', '#74cf7e',
 ] as const
+/** Past the ridges there is no colour left that a reader could match to one. */
+const UNDRAWN = '#93a5b2'
 
 /** The four kinds of event, in the order every view lists them. */
 export const EVENT_KINDS = [
@@ -112,7 +114,7 @@ export function readWeeks(data: Pick<DashboardData, 'activity' | 'repositories' 
             total: weeklyAttention.reduce((sum, weight) => sum + weight, 0),
           }))
           .sort((a, b) => b.total - a.total)
-          .map((repository, index) => ({ ...repository, tone: TONES[index % TONES.length] }))
+          .map((repository, index) => ({ ...repository, tone: TONES[index] ?? UNDRAWN }))
       : undefined,
     busiest: weeks.reduce((best, week, index) => (week.total > weeks[best].total ? index : best), 0),
     mostEvents: Math.max(1, ...weeks.flatMap((week) => EVENT_KINDS.map(({ key }) => week[key]))),

@@ -1,5 +1,5 @@
-/* The Rhythm views. Ridges and console keep their weeks in the same columns, so a week stays under the
-   pointer when one opens the other. */
+/* The Rhythm views. On a wide screen ridges and console keep their weeks in the same columns, so a week stays
+   under the pointer when one opens the other. */
 
 .rhythm {
   --names: 176px;
@@ -305,6 +305,7 @@
   flex-wrap: wrap;
   font-size: 15px;
   gap: 4px 22px;
+  overflow-wrap: anywhere;
 }
 
 .ridges__reading p i,

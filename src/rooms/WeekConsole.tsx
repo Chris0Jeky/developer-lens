@@ -16,6 +16,7 @@ export function WeekConsole({ model, onHover, onKeep, week }: PictureProps) {
     .filter(({ weights }) => weights[week] > 0)
     .sort((a, b) => b.weights[week] - a.weights[week])
   const most = active[0]?.weights[week] ?? 1
+  const smallLookAlike = mostEvents > 50
   const events = EVENT_KINDS.map(({ key, one, many }) => counted(now[key], one, many)).join(', ')
 
   return (
@@ -130,7 +131,9 @@ export function WeekConsole({ model, onHover, onKeep, week }: PictureProps) {
       </div>
       <p className="rhythm__note">
         A day square is brighter the more was seen, on a logarithmic scale, so one very large day does not hide the quiet
-        ones. An empty place is a day outside the window. Weights: a commit counts 1, an issue 2, a review 3 and an opened
+        ones. An empty place is a day outside the window.
+        {smallLookAlike && ' A bar is never thinner than a visible line, so very small counts can look alike; the table has them exactly.'}{' '}
+        Weights: a commit counts 1, an issue 2, a review 3 and an opened
         pull request 5.
       </p>
       <WeekTable

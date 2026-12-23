@@ -41,7 +41,7 @@ export function WeekRidges({ consoleHref, model, navigate, onHover, onKeep, week
   const weekName = `Week of ${weeks[week].label}`
   const reading = forward
     ? `${forward.name} ${fullNumber(forward.weights[week])}`
-    : active.slice(0, 3).map(({ name, weights }) => `${name} ${fullNumber(weights[week])}`).join(', ') || 'nothing seen'
+    : active.slice(0, 3).map(({ name, weights }) => `${name} ${fullNumber(weights[week])}`).join(', ') || 'nothing seen in any repository'
 
   return (
     <>

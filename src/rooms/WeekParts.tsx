@@ -1,4 +1,5 @@
 import { useRef, type PointerEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { fullNumber } from '../lib/format'
 import { monthMarks, type SystemWeeks } from '../lib/systemWeeks'
 import type { Navigate } from './useRoom'
@@ -24,15 +25,18 @@ export function WeekPicker({ describe, model, onHover, onKeep, onOpen, week }: P
   onOpen?: () => void
 }) {
   const count = model.weeks.length
-  const finger = useRef<{ x: number; sliding: boolean }>(undefined)
+  const finger = useRef<{ x: number; y: number; sliding: boolean }>(undefined)
   const weekAt = (event: { clientX: number; currentTarget: Element }) => {
     const box = event.currentTarget.getBoundingClientRect()
     return Math.max(0, Math.min(count - 1, Math.floor(((event.clientX - box.left) / Math.max(1, box.width)) * count)))
   }
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse') return onHover(weekAt(event))
-    if (!finger.current) return
-    if (Math.abs(event.clientX - finger.current.x) > 6) finger.current.sliding = true
+    // A pen reports its moves above the glass too.
+    if (!finger.current || event.buttons === 0) return
+    const aside = Math.abs(event.clientX - finger.current.x)
+    // Up or down is the page scrolling, not a choice.
+    if (aside > 6 && aside > Math.abs(event.clientY - finger.current.y)) finger.current.sliding = true
     if (finger.current.sliding) onKeep(weekAt(event))
   }
 
@@ -43,12 +47,17 @@ export function WeekPicker({ describe, model, onHover, onKeep, onOpen, week }: P
       onClick={(event) => {
         const touched = finger.current !== undefined
         finger.current = undefined
-        if (touched || !onOpen) onKeep(weekAt(event))
-        else onOpen()
+        // A click without a place, as some screen readers send, chooses nothing.
+        if (event.detail === 0) return
+        event.currentTarget.querySelector('input')?.focus({ preventScroll: true })
+        if (touched || !onOpen) return onKeep(weekAt(event))
+        // The link leads to the week in view, which is not yet this one if the mouse never moved here.
+        flushSync(() => onHover(weekAt(event)))
+        onOpen()
       }}
       onPointerCancel={() => (finger.current = undefined)}
       onPointerDown={(event) => {
-        finger.current = event.pointerType === 'mouse' ? undefined : { x: event.clientX, sliding: false }
+        finger.current = event.pointerType === 'mouse' ? undefined : { x: event.clientX, y: event.clientY, sliding: false }
       }}
       onPointerLeave={() => onHover(undefined)}
       onPointerMove={move}

@@ -7,7 +7,7 @@ import { WeekConsole } from './WeekConsole'
 import { WeekRidges } from './WeekRidges'
 
 const INTRODUCTIONS: Record<Picture, string> = {
-  ridges: 'One ridge per repository. The higher it stands, the more happened there that week. Choose a week to open it.',
+  ridges: 'Each ridge is one repository. The higher it stands, the more happened there that week. Choose a week to open it.',
   console: 'Every week on one axis, and one event is equally tall in every row. Choose a week to see its days and repositories.',
 }
 
@@ -19,7 +19,11 @@ export function RhythmSection({ data, keepWeek, navigate, picture, week: address
   week?: string
 }) {
   const model = useMemo(() => readWeeks(data), [data])
-  const [hovered, setHovered] = useState<number>()
+  // A preview belongs to the place it was made in: Back must show the week of the address, not the one under the mouse.
+  const place = `${picture} ${address ?? ''}`
+  const [preview, setPreview] = useState<{ place: string; week: number }>()
+  const hovered = preview?.place === place ? preview.week : undefined
+  const setHovered = (week?: number) => setPreview(week === undefined ? undefined : { place, week })
   const named = model.weeks.findIndex((entry) => entry.week === address)
   const kept = named < 0 ? model.busiest : named
   const week = hovered !== undefined && hovered < model.weeks.length ? hovered : kept

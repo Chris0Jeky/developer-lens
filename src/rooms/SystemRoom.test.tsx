@@ -23,7 +23,7 @@ const open = (search: string, shown?: DashboardData) => {
 const current = () => within(screen.getByRole('navigation', { name: 'Rhythm views' })).getByRole('link', { current: true })
 const slider = () => screen.getByRole('slider', { name: 'Week' })
 /** The middle of a week, on a picture as wide as the mocked box below. */
-const at = (week: number) => ({ clientX: ((week + 0.5) / weeks.length) * 1000 })
+const at = (week: number) => ({ clientX: ((week + 0.5) / weeks.length) * 1000, detail: 1 })
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, 400))
@@ -49,15 +49,42 @@ it('opens the console on the week chosen on a ridge, and Back returns to the rid
   expect(screen.getByText(`Week of ${weeks[3].label}`)).toBeInTheDocument()
   expect(window.location.search).toBe('?view=system')
 
-  fireEvent.click(picker, at(3))
-  expect(window.location.search).toBe(`?view=system&as=console&week=${weeks[3].week}`)
+  // The click counts where it lands, even if no move announced it.
+  fireEvent.click(picker, at(8))
+  expect(window.location.search).toBe(`?view=system&as=console&week=${weeks[8].week}`)
   expect(current()).toHaveTextContent('Console')
-  expect(slider()).toHaveValue('3')
+  expect(slider()).toHaveValue('8')
   // The arrow keys go on from there.
   expect(slider()).toHaveFocus()
 
+  // Back shows the week of the address, not the one the mouse still rests on.
+  fireEvent.pointerMove(screen.getByTestId('week-picker'), { ...at(1), pointerType: 'mouse' })
   act(() => window.history.back())
   await waitFor(() => expect(current()).toHaveTextContent('Ridges'))
+  expect(slider()).toHaveValue(String(busiest))
+})
+
+it('opens the console from the keyboard', () => {
+  open('?view=system')
+  fireEvent.change(slider(), { target: { value: '2' } })
+  fireEvent.keyDown(slider(), { key: 'Enter' })
+  expect(current()).toHaveTextContent('Console')
+  expect(slider()).toHaveValue('2')
+})
+
+it('lets a finger slide along the weeks, but not while it scrolls the page', () => {
+  open('?view=system&as=console&week=' + weeks[2].week)
+  const picker = screen.getByTestId('week-picker')
+  const finger = { buttons: 1, pointerType: 'touch' }
+  fireEvent.pointerDown(picker, { ...at(2), ...finger, clientY: 10 })
+  fireEvent.pointerMove(picker, { clientX: at(2).clientX + 12, ...finger, clientY: 90 })
+  expect(slider()).toHaveValue('2')
+  fireEvent.pointerMove(picker, { ...at(9), ...finger, clientY: 30 })
+  expect(slider()).toHaveValue('9')
+  // A pen above the glass, and a click without a place, choose nothing.
+  fireEvent.pointerMove(picker, { ...at(12), buttons: 0, pointerType: 'pen' })
+  fireEvent.click(picker, { clientX: 0, detail: 0 })
+  expect(slider()).toHaveValue('9')
 })
 
 it('lets a finger choose a week on the ridges before anything opens', async () => {
@@ -101,6 +128,10 @@ it('keeps the week when the view changes before the address has caught up', asyn
   expect(current()).toHaveTextContent('Ridges')
   expect(slider()).toHaveValue('6')
   expect(new URLSearchParams(window.location.search).get('week')).toBe(weeks[6].week)
+  // The place it came from kept the week too.
+  act(() => window.history.back())
+  await waitFor(() => expect(current()).toHaveTextContent('Console'))
+  expect(slider()).toHaveValue('6')
 })
 
 it('draws one event equally tall in every row of the console', () => {
@@ -135,6 +166,28 @@ it('keeps the totals, how they are counted, the strongest month and the longest 
     expect(within(screen.getByRole('table', { hidden: true })).getAllByRole('row', { hidden: true })).toHaveLength(weeks.length + 1)
     unmount()
   }
+})
+
+it('drops a week still waiting for the address when Back leaves it', async () => {
+  open(`?view=system&week=${weeks[1].week}`)
+  await userEvent.click(screen.getByRole('link', { name: 'Console' }))
+  fireEvent.change(slider(), { target: { value: '7' } })
+  act(() => window.history.back())
+  await waitFor(() => expect(current()).toHaveTextContent('Ridges'))
+  await act(() => new Promise((done) => setTimeout(done, 350)))
+  expect(window.location.search).toBe(`?view=system&week=${weeks[1].week}`)
+})
+
+it('draws ten ridges at most, says how many it left out, and gives those no ridge colour', () => {
+  const many = Array.from({ length: 13 }, (_, index) => ({
+    ...data.repositories[0], key: `k${index}`, displayName: `repo-${index}`, weeklyAttention: weeks.map(() => 20 - index),
+  }))
+  const shown = { ...data, repositories: many }
+  open('?view=system', shown)
+  expect(document.querySelectorAll('.ridge')).toHaveLength(10)
+  expect(screen.getByText(/3 quieter repositories are only in the table/u)).toBeInTheDocument()
+  const tones = readWeeks(shown).repositories?.map(({ tone }) => tone) ?? []
+  expect(tones.slice(0, 10)).not.toContain(tones[10])
 })
 
 it('says why there are no ridges in an older file, and still opens the console', async () => {
