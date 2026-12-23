@@ -984,3 +984,8 @@
     display: none;
   }
 }
+
+.language-row__rank,
+.heatmap-labels span {
+  color: var(--text-muted);
+}
