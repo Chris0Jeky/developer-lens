@@ -102,23 +102,26 @@ export async function runSkySmoke(directory = 'dist') {
   const browser = await openBrowser().catch(async (error) => { await build.close(); throw error })
   const results = []
   try {
-    for (const { width, range, reduced } of [
+    for (const { width, range, reduced, notice } of [
       { width: 375, range: '6 months' },
       { width: 375, range: '1 year' },
       { width: 1280, range: '6 months' },
       { width: 1280, range: '1 year' },
       { width: 375, range: '6 months', reduced: true },
+      { width: 375, range: '6 months', notice: true },
     ]) {
       const page = await pageSession(browser, build.origin, width)
       try {
         if (reduced) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
-        if (width === 375) await page.send('Emulation.setDeviceMetricsOverride', { width, height: 780, deviceScaleFactor: 1, mobile: true })
+        if (width === 375) await page.send('Emulation.setDeviceMetricsOverride', { width, height: notice ? 812 : 780, deviceScaleFactor: 1, mobile: true })
         await page.send('Page.navigate', { url: `${build.origin}/developer-lens/` })
         await page.poll(`document.readyState === 'complete' && document.fonts.status === 'loaded' && document.querySelector('[data-testid="sky-stage"]') !== null`)
+        // The usage script stays silent here, so its notice is stood in for at the size measured on the live page.
+        if (notice) await page.evaluate(`document.querySelector('[data-pulseboard-bar]').append(Object.assign(document.createElement('div'), { className: 'pb-bar', style: 'height: 118px' }))`)
         await page.evaluate(`[...document.querySelectorAll('button')].find((button) => button.textContent.trim() === ${JSON.stringify(range)}).click()`)
         await page.poll(`document.querySelector('.sky__timeline input').max ${range === '1 year' ? '>' : '<'} 40`)
         const seen = await page.evaluate(`(${watchReplay.toString()})()`, 90_000)
-        const label = `${width}px, ${range}${reduced ? ', reduced motion' : ''}`
+        const label = `${width}px, ${range}${reduced ? ', reduced motion' : ''}${notice ? ', first visit' : ''}`
         assert.equal(seen.opening.playing, !reduced, `${label}: the map ${reduced ? 'moves by itself' : 'does not start by itself'}`)
         assert.ok(reduced ? seen.opening.week === seen.allWeeks - 1 : seen.opening.week < 3, `${label}: the map opens on week ${seen.opening.week}`)
         assert.ok(!seen.covered, `${label}: the play button is not on the first screen`)

@@ -1039,6 +1039,11 @@
     height: clamp(260px, 100svh - 445px, 104vw);
   }
 
+  /* On a first visit the usage notice above takes 118px, until the visitor answers it. */
+  body:has(.pb-bar) .sky__stage {
+    height: clamp(260px, 100svh - 505px, 104vw);
+  }
+
   .sky__light span {
     font-size: 12px;
   }
