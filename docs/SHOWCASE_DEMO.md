@@ -109,7 +109,7 @@ and the standalone structural schema, renders all three cases without network ac
 the lazy route plus existing fallbacks. Draft 2020-12 alone is not semantic acceptance: any producer
 or consumer must also enforce the runtime-equivalent cross-field rules for exact run commands,
 scorecard-derived gates and decisions, threshold viability, and coherent timeline indexes/markers.
-`build:showcase` regenerates the invented public data, renders the social card, builds the
+`build:showcase` regenerates the invented public data, builds the
 Pages artifact, verifies synthetic identities and export boundaries, and scans for credential and
 local-path patterns.
 

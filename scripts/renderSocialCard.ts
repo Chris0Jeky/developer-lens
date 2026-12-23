@@ -1,6 +1,8 @@
 import { resolve } from 'node:path'
 import sharp from 'sharp'
 
+// Run by hand after editing the SVG and commit both. The build ships the committed PNG, because a
+// build machine without these fonts would draw a different card.
 const source = resolve('public', 'social-card.svg')
 const target = resolve('public', 'social-card.png')
 

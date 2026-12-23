@@ -26,7 +26,7 @@
     "check:lens-projection": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateLensProjection.ts --check",
     "verify:toolchain": "node scripts/verifyLocalToolchain.mjs",
     "build": "npm run verify:toolchain && tsc -b && vite build && npm run verify:no-secrets && npm run verify:uninstrumented",
-    "build:showcase": "npm run verify:toolchain && npm run export:demo && npm run render:social && tsc -b && vite build --base=/developer-lens/ --mode showcase && npm run verify:showcase",
+    "build:showcase": "npm run verify:toolchain && npm run export:demo && tsc -b && vite build --base=/developer-lens/ --mode showcase && npm run verify:showcase",
     "start": "node scripts/verifyLocalToolchain.mjs && tsx server/index.ts --production",
     "lint": "node scripts/verifyLocalToolchain.mjs && oxlint .",
     "test": "node scripts/verifyLocalToolchain.mjs && vitest run",

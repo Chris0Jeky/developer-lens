@@ -6,6 +6,7 @@ import {
   createShareCaption,
   createSharePayload,
   PUBLIC_SHOWCASE_URL,
+  WRAPPED_CHAPTER_IDS,
 } from './sharePayload'
 import { buildStandaloneReport } from './standaloneReport'
 
@@ -94,6 +95,22 @@ describe('privacy-safe share payloads', () => {
       'private.example',
     ]) {
       expect(exported).not.toContain(forbidden)
+    }
+  })
+
+  it('keeps every card title whole and clear of the rings', () => {
+    const dashboard = analyzeDataset(createDemoDataset('12m'))
+    const contexts = [
+      { kind: 'overview' as const },
+      ...WRAPPED_CHAPTER_IDS.map((chapterId) => ({ kind: 'wrapped' as const, chapterId })),
+    ]
+    for (const context of contexts) {
+      const payload = createSharePayload(dashboard, context)
+      const title = buildShareCardSvg(payload).match(/<text class="title"[^>]*>(.*?)<\/text>/)![1]
+      const lines = [...title.matchAll(/<tspan[^>]*>(.*?)<\/tspan>/g)].map(([, line]) => line)
+      expect(lines.join(' ')).toBe(payload.title)
+      expect(lines.length).toBeLessThanOrEqual(2)
+      lines.forEach((line) => expect(line.length).toBeLessThanOrEqual(26))
     }
   })
 
