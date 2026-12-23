@@ -1042,7 +1042,7 @@
   position: relative;
   height: 220px;
   border-bottom: 1px solid var(--ink);
-  background: repeating-linear-gradient(to bottom, transparent 0 43px, var(--paper-line) 43px 44px);
+  background: linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0 / 100% 25%;
 }
 
 .record__line,

@@ -5,9 +5,10 @@ import {
   recordedAlerts,
   replayAlerts,
   TRIAL_RECORDS,
+  weekPercent,
   type TrialRecord,
 } from '../lib/detectorReplay'
-import { AlertMarks, WeeklyRecord, weekPercent } from './WeeklyRecord'
+import { AlertMarks, WeeklyRecord } from './WeeklyRecord'
 
 type Verdict = 'work' | 'instrument' | 'nothing'
 

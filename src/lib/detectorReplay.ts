@@ -15,6 +15,11 @@ export const TRIAL_RECORDS: readonly TrialRecord[] = (
   return record
 })
 
+/** Where a week sits along a record, from the left edge. */
+export function weekPercent(record: TrialRecord, week: number): string {
+  return `${((week + 0.5) / record.points.length) * 100}%`
+}
+
 /** Weeks both methods stay silent after an alert. Checked against every recorded alert in the tests. */
 export const COOLDOWN_WEEKS = 6
 /** An alert this soon after the planted change counts as having caught it. */

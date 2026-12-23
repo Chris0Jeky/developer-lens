@@ -1,6 +1,6 @@
-import type { TrialRecord } from '../lib/detectorReplay'
+import { weekPercent, type TrialRecord } from '../lib/detectorReplay'
 
-export const RECORD_HEIGHT = 100
+const RECORD_HEIGHT = 100
 
 /** One invented record as a line. A week without an observation breaks the line; it is not a zero. */
 export function WeeklyRecord({ record }: { record: TrialRecord }) {
@@ -29,10 +29,6 @@ export function WeeklyRecord({ record }: { record: TrialRecord }) {
       <path d={path} />
     </svg>
   )
-}
-
-export function weekPercent(record: TrialRecord, week: number): string {
-  return `${((week + 0.5) / record.points.length) * 100}%`
 }
 
 /** The weeks a method raised its hand, as marks along the record. */
