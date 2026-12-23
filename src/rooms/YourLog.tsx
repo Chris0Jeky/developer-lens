@@ -52,7 +52,7 @@ function OwnClip({ sky }: { sky: Sky }) {
         title="Keep this as a short film."
       >
         <p>
-          Thirteen seconds, upright, without sound, with numbered weeks and no dates. It is made in this tab and goes
+          Thirteen seconds, upright, without sound, with numbered weeks in place of dates. It is made in this tab and goes
           to your downloads when the recording ends. Nothing is uploaded.
         </p>
       </ClipRecorder>

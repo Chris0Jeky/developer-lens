@@ -25,6 +25,15 @@ const KEPT = `(async () => ({
   workers: (await navigator.serviceWorker.getRegistrations()).length, address: location.href,
 }))()`
 
+/** Notes every attempt to keep something, also one that is undone before anybody looks. */
+const WATCH = `for (const [owner, names] of [[Storage.prototype, ['setItem']], [History.prototype, ['pushState', 'replaceState']], [IDBFactory.prototype, ['open']], [CacheStorage.prototype, ['open']]]) {
+  for (const name of names) { const real = owner[name]; owner[name] = function (...all) { window.refusals.push(name); return real.apply(this, all) } }
+}`
+/** A year, or a week as the page itself labels it. */
+const DATE = /\d{4}|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b/u
+/** A clip runs 13 seconds; after this long a recording that Clear failed to end has saved its file. */
+const CLIP_MS = 16_000
+
 /** The three ways a visitor can hand over a log. */
 const file = `const data = new DataTransfer(); data.items.add(new File([log], 'canary-name.txt', { type: 'text/plain' }))`
 const WAYS = {
@@ -58,7 +67,7 @@ export async function runOwnLogSmoke(directory = 'dist') {
     const address = `${build.origin}/developer-lens/your-log.html`
     await browser.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: saved, eventsEnabled: true })
     // A request the policy stops never reaches the network, but the page must not even try.
-    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.refusals = []; window.drawn = []; const write = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (...all) { window.drawn.push(all[0]); return write.apply(this, all) }; addEventListener('securitypolicyviolation', ({ effectiveDirective }) => window.refusals.push(effectiveDirective))` })
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.refusals = []; ${WATCH}; window.drawn = []; const write = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (...all) { window.drawn.push(all[0]); return write.apply(this, all) }; addEventListener('securitypolicyviolation', ({ effectiveDirective }) => window.refusals.push(effectiveDirective))` })
     await page.send('Page.navigate', { url: address })
     await page.poll(`document.readyState === 'complete' && document.querySelector('textarea') !== null`)
     const nothing = { local: {}, session: {}, cookie: '', name: '', history: 'null', databases: [], caches: [], workers: 0, address }
@@ -101,7 +110,10 @@ export async function runOwnLogSmoke(directory = 'dist') {
     assert.match(await page.evaluate(`document.querySelector('.your-log__names').textContent`), /shows these folder names:.*canary-folder/u)
     await press('Record the clip')
     await page.poll(`window.drawn.includes('The folders of one Git repository.') && document.querySelector('.share-clip').textContent.includes('Recording')`)
-    await page.evaluate(`window.drawn.length = 0; document.querySelector('.your-log__names input').click()`)
+    const shown = await page.evaluate(`window.drawn`)
+    assert.ok(shown.includes('canary-folder'), 'the clip did not draw the names it announced')
+    assert.deepEqual(shown.filter((text) => DATE.test(text)), [], 'a date reached the clip')
+    await page.evaluate(`document.querySelector('.your-log__names input').click()`)
     await status('Recording cancelled. Nothing was saved.')
     await silent('hiding the names during a recording')
     assert.deepEqual(saves, [], 'something was saved without a finished recording')
@@ -110,18 +122,20 @@ export async function runOwnLogSmoke(directory = 'dist') {
     await status('Nothing was uploaded.', 40_000)
     const drawn = await page.evaluate(`window.drawn`)
     assert.ok(drawn.includes('One Git repository. Folder names are hidden.') && drawn.some((text) => /^Folder \d+$/u.test(text)), 'the clip did not draw its replacement names')
-    assert.deepEqual(drawn.filter((text) => /canary|docs|proto|invalid|script|xxx|\d{4}/u.test(text)), [], 'a hidden name or a date reached the clip')
+    assert.deepEqual(drawn.filter((text) => DATE.test(text) || /canary|docs|proto|invalid|script|xxx/u.test(text)), [], 'a hidden name or a date reached the clip')
+    for (const end = Date.now() + 20_000; finished === 0 && Date.now() < end;) await new Promise((done) => setTimeout(done, 50))
+    assert.equal(finished, 1, 'the clip was not saved')
     await silent('saving a clip')
     assert.equal(saves.length, 1, 'one click must save one file')
     assert.ok(saves[0].url.startsWith(`blob:${build.origin}/`), 'the file was not made in this tab')
     assert.match(saves[0].suggestedFilename, /^my-git-log-replay\.(?:mp4|webm)$/u)
-    for (const end = Date.now() + 10_000; finished === 0 && Date.now() < end;) await new Promise((done) => setTimeout(done, 50))
     const film = await readFile(join(saved, saves[0].suggestedFilename))
     assert.ok(film.length > 50_000, `the clip is only ${film.length} bytes`)
     assert.equal(film.includes('canary'), false, 'a folder name is inside the file')
     // Clear during a recording ends it, and no file follows.
     await press('Record the clip')
     await page.poll(`document.querySelector('.share-clip').textContent.includes('Recording')`)
+    const overdue = Date.now() + CLIP_MS
 
     // Every way in, then Clear, then a reload with a log still open.
     for (const way of ['file', 'drop', 'paste']) {
@@ -132,10 +146,11 @@ export async function runOwnLogSmoke(directory = 'dist') {
       await load(way)
       await silent(way)
     }
+    await new Promise((done) => setTimeout(done, overdue - Date.now()))
+    assert.equal(saves.length, 1, 'a recording outlived Clear and saved a file')
     await page.send('Page.reload', {})
     await page.poll(`document.readyState === 'complete' && document.querySelector('textarea') !== null`)
     await silent('a reload', own)
-    assert.equal(saves.length, 1, 'a file was saved after Clear')
     await gone('A reload')
 
     // The browser itself refuses what the page's own code never tries.
