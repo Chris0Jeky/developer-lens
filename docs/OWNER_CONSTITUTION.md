@@ -204,7 +204,7 @@ umbrella brand is a later owner choice (N6).
    answered "yes"; relayed to the implementing PR. Conditions set with it: the log stays in the
    browser (no upload, nothing stored, gone on Clear or reload); no usage or error collection
    once a log is read; the file is treated as hostile. The page `your-log.html` never loads the
-   collection script and carries a policy that makes the browser refuse every connection;
+   collection script and carries a policy that makes the browser refuse connections by scripts;
    `scripts/ownLogPageGuard.ts` and `scripts/ownLogSmoke.mjs` prove both. This publishes no
    non-invented output (§2.3): the visitor's data never reaches the public route.
 8. **Method Trial v1 stays frozen (owner decision 2026-12-23).** Asked in the same chat whether one

@@ -169,9 +169,14 @@ function DashboardApp() {
               {publicShowcase ? (
                 <span>
                   This is a sample: every project and event below is invented.{' '}
-                  <a href="your-log.html">Try your own Git log</a> in this browser, or{' '}
+                  {/* Only the public build carries that page. */}
+                  {import.meta.env.MODE === 'showcase' && (
+                    <>
+                      <a href="your-log.html">Try your own Git log</a> in this browser, or{' '}
+                    </>
+                  )}
                   <a href={RUN_IT_YOURSELF_URL} rel="noreferrer" target="_blank">
-                    run it on your repositories
+                    {import.meta.env.MODE === 'showcase' ? 'run' : 'Run'} it on your repositories
                   </a>{' '}
                   on your computer.
                 </span>

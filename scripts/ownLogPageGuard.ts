@@ -10,11 +10,13 @@ export const OWN_LOG_POLICY =
 /** Checks the built page. `scripts/ownLogSmoke.mjs` proves the same promises in a real browser. */
 export function ownLogPageViolations(html: string): string[] {
   const violations = usageInstrumentationViolations('your-log.html', html)
-  const policy = html.replace(/\s+/gu, ' ').indexOf(`<meta http-equiv="Content-Security-Policy" content="${OWN_LOG_POLICY}"`)
-  const loads = html.replace(/\s+/gu, ' ').search(/<(?:script|link)\b/iu)
+  // A policy inside a comment is no policy.
+  const live = html.replace(/<!--[\s\S]*?-->/gu, '').replace(/\s+/gu, ' ')
+  const policy = live.indexOf(`<meta http-equiv="Content-Security-Policy" content="${OWN_LOG_POLICY}"`)
+  const loads = live.search(/<(?:script|link)\b/iu)
   if (policy < 0) violations.push('your-log.html does not carry its content security policy')
   // A policy in the page only covers what comes after it.
   else if (loads >= 0 && loads < policy) violations.push('your-log.html loads something before its policy')
-  if (html.split(/content-security-policy/iu).length !== 2) violations.push('your-log.html must carry one policy')
+  if (live.split(/content-security-policy/iu).length !== 2) violations.push('your-log.html must carry one policy')
   return violations
 }

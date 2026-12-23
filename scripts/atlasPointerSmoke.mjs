@@ -158,8 +158,8 @@ export async function pageSession(browser, origin, width) {
     if (result.exceptionDetails) throw new Error('Page probe evaluation failed')
     return result.result.value
   }
-  const poll = async (expression) => {
-    const end = Date.now() + 10_000
+  const poll = async (expression, timeoutMs = 10_000) => {
+    const end = Date.now() + timeoutMs
     do { if (await evaluate(expression)) return; await delay(40) } while (Date.now() < end)
     throw new Error('Expected page state did not become ready')
   }

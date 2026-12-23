@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <!--
       This page reads a visitor's own Git log. It loads no usage or error collection, and this policy
-      makes the browser refuse every connection, form, frame and piece of HTML built from text.
+      makes the browser refuse every script connection, form, frame and piece of HTML built from text.
+      It cannot stop a script that navigates away; scripts/ownLogSmoke.mjs watches for that.
       scripts/verifyShowcase.ts fails when the policy changes. It also stops the dev server's live
       reload, so look at this page in a showcase build.
     -->

@@ -114,6 +114,17 @@ describe('Developer Lens app', () => {
     )
   })
 
+  it('offers a visitor of the public build their own Git log', async () => {
+    vi.stubEnv('MODE', 'showcase')
+    try {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => publicDemo }))
+      render(<App />)
+      expect(await screen.findByRole('link', { name: 'Try your own Git log' })).toHaveAttribute('href', 'your-log.html')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('keeps the hosted showcase explicitly synthetic and avoids inert PR links', async () => {
     vi.stubGlobal(
       'fetch',
@@ -126,11 +137,12 @@ describe('Developer Lens app', () => {
 
     expect(await screen.findByText('Public demo')).toBeInTheDocument()
     expect(screen.getByText(/every project and event below is invented/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'run it on your repositories' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Run it on your repositories' })).toHaveAttribute(
       'href',
       'https://github.com/Chris0Jeky/developer-lens#private-local-lens',
     )
-    expect(screen.getByRole('link', { name: 'Try your own Git log' })).toHaveAttribute('href', 'your-log.html')
+    // A local build has no such page, so it must not link to it.
+    expect(screen.queryByRole('link', { name: 'Try your own Git log' })).not.toBeInTheDocument()
     expect(screen.getByText(/no personal github data/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /AGPL-3.0-only source/i })).toHaveAttribute(
       'href',

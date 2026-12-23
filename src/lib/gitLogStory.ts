@@ -1,8 +1,11 @@
 import { buildSky, TRAILING_WEEKS, type Sky } from './attentionSky'
 
 export const LOG_FILE = 'my-git-log.txt'
-/** Prints dates and file paths only: no names, addresses, messages or code. */
-export const LOG_COMMAND = `git -c core.quotepath=off log --since="6 months ago" --no-merges --date=short --format="day %cd" --name-only --output=../${LOG_FILE}`
+/**
+ * Prints dates and file paths only: no names, addresses, messages or code. A date line ends in a
+ * slash, which no path in Git can, so a file named like a date line is still a file.
+ */
+export const LOG_COMMAND = `git -c core.quotepath=off log --since="6 months ago" --no-merges --no-show-signature --date=short --format="day %cd/" --name-only --output=../${LOG_FILE}`
 
 /** Bytes of a file and characters of a paste; far above half a year of a busy repository. */
 export const MAX_LOG_SIZE = 20_000_000
@@ -81,7 +84,7 @@ function chooseFolders(commits: readonly Commit[]) {
 
 /** Folder names come from a file nobody checked: invisible and direction-changing characters go. */
 function displayName(folder: string): string {
-  const name = folder.replace(/^"/u, '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '')
+  const name = folder.replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '')
   return name.length > NAME_LENGTH ? `…${name.slice(1 - NAME_LENGTH)}` : name || '(no name)'
 }
 
@@ -100,12 +103,13 @@ export function readGitLog(text: string, today = new Date()): LogStory {
   const all: Commit[] = []
   let current: Commit | undefined
   for (const line of text.split(/\r?\n/u)) {
-    const date = /^day (\d{4}-\d\d-\d\d)$/u.exec(line)
+    const date = /^day (\d{4}-\d\d-\d\d)\/$/u.exec(line)
     if (date) {
       const day = dayNumber(date[1])
       current = day === undefined ? undefined : { day, paths: [] }
       if (current) all.push(current)
-    } else if (line) current?.paths.push(line)
+      // Git quotes a path that holds a quote or a backslash; its folder is the same folder.
+    } else if (line) current?.paths.push(line.replace(/^"/u, ''))
   }
   const touching = all.filter(({ paths }) => paths.length > 0)
   if (touching.length === 0) {

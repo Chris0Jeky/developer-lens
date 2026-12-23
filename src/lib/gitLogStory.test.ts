@@ -6,7 +6,7 @@ const DAY = 86_400_000
 /** One commit per entry: how many weeks ago, and the files it touched. */
 const log = (commits: Array<[weeksAgo: number, ...paths: string[]]>) =>
   commits
-    .map(([weeks, ...paths]) => `day ${new Date(TODAY.getTime() - weeks * 7 * DAY).toISOString().slice(0, 10)}\n\n${paths.join('\n')}\n`)
+    .map(([weeks, ...paths]) => `day ${new Date(TODAY.getTime() - weeks * 7 * DAY).toISOString().slice(0, 10)}/\n\n${paths.join('\n')}\n`)
     .join('')
 const names = (text: string) => readGitLog(text, TODAY).sky.lights.map(({ name }) => name)
 
@@ -15,6 +15,8 @@ describe('a visitor’s own Git log', () => {
     const asked = LOG_COMMAND.match(/%[a-zA-Z]+/gu)
     expect(asked).toEqual(['%cd'])
     expect(LOG_COMMAND).not.toMatch(/-p\b|--patch|--stat|--author/u)
+    // With `log.showSignature` set, Git would print the signer's name and address.
+    expect(LOG_COMMAND).toContain('--no-show-signature')
   })
 
   it('counts a commit once for every folder it touches, week by week', () => {
@@ -39,9 +41,19 @@ describe('a visitor’s own Git log', () => {
     ])
   })
 
+  it('counts a path Git had to quote for the same folder', () => {
+    expect(names(log([[5, 'a/x', 'b/x'], [3, '"a/say \\"hi\\".md"'], [0, 'b/x']])).sort()).toEqual(['a', 'b'])
+  })
+
+  it('takes a file named like a date line for a file', () => {
+    const story = readGitLog(log([[5, 'day 2026-01-01', 'a/x'], [0, 'b/x']]), TODAY)
+    expect(story).toMatchObject({ commits: 2, leftOut: 0, from: '2026-11-18' })
+    expect(story.sky.lights.map(({ name }) => name).sort()).toEqual(['(top level)', 'a', 'b'])
+  })
+
   it('leaves out dates that do not exist, lie in the future, or are over a year older than the last', () => {
     const story = readGitLog(
-      `${log([[80, 'old/a'], [5, 'a/x'], [0, 'b/x']])}day 9999-12-31\n\nfuture/x\nday 2026-02-31\n\nnever/x\n`,
+      `${log([[80, 'old/a'], [5, 'a/x'], [0, 'b/x']])}day 9999-12-31/\n\nfuture/x\nday 2026-02-31/\n\nnever/x\n`,
       TODAY,
     )
     expect(story.sky.lights.map(({ name }) => name)).toEqual(['a', 'b'])
@@ -67,7 +79,7 @@ describe('a visitor’s own Git log', () => {
     ['a binary file', `${log([[5, 'a/x']])}\0`, /not a text file/i],
     ['too much text', 'x'.repeat(MAX_LOG_SIZE + 1), /larger than 20 MB/i],
     ['four weeks', log([[3, 'a/x'], [0, 'a/y']]), /fewer than five weeks/i],
-    ['only future dates', 'day 9999-12-31\n\na/x\n', /in the future/i],
+    ['only future dates', 'day 9999-12-31/\n\na/x\n', /in the future/i],
     ['thousands of folders', log([[5, 'a/x'], [0, ...Array.from({ length: 2_001 }, (_, index) => `f${index}/x`)]]), /more than 2000/i],
   ])('refuses %s and says why', (_, text, reason) => {
     expect(() => readGitLog(text, TODAY)).toThrow(reason)

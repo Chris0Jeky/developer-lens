@@ -11,7 +11,7 @@ const RUN_IT_YOURSELF_URL = 'https://github.com/Chris0Jeky/developer-lens#privat
 
 /**
  * A page of its own, on purpose. It never loads the usage and error collection of the sample page,
- * and your-log.html tells the browser to refuse every connection. The log lives in this component's
+ * and your-log.html tells the browser to refuse its scripts' connections. The log lives in this component's
  * memory only: nothing here may store it, send it, or put any part of it in an address.
  */
 export function YourLog() {
@@ -202,9 +202,9 @@ export function YourLog() {
                   />
                 </div>
                 <p className="your-log__promise">
-                  Usage and error collection is off on this page: it is never loaded here, and your browser is told to
-                  refuse every connection the page could try. Your log is not uploaded and not saved. Clear it, reload or
-                  leave the page, and it is gone.
+                  Usage and error collection is off on this page: it is never loaded here. Your log is not uploaded and
+                  not saved, and your browser is told to refuse background uploads from this page. Clear the log, reload
+                  or leave the page, and it is gone.
                 </p>
               </li>
             </ol>

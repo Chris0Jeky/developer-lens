@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { YourLog } from './YourLog'
 
 const day = (weeksAgo: number) => new Date(Date.now() - weeksAgo * 7 * 86_400_000).toISOString().slice(0, 10)
-const LOG = `day ${day(6)}\n\nsecret-plan/a.ts\nday ${day(1)}\n\ndocs/b.md\nday ${day(0)}\n\n<img src=x onerror=alert(1)>/c\n`
+const LOG = `day ${day(6)}/\n\nsecret-plan/a.ts\nday ${day(1)}/\n\ndocs/b.md\nday ${day(0)}/\n\n<img src=x onerror=alert(1)>/c\n`
 const file = (text: string, size?: number) => {
   const made = new File([text], 'my-git-log.txt', { type: 'text/plain' })
   if (size) Object.defineProperty(made, 'size', { value: size })

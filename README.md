@@ -157,7 +157,7 @@ A local export refuses unless you pass `--source local --acknowledge-redaction`.
 
 The public URL always opens the synthetic showcase. Developer Lens does not create a hosted URL for a private dashboard.
 
-To see one of your own repositories without installing anything, open [Your own Git log](https://chris0jeky.github.io/developer-lens/your-log.html). It gives you one `git log` command that writes dates and file paths, and draws the Story from that file with your folders as the lights. The file is read in the tab and dropped on Clear, reload or leaving. The page loads no usage or error collection, and its content security policy makes the browser refuse every connection. `node scripts/ownLogSmoke.mjs dist` proves that in Chrome with a hostile log.
+To see one of your own repositories without installing anything, open [Your own Git log](https://chris0jeky.github.io/developer-lens/your-log.html). It gives you one `git log` command that writes dates and file paths, and draws the Story from that file with your folders as the lights. The file is read in the tab and dropped on Clear, reload or leaving. The page loads its own files and no usage or error collection, and its content security policy makes the browser refuse scripts' connections (`fetch`, beacons, sockets), forms and frames. `node scripts/ownLogSmoke.mjs dist` proves that in Chrome with a hostile log.
 
 #### Export deliberately
 
