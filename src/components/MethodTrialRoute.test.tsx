@@ -47,6 +47,25 @@ describe('MethodTrialViewPanel', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('says removed when the candidate raised fewer false alerts, and names no viability failure that did not happen', () => {
+    const view = structuredClone(fixture)
+    const baseline = { status: 'measured' as const, value: 4 }
+    const candidate = { status: 'measured' as const, value: 3.5 }
+    view.scorecard.baseline.false_alerts_per_year = baseline
+    view.scorecard.candidate.false_alerts_per_year = candidate
+    view.acceptance_gates[4].relevant_values = { baseline, candidate }
+    view.scorecard.threshold_selection.candidate.viable = true
+    view.acceptance_gates[1].outcome = 'pass'
+    view.decision.reason_codes = ['BASELINE_SELECTION_VIABLE', 'CANDIDATE_FALSE_ALERT_IMPROVEMENT']
+
+    render(<MethodTrialViewPanel view={MethodTrialViewSchema.parse(view)} />)
+
+    const sentence = screen.getByText(/candidate removed exactly/i)
+    expect(sentence).toHaveTextContent('removed exactly 0.5000 false alerts per year')
+    expect(sentence).toHaveTextContent('The complete deterministic baseline remains the retained fallback.')
+    expect(sentence).not.toHaveTextContent('Neither threshold selection was viable')
+  })
+
   it('renders exactly one continuous timeline segment per series for the benign committed fixture', () => {
     render(<MethodTrialViewPanel view={fixture} />)
 
