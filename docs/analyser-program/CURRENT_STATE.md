@@ -29,7 +29,9 @@ next_value_slice: >-
   Refresh live GitHub first. Agent-executable: a versioned lens-projection fixture so the 12-month
   sample can tell a story too. Product and Lab together: the open rules of #182 and #189, compared
   with main on 2026-12-23 in a comment on each. Remaining trackers keep their scopes, including
-  #397, #222, #371 and #200/#201/#202/#203/#204/#430. Published v1 bytes remain frozen; any
+  #397, #222, #371 and #200/#201/#202/#203/#204/#430. The ResearchFinding half of #371 has landed here and
+  the lab takes it next; the frozen Method Trial v1 label waits for the owner. Published v1 bytes
+  otherwise remain frozen; any
   contract effect requires producer/consumer coordination or a new versioned path. Re-create
   release preparation through #298 only after Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c).
 blockers: >-

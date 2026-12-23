@@ -3,7 +3,8 @@
 This is the producer-owned, strict `ResearchFindingProjection.v1` contract for immutable
 research evidence. The schema is structural transport validation; consumers must also run the
 semantic and privacy rules in [`shared/researchFinding.ts`](../../../shared/researchFinding.ts).
-Unknown fields and codes fail closed. v1 grows only by a new schema version.
+Unknown fields and codes fail closed. v1 grows only by a new schema version, with one recorded exception
+(see Amendments).
 
 The current producer is `developer-lens-lab` and emits C0 only. C0 means invented synthetic
 evidence; C1 is structurally admitted for a future bounded aggregate producer. A commit or hash
@@ -56,7 +57,10 @@ boolean }`, the source view's `scorecard.threshold_selection.baseline.viable` an
 | `delay_budget` | Candidate meets delay budget |
 | `false_alert_improvement` | Candidate false alerts are lower than baseline |
 | `not_worse_detection` | Candidate detection is not worse |
-| `confound_guard` | Candidate confound guard is measured |
+| `confound_guard` | Candidate confound false-alert rate does not exceed the baseline |
+
+Readers also accept `confound_guard` with its earlier text, "Candidate confound guard is measured", so
+a finding exported before #371 stays valid. Writers use the text in the table.
 
 ### LimitationCode
 
@@ -76,7 +80,7 @@ boolean }`, the source view's `scorecard.threshold_selection.baseline.viable` an
 | `model_promotion` | This trial does not promote a model. |
 | `online_pelt_performance` | Offline PELT markers do not establish online performance. |
 
-Each code has exactly the displayed text. Runtime validation rejects a changed pairing, repeated
+Each code has exactly the displayed text, apart from the earlier `confound_guard` text above. Runtime validation rejects a changed pairing, repeated
 metric or gate codes, and gates that leave registry order. A rejected finding requires a failed
 gate or a measured candidate metric worse than baseline under `better_when`. In v1,
 `pelt_offline` is reserved in the method registry and cannot be selected as the baseline or
@@ -115,14 +119,14 @@ Scheme serialization after removing only `provenance.bundle_hash`. Canonicalizat
 keys by JavaScript UTF-16 code units, preserves array order, emits no whitespace, uses JSON
 string escaping and ECMAScript shortest-round-trip finite numbers, and rejects unsupported values,
 sparse arrays, non-plain objects, `toJSON`, non-finite numbers, and lone surrogates. The fixture's
-bundle hash is `sha256:070bf161dbd7fa5bcb858d484024de69f315550ce8692776b241899d54c4cf35`.
+bundle hash is `sha256:150d4224a296386d91d6a33c3f45d3e3423b2e5c14a5bc971ea29c728d714ee3`.
 
 The published fixture is synthetic and contains no repository identity, person identifier, path,
 email, handle, or date other than `generated_at`. The only permitted public URL is the literal
 Pages method-trial URL in the fixture. The complete fixture file SHA-256 (including its trailing
 newline) is:
 
-`sha256:64f759894e92c72931bcdc19b726dfd0264aa1ddf2da3e9b328f2f266e47b84d`
+`sha256:4d01b93b9810c51d496e5ba8da4fc3eeb112bf6d6b8790fdb59db22248b132a6`
 
 JCS acceptance vector (RFC 8785 section 3.2):
 
@@ -148,6 +152,13 @@ v1 was amended in place, rather than versioned, while no consumer had pinned it:
   `thresholds_nonviable` was bound to both selections being nonviable. The fixture now carries the
   source view's delay (baseline 2, candidate 1), confound (0.5, 0.5) and viability (false, false)
   evidence; its bundle hash changed from `sha256:d694f81a...` to `sha256:070bf161...`.
+
+## Amendment after first consumption
+
+- #371 (2026-12-23): the `confound_guard` text now states the comparison its verdict makes. The lab
+  had already pinned v1, so readers accept both texts and the lab takes the new files in its own
+  change. Codes, verdicts and numbers did not change. The fixture's bundle hash changed from
+  `sha256:070bf161...` to `sha256:150d4224...`. The frozen Method Trial v1 keeps the earlier text.
 
 Any later change grows v1 only by a new schema version.
 
