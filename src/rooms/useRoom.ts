@@ -49,9 +49,10 @@ export function placeFromLocation(
 ): Place {
   const view = new URLSearchParams(search).get('view')
   const anchor = hash.slice(1)
-  const section = isSection(anchor) ? anchor : 'rhythm'
+  // The ledger is a place inside Projects, so its link must not leave that section.
+  const section = isSection(anchor) ? anchor : anchor === 'repo-ledger' ? 'projects' : 'rhythm'
   if (view === 'story' || view === 'system' || view === 'lab' || view === 'sources') return { room: view, section }
-  if (isSection(anchor)) return { room: 'system', section }
+  if (isSection(anchor) || anchor === 'repo-ledger') return { room: 'system', section }
   if (anchor === 'sources') return { room: 'sources', section }
   return { room: home, section }
 }

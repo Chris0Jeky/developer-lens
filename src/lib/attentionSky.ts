@@ -73,12 +73,23 @@ export function buildSky(
   if (series.length !== repositories.length || series.length === 0 || weekly.length === 0) {
     return undefined
   }
+  const trailing = (weights: readonly number[], week: number) =>
+    sum(weights.slice(Math.max(0, week - TRAILING_WEEKS + 1), week + 1))
   const trailingTotals = weekly.map((_, week) =>
-    sum(series.map(({ weights }) => sum(weights.slice(Math.max(0, week - TRAILING_WEEKS + 1), week + 1)))),
+    sum(series.map(({ weights }) => trailing(weights, week))),
+  )
+  // Whoever leads some week is always drawn, latest first, so a caption never names the wrong leader.
+  // ponytail: holds for up to MAX_LIGHTS different leaders in one window.
+  const leaders = weekly
+    .map((_, week) => series.reduce((best, next) => (trailing(next.weights, week) > trailing(best.weights, week) ? next : best)))
+    .reverse()
+  const drawn = new Set(
+    [...new Set([...leaders, ...series])]
+      .filter(({ weights }) => weights.some((weight) => weight > 0))
+      .slice(0, MAX_LIGHTS),
   )
   const lights = series
-    .filter(({ weights }) => weights.some((weight) => weight > 0))
-    .slice(0, MAX_LIGHTS)
+    .filter((entry) => drawn.has(entry))
     .map(({ repository, weights }, index): SkyLight => {
       let running = 0
       return {
@@ -92,7 +103,7 @@ export function buildSky(
         shares: weekly.map((_, week) => {
           const total = trailingTotals[week]
           return total > 0
-            ? sum(weights.slice(Math.max(0, week - TRAILING_WEEKS + 1), week + 1)) / total
+            ? trailing(weights, week) / total
             : 0
         }),
         cumulative: weights.map((weight) => (running += weight)),
@@ -218,13 +229,14 @@ export function skyMoments(sky: Sky): SkyMoment[] {
   for (let week = openingWeek + 1; week <= last - 2; week += 1) {
     const candidate = leaderAt(sky, week)
     if (!candidate || candidate === leader) continue
+    if (leader && candidate.shares[week] <= leader.shares[week]) continue
     if (leaderAt(sky, week + 1) !== candidate || leaderAt(sky, week + 2) !== candidate) continue
     moments.push({
       rank: 2,
       week,
       repositoryKey: candidate.key,
       title: `${candidate.name} moves to the centre`,
-      detail: `It now holds ${percent(candidate.shares[week])} of the last four weeks${leader ? `, ahead of ${leader.name} at ${percent(leader.shares[week])}` : ''}.`,
+      detail: `It holds ${percent(candidate.shares[week])} of these four weeks${leader ? `, ahead of ${leader.name} at ${percent(leader.shares[week])}` : ''}.`,
     })
     leader = candidate
   }

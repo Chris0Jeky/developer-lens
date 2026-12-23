@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { CodeXml, FlaskConical, Layers3, Lock, ShieldCheck, Sparkles, Telescope } from 'lucide-react'
 import type { RangeKey } from '../shared/types'
 import './App.css'
@@ -97,6 +97,11 @@ function DashboardApp() {
   useEffect(() => {
     if (privateData) rememberVisit()
   }, [privateData])
+  const main = useRef<HTMLElement>(null)
+  useEffect(() => {
+    // A link inside the room that just closed took the focus with it.
+    if (document.activeElement === document.body) main.current?.focus({ preventScroll: true })
+  }, [room])
   const openWrapped = useCallback(() => {
     setWrappedLoaded(true)
     setWrappedOpen(true)
@@ -176,7 +181,7 @@ function DashboardApp() {
               )}
             </div>
           )}
-          <main>
+          <main aria-label={ROOMS.find((entry) => entry.room === room)?.label} ref={main} tabIndex={-1}>
             {room === 'story' && (
               <StoryRoom
                 data={data}
