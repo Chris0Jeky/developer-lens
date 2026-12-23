@@ -10,11 +10,14 @@
   display: grid;
   align-items: center;
   grid-template-columns: 1fr auto;
-  gap: 8px 24px;
+  gap: 4px 24px;
 }
 
 .rhythm__head h2 {
   margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
   font-size: clamp(28px, 3vw, 40px);
   line-height: 1.1;
 }
@@ -154,11 +157,13 @@
 /* Ridges -------------------------------------------------------------------------------------- */
 
 .ridges {
-  --gap: 46px;
+  /* On a low screen the rows stand a little closer, so more of them are on it. */
+  --gap: clamp(38px, 5.3svh, 46px);
   --tall: 128px;
 
   position: relative;
-  padding: calc(var(--head) + 44px) var(--inset) 0;
+  /* The number on a ridge brought forward stands above its highest point. */
+  padding: calc(var(--head) + 34px) var(--inset) 0;
   background:
     radial-gradient(44% 48% at 66% 50%, rgba(240, 190, 115, 0.15), transparent 100%),
     radial-gradient(34% 48% at 34% 50%, rgba(109, 168, 255, 0.13), transparent 100%);
@@ -299,7 +304,7 @@
 }
 
 .ridges__reading p,
-.console__reading p {
+.event-counts {
   display: flex;
   margin: 0;
   flex-wrap: wrap;
@@ -309,7 +314,7 @@
 }
 
 .ridges__reading p i,
-.console__reading p i {
+.event-counts i {
   display: inline-block;
   width: 9px;
   height: 9px;
@@ -349,20 +354,20 @@
   gap: 6px 20px;
 }
 
-.console__reading [data-none] {
+.event-counts [data-none] {
   color: var(--text-muted);
 }
 
-.console__reading [data-none] i {
+.event-counts [data-none] i {
   opacity: 0.35;
 }
 
-.console__steps {
+.week-steps {
   display: flex;
   gap: 6px;
 }
 
-.console__steps button {
+.week-steps button {
   display: grid;
   width: 40px;
   height: 40px;
@@ -375,15 +380,15 @@
   transition: background 150ms, transform 150ms;
 }
 
-.console__steps button:hover:not(:disabled) {
+.week-steps button:hover:not(:disabled) {
   background: rgba(240, 190, 115, 0.18);
 }
 
-.console__steps button:active:not(:disabled) {
+.week-steps button:active:not(:disabled) {
   transform: scale(0.94);
 }
 
-.console__steps button:disabled {
+.week-steps button:disabled {
   cursor: default;
   opacity: 0.35;
 }
@@ -471,16 +476,16 @@
   height: 13px;
 }
 
-.console [data-level] {
+.rhythm [data-level] {
   border-radius: 2px;
   background: rgba(202, 219, 231, 0.09);
 }
 
-.console [data-level="1"] { background: #4a4a42; }
-.console [data-level="2"] { background: #7f6740; }
-.console [data-level="3"] { background: #b89660; }
-.console [data-level="4"] { background: #e8c183; }
-.console [data-level="5"] { background: #fdf0d8; }
+.rhythm [data-level="1"] { background: #4a4a42; }
+.rhythm [data-level="2"] { background: #7f6740; }
+.rhythm [data-level="3"] { background: #b89660; }
+.rhythm [data-level="4"] { background: #e8c183; }
+.rhythm [data-level="5"] { background: #fdf0d8; }
 
 .console__week {
   display: grid;
@@ -490,14 +495,14 @@
   gap: 24px 56px;
 }
 
-.console__week h3 {
+.rhythm h3 {
   margin: 0 0 12px;
   font-family: var(--serif);
   font-size: 21px;
   font-weight: 500;
 }
 
-.console__week h3 small {
+.rhythm h3 small {
   margin-left: 12px;
   color: var(--text-soft);
   font-family: var(--sans);
@@ -505,13 +510,13 @@
   font-weight: 400;
 }
 
-.console__week :is(ol, ul) {
+.rhythm :is(ol, ul) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.console__week li {
+.rhythm li {
   display: grid;
   min-height: 32px;
   align-items: center;
@@ -520,27 +525,27 @@
   gap: 12px;
 }
 
-.console__week ol li {
+.week-days li {
   grid-template-columns: 13px 88px 28px 1fr;
 }
 
-.console__week ol i {
+.week-days i {
   width: 13px;
   height: 13px;
 }
 
-.console__week li b {
+.rhythm li b {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   text-align: right;
 }
 
-.console__week li small {
+.rhythm li small {
   color: var(--text-soft);
   font-size: 13.5px;
 }
 
-.console__week [data-none] {
+.rhythm li[data-none] {
   color: var(--text-muted);
 }
 
@@ -564,6 +569,148 @@
   border-radius: 4px;
   background: var(--tone);
   transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dial ---------------------------------------------------------------------------------------- */
+
+.dial-view {
+  display: grid;
+  margin-top: 18px;
+  align-items: start;
+  grid-template-columns: minmax(0, 600px) minmax(320px, 1fr);
+  gap: 56px;
+}
+
+.week-dial {
+  position: relative;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(240, 190, 115, 0.13), transparent);
+}
+
+.week-dial svg {
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+
+.week-dial__ring {
+  fill: none;
+  stroke: rgba(196, 216, 230, 0.14);
+  stroke-width: 0.4;
+}
+
+.week-dial__week {
+  fill: rgba(240, 190, 115, 0.16);
+  stroke: rgba(240, 190, 115, 0.5);
+  stroke-width: 0.4;
+}
+
+.week-dial__day {
+  stroke: var(--brass);
+  opacity: 0.68;
+  transition: opacity 120ms;
+}
+
+.week-dial__day[data-weekend] {
+  stroke: #7fb4ff;
+}
+
+.week-dial__day[data-none] {
+  stroke: var(--text-muted);
+  opacity: 0.8;
+}
+
+.week-dial__day[data-now]:not([data-none]) {
+  opacity: 1;
+}
+
+.week-dial__hub {
+  fill: rgba(17, 33, 46, 0.9);
+  stroke: rgba(212, 226, 236, 0.24);
+  stroke-width: 0.4;
+}
+
+.week-dial__month {
+  position: absolute;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  transform: translate(-50%, -50%);
+}
+
+.week-dial__reading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  margin: 0;
+  align-content: center;
+  justify-items: center;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.week-dial__reading strong {
+  font-family: var(--serif);
+  font-size: 74px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.week-dial__reading span {
+  color: var(--brass);
+}
+
+.week-dial .week-picker,
+.week-dial .week-picker:has(input:focus-visible) {
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* The chosen week from the rim to the middle. A finger turns the dial by it; elsewhere it may be scrolling the page. */
+.week-dial__grip {
+  position: absolute;
+  top: 2%;
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 27%;
+  touch-action: none;
+  transform-origin: 50% calc(100% * 48 / 27);
+}
+
+.week-dial__grip::after {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brass);
+  box-shadow: 0 0 12px rgba(240, 190, 115, 0.7);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.dial-view__week {
+  display: grid;
+  gap: 18px;
+}
+
+.dial-view__week header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dial-view__week .week-days {
+  margin-top: 6px;
+}
+
+/* Beside the dial a square says which of its two colours the day has. */
+.dial-view__week li i[data-level]:not([data-level="0"]) {
+  background: var(--brass);
+}
+
+.dial-view__week li:nth-child(n + 6) i[data-level]:not([data-level="0"]) {
+  background: #7fb4ff;
 }
 
 /* Table --------------------------------------------------------------------------------------- */
@@ -632,9 +779,27 @@
   @keyframes ridge-rise {
     from { opacity: 0; transform: scaleY(0.06); }
   }
+
+  .week-dial svg {
+    animation: dial-open 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes dial-open {
+    from { opacity: 0; transform: rotate(-24deg) scale(0.94); }
+  }
 }
 
 @media (max-width: 900px) {
+  .dial-view {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .week-dial {
+    width: min(100%, 560px);
+    margin: 0 auto;
+  }
+
   .console__week {
     grid-template-columns: 1fr;
   }
@@ -674,6 +839,7 @@
 
   .rhythm__head p {
     font-size: 14px;
+    line-height: 1.4;
   }
 
   .ridges {
@@ -756,13 +922,25 @@
     height: 9px;
   }
 
-  .console__week ol li {
+  .week-days li {
     grid-template-columns: 13px 82px 22px 1fr;
     gap: 9px;
   }
 
-  .console__week h3 small {
+  .rhythm h3 small {
     display: block;
     margin: 3px 0 0;
+  }
+
+  .week-dial__month {
+    font-size: 12px;
+  }
+
+  .week-dial__reading {
+    font-size: 14px;
+  }
+
+  .week-dial__reading strong {
+    font-size: 42px;
   }
 }

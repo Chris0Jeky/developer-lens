@@ -22,6 +22,8 @@ export const EVENT_KINDS = [
   { key: 'issues', label: 'Issues', one: 'issue', many: 'issues', tone: '#ff8cb4' },
 ] as const
 
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
 export interface SystemDay {
   date: string
   signals: number
@@ -142,4 +144,22 @@ export function ridgeLine(weights: readonly number[], peak: number): string {
     else path += `C${index},${height(weights[index - 1])} ${index},${y} ${index + 0.5},${y}`
   })
   return `${path}L${weights.length},${height(weights.at(-1) ?? 0)}`
+}
+
+/** The dial runs clockwise from just right of the top to just left of it, so its two ends never touch. */
+const OPEN = 0.16
+
+/** How far a part of the way round is turned from the top, in radians. */
+export const dialAngle = (part: number) => OPEN + part * (2 * Math.PI - 2 * OPEN)
+
+/** The place at a part of the way round, for a dial drawn around 0,0. */
+export function dialPoint(part: number, radius: number): string {
+  const angle = dialAngle(part)
+  return `${(Math.sin(angle) * radius).toFixed(2)},${(-Math.cos(angle) * radius).toFixed(2)}`
+}
+
+/** The part of the way round the dial, from 0 to 1, that a place in its box points at. */
+export function dialPart(x: number, y: number): number {
+  const angle = (Math.atan2(x, -y) + 2 * Math.PI) % (2 * Math.PI)
+  return Math.max(0, Math.min(1, (angle - OPEN) / (2 * Math.PI - 2 * OPEN)))
 }

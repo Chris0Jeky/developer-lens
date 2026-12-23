@@ -1,17 +1,15 @@
 import type { CSSProperties } from 'react'
-import { ChevronLeft, ChevronRight, Lock } from 'lucide-react'
-import { formatDay, fullNumber } from '../lib/format'
+import { Lock } from 'lucide-react'
+import { fullNumber } from '../lib/format'
 import { counted, EVENT_KINDS } from '../lib/systemWeeks'
-import { MonthAxis, WeekPicker, WeekTable, type PictureProps } from './WeekParts'
+import { EventCounts, MonthAxis, WeekDays, WeekPicker, WeekSteps, WeekTable, type PictureProps } from './WeekParts'
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 /** With few enough events each one is drawn as its own block, so a reader can count them. */
 const COUNTABLE = 24
 
 export function WeekConsole({ model, onHover, onKeep, week }: PictureProps) {
   const { mostEvents, repositories, weeks } = model
   const now = weeks[week]
-  const inside = now.days.filter((day) => day !== undefined).length
   const active = (repositories ?? [])
     .filter(({ weights }) => weights[week] > 0)
     .sort((a, b) => b.weights[week] - a.weights[week])
@@ -24,22 +22,8 @@ export function WeekConsole({ model, onHover, onKeep, week }: PictureProps) {
       <div className="console" style={{ '--most': mostEvents, '--weeks': weeks.length } as CSSProperties}>
         <div className="console__reading">
           <strong className="rhythm__week">Week of {now.label}</strong>
-          <p data-testid="console-reading">
-            {EVENT_KINDS.map(({ key, many, one, tone }) => (
-              <span data-none={now[key] === 0 || undefined} key={key} style={{ '--tone': tone } as CSSProperties}>
-                <i aria-hidden="true" />
-                {counted(now[key], one, many)}
-              </span>
-            ))}
-          </p>
-          <div className="console__steps">
-            <button aria-label="Previous week" disabled={week === 0} onClick={() => onKeep(week - 1)} type="button">
-              <ChevronLeft aria-hidden="true" size={18} />
-            </button>
-            <button aria-label="Next week" disabled={week === weeks.length - 1} onClick={() => onKeep(week + 1)} type="button">
-              <ChevronRight aria-hidden="true" size={18} />
-            </button>
-          </div>
+          <EventCounts week={now} />
+          <WeekSteps count={weeks.length} onKeep={onKeep} week={week} />
         </div>
         <div className="console__plot" data-countable={mostEvents <= COUNTABLE || undefined}>
           {EVENT_KINDS.map(({ key, label, tone }) => {
@@ -84,26 +68,7 @@ export function WeekConsole({ model, onHover, onKeep, week }: PictureProps) {
           <MonthAxis model={model} />
         </div>
         <div className="console__week">
-          <section aria-label={`Days of the week of ${now.label}`}>
-            <h3>
-              {counted(now.activeDays, 'active day')}
-              <small>
-                {counted(now.total, 'signal')} in all
-                {now.withoutDetail > 0 && `, ${fullNumber(now.withoutDetail)} without detail`}
-                {inside < 7 && `. Only ${inside} of these 7 days ${inside === 1 ? 'is' : 'are'} inside the window`}
-              </small>
-            </h3>
-            <ol>
-              {now.days.map((day, weekday) => (
-                <li data-none={!day?.signals || undefined} key={WEEKDAYS[weekday]} title={day && formatDay(day.date)}>
-                  <i aria-hidden="true" data-level={day?.level} />
-                  <span>{WEEKDAYS[weekday]}</span>
-                  <b>{day ? fullNumber(day.signals) : ''}</b>
-                  <small>{day ? day.mix.join(', ') || 'nothing seen' : 'outside the window'}</small>
-                </li>
-              ))}
-            </ol>
-          </section>
+          <WeekDays week={now} />
           <section aria-label={`Repositories in the week of ${now.label}`}>
             <h3>
               {counted(now.repositories, 'repository', 'repositories')}

@@ -712,7 +712,7 @@
 .figures {
   display: grid;
   margin: 0;
-  padding: 28px 0 16px;
+  padding: 18px 0 8px;
   grid-template-columns: repeat(5, 1fr);
   gap: 24px;
 }
@@ -766,7 +766,7 @@
   z-index: 10;
   top: 68px;
   display: flex;
-  margin: 10px 0 30px;
+  margin: 0 0 18px;
   border-bottom: 1px solid var(--line-strong);
   background: var(--bg);
   gap: 26px;
@@ -1111,9 +1111,9 @@
 
   /* One line each, so the picture below them starts on the first screen. */
   .figures {
-    padding: 14px 0 8px;
+    padding: 8px 0 4px;
     grid-template-columns: 1fr;
-    gap: 2px;
+    gap: 0;
   }
 
   .figures > div {
@@ -1124,8 +1124,8 @@
   }
 
   .figures strong {
-    min-width: 52px;
-    font-size: 27px;
+    min-width: 48px;
+    font-size: 24px;
   }
 
   .figures small {
@@ -1135,7 +1135,7 @@
 
   .section-tabs {
     top: 60px;
-    margin-bottom: 26px;
+    margin-bottom: 14px;
   }
 
   .section-heading h1,

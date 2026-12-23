@@ -9,7 +9,8 @@ remains the shorter 3-5 minute product-only fallback. The regular
 [public showcase](https://chris0jeky.github.io/developer-lens/) opens on *Story*, a map of where the
 attention went that plays itself once, week by week, and can be replayed. With
 reduced motion turned on it opens still, on the last week. *System* holds the charts. It opens on a
-ridge per repository, and choosing a week opens a console with its days and repositories. *Lab* links to the Method
+ridge per repository, and choosing a week opens a console with its days and repositories. A third view, the dial,
+draws one line for every day. *Lab* links to the Method
 Trial, and *Sources* says what the data cannot see.
 
 ## Boundary to state first

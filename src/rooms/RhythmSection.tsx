@@ -1,15 +1,31 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { DashboardData } from '../../shared/types'
 import { readWeeks } from '../lib/systemWeeks'
 import './rhythm.css'
 import { PICTURES, roomHref, type Navigate, type Picture } from './useRoom'
 import { WeekConsole } from './WeekConsole'
+import { WeekDial } from './WeekDial'
 import { WeekRidges } from './WeekRidges'
 
 const INTRODUCTIONS: Record<Picture, string> = {
-  ridges: 'Each ridge is one repository. The higher it stands, the more happened there that week. Choose a week to open it.',
+  ridges: 'Each ridge is one repository, higher where more happened that week. Choose a week to open it.',
   console: 'Every week on one axis, and one event is equally tall in every row. Choose a week to see its days and repositories.',
+  dial: 'Every day of the window, clockwise from the top. The longer a line, the more was seen that day.',
 }
+
+/** Shows a week's name and its bars, unless they are in sight already: the week may have been chosen far down the page. */
+function showWeek(section: HTMLElement) {
+  const from = section.querySelector('.console__reading')?.getBoundingClientRect()
+  const to = section.querySelector('.lane--days')?.getBoundingClientRect()
+  if (!from || !to) return
+  // The header and the tabs stay at the top of the screen, and on a phone the rooms at the bottom.
+  const tabs = document.querySelector<HTMLElement>('.section-tabs')
+  const top = tabs ? (Number.parseFloat(getComputedStyle(tabs).top) || 0) + tabs.offsetHeight + 12 : 0
+  if (from.top >= top && to.top <= window.innerHeight - 70) return
+  window.scrollTo({ top: window.scrollY + from.top - top, behavior: 'instant' })
+}
+
+const VIEWS = { ridges: WeekRidges, console: WeekConsole, dial: WeekDial }
 
 export function RhythmSection({ data, keepWeek, navigate, picture, week: address }: {
   data: DashboardData
@@ -31,9 +47,13 @@ export function RhythmSection({ data, keepWeek, navigate, picture, week: address
 
   const section = useRef<HTMLElement>(null)
   const drawn = useRef(picture)
-  useEffect(() => {
+  const opened = useRef(false)
+  // Before the screen is drawn, so the page does not show one place and then another.
+  useLayoutEffect(() => {
     if (drawn.current === picture) return
     drawn.current = picture
+    if (opened.current && section.current) showWeek(section.current)
+    opened.current = false
     // The link that opened this picture went away with the last one, and took the focus with it.
     // A click on the picture leaves it on the page around it. Either way the arrow keys should go on from here.
     if (document.activeElement?.contains(section.current)) {
@@ -50,7 +70,7 @@ export function RhythmSection({ data, keepWeek, navigate, picture, week: address
     )
   }
 
-  const View = picture === 'console' ? WeekConsole : WeekRidges
+  const View = VIEWS[picture]
   return (
     <section className="section-block rhythm" id="rhythm" ref={section}>
       <header className="rhythm__head">
@@ -79,6 +99,8 @@ export function RhythmSection({ data, keepWeek, navigate, picture, week: address
         navigate={(event) => {
           setHovered(undefined)
           navigate(event)
+          // Not for a click that opens a new tab. Back puts the page where it was by itself.
+          opened.current = event.defaultPrevented
         }}
         onHover={setHovered}
         onKeep={(next) => {
