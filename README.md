@@ -1,8 +1,10 @@
 # Developer Lens
 
-<p align="center"><img src="docs/assets/developer-lens-loop.svg" alt="developer-lens workflow, animated" width="100%"></p>
-
 A local-first retrospective of a body of work: the evidence stays evidence, the pattern stays a calculation, and the hypothesis stays labelled.
+
+<p align="center"><img src="docs/assets/developer-lens-cards.png" alt="Two cards from the public showcase, marked Observed and High Confidence. One says 26 active weeks, with room to breathe. Under each card is its evidence trail, such as 121 active days, and a line saying what the numbers do not measure." width="100%"></p>
+
+Two cards from the public showcase. Every project and event in it is invented.
 
 [![Prove the pull request](https://github.com/Chris0Jeky/developer-lens/actions/workflows/pr-gate.yml/badge.svg)](https://github.com/Chris0Jeky/developer-lens/actions/workflows/pr-gate.yml)
 [![Deploy public showcase](https://github.com/Chris0Jeky/developer-lens/actions/workflows/pages.yml/badge.svg)](https://github.com/Chris0Jeky/developer-lens/actions/workflows/pages.yml)
@@ -18,6 +20,8 @@ A local-first retrospective of a body of work: the evidence stays evidence, the 
 The public site is invented projects and events. It cannot sign in to GitHub. It does not contain a private dashboard, a credential, a local export, or anyone's repository history.
 
 ## What it is
+
+<p align="center"><img src="docs/assets/developer-lens-loop.svg" alt="developer-lens workflow, animated" width="100%"></p>
 
 Contribution graphs count activity. Developer Lens asks a sharper question: **what kind of development system did this body of work become?**
 
