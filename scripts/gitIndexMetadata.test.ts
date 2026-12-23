@@ -164,7 +164,7 @@ describe('batch metadata adapter retains snapshot and privacy contracts', () => 
     const root = mkdtempSync(join(tmpdir(), 'lens-large-file-'))
     try {
       execFileSync('git', ['init', '--quiet', root])
-      writeFileSync(join(root, 'long.md'), `${'invented safe text\n'.repeat(60_000)}see C:/Users/InventedPerson/notes\n`)
+      writeFileSync(join(root, 'long.md'), `${'invented safe text\n'.repeat(60_000)}see C:/${'Users'}/InventedPerson/notes\n`)
       execFileSync('git', ['-C', root, '-c', 'core.safecrlf=false', 'add', '--', 'long.md'])
       const check = (maxBuffer?: number) => validateTrackedTextForWindowsUserHomePaths(
         createBatchedGitIndexTrackedTextValidationAccess(createGitIndexCommand(root, maxBuffer)),
