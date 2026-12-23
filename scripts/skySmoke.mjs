@@ -55,6 +55,9 @@ export async function watchReplay() {
   await nextFrame()
   look()
   const atRest = { lights: lit, names: named }
+  // The replay has to reach the last week by itself.
+  weeks.clear()
+  positions.clear()
   play.click()
   await nextFrame()
   // The button offers a replay again once the last week is reached.
@@ -63,7 +66,14 @@ export async function watchReplay() {
     await new Promise((done) => requestAnimationFrame(done))
   }
   look()
-  return { frames, weeks: weeks.size, allWeeks: Number(slider.max) + 1, positions: positions.size, named: named / lit, atRest, collisions: [...collisions] }
+  const kept = named / lit
+  // Choosing a light must not push its name over another one or off the edge.
+  for (const light of [...stage.querySelectorAll('.sky__light')].filter(shows)) {
+    light.click()
+    await nextFrame()
+    look()
+  }
+  return { frames, weeks: weeks.size, allWeeks: Number(slider.max) + 1, positions: positions.size, named: kept, atRest, collisions: [...collisions] }
 }
 
 export async function runSkySmoke(directory = 'dist') {
