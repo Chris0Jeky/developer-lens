@@ -208,11 +208,11 @@ describe('the pull request gate signs the lookup', () => {
   interface Workflow {
     permissions?: unknown
     env?: unknown
-    jobs: Record<string, { permissions?: unknown; env?: unknown; steps: Array<{ name?: string; run?: string; env?: unknown }> }>
+    jobs: Record<string, { permissions?: unknown; env?: unknown; steps: Array<{ name?: string; uses?: string; with?: unknown }> }>
   }
   const gate = parse(readFileSync(resolve('.github/workflows/pr-gate.yml'), 'utf8')) as Workflow
 
-  it('hands a read-only token to the one step that looks labels up', () => {
+  it('hands a read-only token to the one step that looks labels up, and lets that step fail', () => {
     assert.deepEqual(gate.permissions, { contents: 'read' })
     assert.equal(gate.env, undefined)
     const jobs = Object.values(gate.jobs)
@@ -220,10 +220,12 @@ describe('the pull request gate signs the lookup', () => {
       assert.equal(job.permissions, undefined)
       assert.equal(job.env, undefined)
     }
-    const signed = jobs.flatMap(({ steps }) => steps).filter((step) => /token/iu.test(JSON.stringify(step)))
-    assert.deepEqual(
-      signed.map(({ env, run }) => ({ env, run })),
-      [{ env: { GITHUB_TOKEN: '${{ github.token }}' }, run: 'npm run verify:context' }],
-    )
+    const steps = jobs.flatMap((job) => job.steps)
+    // The whole step is compared, so a condition or `continue-on-error` cannot be added unseen.
+    assert.deepEqual(steps.filter((step) => /token|toJSON|secrets/iu.test(JSON.stringify(step))), [
+      { name: 'Verify project context', env: { GITHUB_TOKEN: '${{ github.token }}' }, run: 'npm run verify:context' },
+    ])
+    const checkouts = steps.filter(({ uses }) => uses?.startsWith('actions/checkout@'))
+    assert.deepEqual(checkouts.map((step) => step.with), [{ 'persist-credentials': false }])
   })
 })

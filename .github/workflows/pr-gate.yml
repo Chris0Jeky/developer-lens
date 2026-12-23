@@ -33,6 +33,9 @@ jobs:
     steps:
       - name: Check out the pull request
         uses: actions/checkout@v6
+        with:
+          # Nothing after this needs git credentials, so the token is not left where every step can read it.
+          persist-credentials: false
 
       - name: Set up Node.js
         # Matches the locked local proving runtime (Node 24; better-sqlite3 is ABI-specific).
