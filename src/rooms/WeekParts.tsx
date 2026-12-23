@@ -30,13 +30,15 @@ export function WeekPicker({ children, describe, model, onHover, onKeep, onOpen,
   partAt?: (x: number, y: number) => number | undefined
 }) {
   const count = model.weeks.length
-  const finger = useRef<{ x: number; y: number; sliding: boolean }>(undefined)
-  const weekAt = (event: { clientX: number; clientY: number; currentTarget: Element }) => {
+  /** `at` is where the finger last was round a picture that has `partAt`, and `turned` how far it has come, past the ends too. */
+  const finger = useRef<{ x: number; y: number; sliding: boolean; at?: number; turned?: number }>(undefined)
+  const placeOf = (event: { clientX: number; clientY: number; currentTarget: Element }) => {
     const box = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - box.left) / Math.max(1, box.width)
-    const part = partAt ? partAt(x, (event.clientY - box.top) / Math.max(1, box.height)) : x
-    return part === undefined ? undefined : Math.max(0, Math.min(count - 1, Math.floor(part * count)))
+    return partAt ? partAt(x, (event.clientY - box.top) / Math.max(1, box.height)) : x
   }
+  const weekOf = (part: number | undefined) => (part === undefined ? undefined : Math.max(0, Math.min(count - 1, Math.floor(part * count))))
+  const weekAt = (event: Parameters<typeof placeOf>[0]) => weekOf(placeOf(event))
   const keep = (chosen: number | undefined) => {
     if (chosen !== undefined) onKeep(chosen)
   }
@@ -48,10 +50,14 @@ export function WeekPicker({ children, describe, model, onHover, onKeep, onOpen,
     // Up or down is the page scrolling, not a choice. On a round picture any way can be, so only the handle slides.
     if (!partAt && aside > 6 && aside > Math.abs(event.clientY - finger.current.y)) finger.current.sliding = true
     if (!finger.current.sliding) return
-    const next = weekAt(event)
-    // Turning past an end of the window stops there instead of going on at the other end.
-    if (partAt && next !== undefined && Math.abs(next - week) > count * 0.75) return onKeep(week > next ? count - 1 : 0)
-    keep(next)
+    const at = placeOf(event)
+    if (!partAt || at === undefined) return keep(weekOf(at))
+    const { at: before = at, turned = before } = finger.current
+    // The short way round from the last place. Turning past an end adds up beyond it, so the choice stays at that end.
+    const step = at - before - Math.round(at - before)
+    finger.current.at = at
+    finger.current.turned = turned + step
+    keep(weekOf(turned + step))
   }
 
   return (
@@ -72,7 +78,7 @@ export function WeekPicker({ children, describe, model, onHover, onKeep, onOpen,
       onPointerCancel={() => (finger.current = undefined)}
       onPointerDown={(event) => {
         const sliding = (event.target as Element).closest('[data-grip]') !== null
-        finger.current = event.pointerType === 'mouse' ? undefined : { x: event.clientX, y: event.clientY, sliding }
+        finger.current = event.pointerType === 'mouse' ? undefined : { x: event.clientX, y: event.clientY, sliding, at: placeOf(event) }
       }}
       onPointerLeave={() => onHover(undefined)}
       onPointerMove={move}

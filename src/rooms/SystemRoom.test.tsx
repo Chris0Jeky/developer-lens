@@ -86,9 +86,17 @@ it('shows the week it opened in the console, and leaves the page alone when only
   await userEvent.click(screen.getByRole('link', { name: 'Open in the console' }))
   expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: -312, behavior: 'instant' })
   expect(slider()).toHaveFocus()
-  // Back is the browser's to place.
+  // Back is the browser's to place, and the switch still leaves the page alone.
   act(() => window.history.back())
   await waitFor(() => expect(current()).toHaveTextContent('Ridges'))
+  await userEvent.click(screen.getByRole('link', { name: 'Console' }))
+  expect(scroll).toHaveBeenCalledOnce()
+  // Nothing moves for a week that is on the screen already.
+  act(() => window.history.back())
+  await waitFor(() => expect(current()).toHaveTextContent('Ridges'))
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue(new DOMRect(0, 200, 1000, 400))
+  await userEvent.click(screen.getByRole('link', { name: 'Open in the console' }))
+  expect(current()).toHaveTextContent('Console')
   expect(scroll).toHaveBeenCalledOnce()
 })
 
@@ -245,9 +253,9 @@ it('lets a finger turn the dial by the chosen week, and scroll the page from any
   open('?view=system&as=dial&week=' + weeks[6].week)
   const picker = screen.getByTestId('week-picker')
   const finger = { buttons: 1, pointerType: 'touch' }
-  // Down the right side the finger moves further down than across.
-  fireEvent.pointerDown(picker, { ...around(6), ...finger })
-  fireEvent.pointerMove(picker, { ...around(9), ...finger })
+  // Even straight across, where a finger on the other pictures would choose.
+  fireEvent.pointerDown(picker, { ...around(12), ...finger })
+  fireEvent.pointerMove(picker, { ...around(16), ...finger, clientY: around(12).clientY })
   expect(slider()).toHaveValue('6')
   const grip = picker.querySelector<HTMLElement>('[data-grip]')!
   const turned = () => Number(/rotate\((.+)rad\)/u.exec(grip.style.transform)![1])
@@ -262,9 +270,10 @@ it('lets a finger turn the dial by the chosen week, and scroll the page from any
   expect(slider()).toHaveValue('9')
   // Past the top it stops at the end it came from, instead of jumping to the other one.
   const last = weeks.length - 1
-  fireEvent.pointerMove(grip, { ...around(last - 1), ...finger })
-  fireEvent.pointerMove(grip, { ...around(1), ...finger })
+  for (const week of [15, 20, last - 1, 1, 8, 14]) fireEvent.pointerMove(grip, { ...around(week), ...finger })
   expect(slider()).toHaveValue(String(last))
+  for (const week of [8, 1, last - 2]) fireEvent.pointerMove(grip, { ...around(week), ...finger })
+  expect(slider()).toHaveValue(String(last - 2))
 })
 
 it('draws each day of the dial in its week, as long as what was seen, with weekends apart', () => {
