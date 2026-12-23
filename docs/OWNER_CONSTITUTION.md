@@ -207,6 +207,12 @@ umbrella brand is a later owner choice (N6).
    collection script and carries a policy that makes the browser refuse connections by scripts;
    `scripts/ownLogPageGuard.ts` and `scripts/ownLogSmoke.mjs` prove both. This publishes no
    non-invented output (§2.3): the visitor's data never reaches the public route.
+   **The clip of that map: kept (owner decision 2026-12-23).** It shipped in #497 before the owner
+   was asked. Told in the same chat what it does and that it was an exception to the data rules made
+   without asking, the owner answered "Keep the clip". It is approved within these limits: 13 seconds,
+   made in the tab, saved to the visitor's own device only by their own click, no request, weeks
+   numbered instead of dated, and the folder names listed before recording and hideable. Any other
+   export of a visitor's log stays banned.
 8. **Method Trial v1 stays frozen (owner decision 2026-12-23).** Asked in the same chat whether one
    unclear label may change inside it, the owner answered "keep". Issue #371 closes on that.
 
