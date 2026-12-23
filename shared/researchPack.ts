@@ -178,6 +178,9 @@ export const RelationDescriptorSchema = z
       if (value.artifact !== null && value.artifact.media_type !== 'application/x-parquet') {
         ctx.addIssue({ code: 'custom', path: ['artifact', 'media_type'], message: 'present relation artifact must use Parquet' })
       }
+      if (value.artifact?.size_bytes === 0) {
+        ctx.addIssue({ code: 'custom', path: ['artifact', 'size_bytes'], message: 'present relation artifact must not be empty' })
+      }
     } else if (values.some((item) => item !== null) || value.reason_code === null) {
       ctx.addIssue({ code: 'custom', message: 'non-present relation requires reason_code and no schema, count, or artifact' })
     }
@@ -394,6 +397,13 @@ export const ResearchPackSchema = z
               message: `C1 ${availabilityName} window ${boundary} must be the UTC Monday start of an ISO week`,
             })
           }
+        }
+        if (canonicalUtcMicros(availability.window.end)! > canonicalUtcMicros(value.generated_at)!) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['temporal_availability', availabilityName, 'window', 'end'],
+            message: 'C1 availability windows may not end after generated_at',
+          })
         }
         if (cutoff !== undefined && canonicalUtcMicros(availability.window.start)! < cutoff) {
           ctx.addIssue({

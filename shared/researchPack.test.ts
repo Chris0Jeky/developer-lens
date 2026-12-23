@@ -429,6 +429,42 @@ describe('ResearchPack v1 producer contract', () => {
     expect(coverageRules).toHaveLength(6)
   })
 
+  // The lab runs the same cases in tests/test_contracts.py; change both together.
+  it.each<[string, RegExp, (pack: Record<string, any>) => void]>([
+    ['a window that ends after the pack was made', /may not end after generated_at/, (pack) => {
+      pack.temporal_availability.feature.window.end = '2026-08-10T00:00:00Z'
+    }],
+    ['a window boundary off the ISO week', /must be the UTC Monday start/, (pack) => {
+      pack.temporal_availability.event.window.start = '2024-08-06T00:00:00Z'
+    }],
+    ['a window older than 36 months', /more than 36 UTC calendar months/, (pack) => {
+      pack.temporal_availability.collection.window.start = '2023-07-31T00:00:00Z'
+    }],
+    ['rows without a coverage relation', /require a nonempty present coverage relation/, (pack) => {
+      pack.relations.repository_week = presentRelation('b')
+    }],
+    ['rows with an empty coverage relation', /require a nonempty present coverage relation/, (pack) => {
+      pack.relations.repository_week = presentRelation('b')
+      pack.relations.coverage = { ...presentRelation('c', 0), schema_id: 'developer-lens.coverage.v1' }
+    }],
+    ['a present relation with an empty file', /must not be empty/, (pack) => {
+      pack.relations.coverage = { ...presentRelation('c'), schema_id: 'developer-lens.coverage.v1' }
+      pack.relations.coverage.artifact.size_bytes = 0
+    }],
+  ])('rejects %s', async (_case, message, change) => {
+    const pack = c1Fixture(await fixtureValue())
+    expect(ResearchPackSchema.safeParse(pack).success).toBe(true)
+    change(pack)
+    expect(() => ResearchPackSchema.parse(pack)).toThrow(message)
+  })
+
+  // The lab's frozen WB-C1 benchmark runs an invented timeline past its own logical run date.
+  it('lets an invented C0 timeline run past generated_at', async () => {
+    const pack = await fixtureValue()
+    pack.temporal_availability.event.window.end = '2030-01-07T00:00:00Z'
+    expect(ResearchPackSchema.safeParse(pack).success).toBe(true)
+  })
+
   it('keeps availability and relation state invariants in runtime and standalone schema', async () => {
     const fixture = await fixtureValue()
     const invalidAvailability = structuredClone(fixture)
