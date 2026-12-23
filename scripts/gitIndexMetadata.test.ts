@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { describe, it } from 'vitest'
 import {
   createBatchedGitIndexTrackedTextValidationAccess,
+  createGitIndexCommand,
   MAX_METADATA_ARGUMENT_UNITS,
   MAX_METADATA_PATHS,
   planGitIndexMetadataBatches,
@@ -158,6 +159,21 @@ describe('batch metadata adapter retains snapshot and privacy contracts', () => 
     const source = readFileSync(resolve('scripts/verifyProjectContext.ts'), 'utf8')
     assert.match(source, /createBatchedGitIndexTrackedTextValidationAccess\(/)
     assert.doesNotMatch(source, /\bcreateGitIndexTrackedTextValidationAccess\(/)
+  })
+  it('checks a tracked file larger than 1 MiB and names one that is over the limit', () => {
+    const root = mkdtempSync(join(tmpdir(), 'lens-large-file-'))
+    try {
+      execFileSync('git', ['init', '--quiet', root])
+      writeFileSync(join(root, 'long.md'), `${'invented safe text\n'.repeat(60_000)}see C:/Users/InventedPerson/notes\n`)
+      execFileSync('git', ['-C', root, '-c', 'core.safecrlf=false', 'add', '--', 'long.md'])
+      const check = (maxBuffer?: number) => validateTrackedTextForWindowsUserHomePaths(
+        createBatchedGitIndexTrackedTextValidationAccess(createGitIndexCommand(root, maxBuffer)),
+      )
+      assert.deepEqual(check(), ['long.md: contains a Windows user-home path'])
+      assert.deepEqual(check(1024 * 1024), ['long.md: unable to read Git index blob'])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
   it('replays real Git index metadata across batches and preserves literal filenames', () => {
     const root = mkdtempSync(join(tmpdir(), 'lens-metadata-'))

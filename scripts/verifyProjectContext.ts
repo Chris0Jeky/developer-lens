@@ -1,4 +1,4 @@
-import { createBatchedGitIndexTrackedTextValidationAccess } from './gitIndexMetadata.js'
+import { createBatchedGitIndexTrackedTextValidationAccess, createGitIndexCommand } from './gitIndexMetadata.js'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -342,9 +342,7 @@ const markdownFiles = await fg(['*.md', 'docs/**/*.md', '.agents/**/*.md', '.cla
 })
 
 if (existsSync(resolve(root, '.git'))) {
-  const trackedTextAccess = createBatchedGitIndexTrackedTextValidationAccess((args) =>
-    execFileSync('git', args, { cwd: root, encoding: 'buffer' }),
-  )
+  const trackedTextAccess = createBatchedGitIndexTrackedTextValidationAccess(createGitIndexCommand(root))
   for (const error of validateTrackedTextForWindowsUserHomePaths(trackedTextAccess)) {
     failures.push(`tracked text: ${error}`)
   }

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import {
   buildGitIndexMetadataArgs,
   createGitIndexTrackedTextValidationAccess,
@@ -13,6 +14,16 @@ export const MAX_METADATA_PATHS = 128
 const argumentUnits = (value: string): number => 2 * value.length + 3
 const fixedUnits = 1024 + buildGitIndexMetadataArgs([]).reduce((sum, arg) => sum + argumentUnits(arg), 0)
 const selectionError = () => new Error('Git metadata selection exceeds the bounded argument contract')
+
+/**
+ * Every tracked file is checked, images included, up to this size. A larger one fails the check by
+ * name instead of being skipped. Node's own default stops at 1 MiB, which a long document can reach.
+ */
+export const MAX_TRACKED_FILE_BYTES = 32 * 1024 * 1024
+
+export function createGitIndexCommand(root: string, maxBuffer = MAX_TRACKED_FILE_BYTES): GitIndexCommandExecutor {
+  return (args) => execFileSync('git', args, { cwd: root, encoding: 'buffer', maxBuffer })
+}
 
 /** Plan the whole selection before the first command, preserving literal path order. */
 export function planGitIndexMetadataBatches(paths: readonly string[]): string[][] {
