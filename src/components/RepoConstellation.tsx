@@ -63,8 +63,9 @@ function momentumLabel(repo: RepositoryMetric) {
   return `${repo.momentum}× late / early activity`
 }
 
+/** Sixteen characters is what fits between two neighbours on a phone; the panel shows the full name. */
 function shortName(name: string) {
-  return name.length > 20 ? `${name.slice(0, 18)}…` : name
+  return name.length > 16 ? `${name.slice(0, 15)}…` : name
 }
 
 export function RepoConstellation({ repositories }: RepoConstellationProps) {

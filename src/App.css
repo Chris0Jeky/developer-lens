@@ -1346,10 +1346,11 @@ button.heatmap__cell:focus-visible {
   fill: #ffffff;
 }
 
+/* Below the map, clear of the lowest project name, which can hang under the map's own edge. */
 .constellation__more {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
+  display: block;
+  width: fit-content;
+  margin: 24px 10px 0 auto;
   padding: 7px 11px;
   border: 1px solid rgba(183, 155, 255, 0.24);
   border-radius: 999px;
@@ -4757,7 +4758,7 @@ button.heatmap__cell:focus-visible {
   /* SVG units: the 680-unit map is about 290px wide here, so 21 units draw near 9px. */
   .constellation__label { font-size: 21px; }
   .constellation__detail dl { grid-template-columns: repeat(2, 1fr); }
-  .constellation__more { right: 2px; bottom: 2px; }
+  .constellation__more { margin-right: 2px; }
   .heatmap { grid-auto-columns: 8px; gap: 4px; }
   .heatmap__cell { width: 8px; height: 8px; }
   .insight-card { min-height: 430px; padding: 24px 20px; }
