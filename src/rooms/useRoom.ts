@@ -16,6 +16,7 @@ export type SystemSection = (typeof SYSTEM_SECTIONS)[number]['id']
 export const PICTURES = [
   { id: 'ridges', label: 'Ridges' },
   { id: 'console', label: 'Console' },
+  { id: 'dial', label: 'Dial' },
 ] as const
 
 export type Picture = (typeof PICTURES)[number]['id']

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { analyzeDataset } from '../../server/analytics'
 import { createDemoDataset } from '../../server/demo'
-import { monthMarks, readWeeks, ridgeLine } from './systemWeeks'
+import { dialPart, dialPoint, monthMarks, readWeeks, ridgeLine } from './systemWeeks'
 
 it.each(['6m', '12m'] as const)('gives every week of %s days that add up to its total', (range) => {
   const data = analyzeDataset(createDemoDataset(range))
@@ -52,4 +52,14 @@ it('names a month where it starts, unless the first is too short for its name', 
     { week: 0, label: 'Jan' }, { week: 4, label: 'Feb' }, { week: 8, label: 'Mar' },
   ])
   expect(monthMarks(from('2026-01-26', 6))[0]).toEqual({ week: 1, label: 'Feb' })
+})
+
+it('finds on the dial the same part of the way round that it drew there', () => {
+  for (const part of [0.01, 0.2, 0.5, 0.77, 0.99]) {
+    const [x, y] = dialPoint(part, 80).split(',').map(Number)
+    expect(dialPart(x, y)).toBeCloseTo(part, 3)
+  }
+  // Straight up is the opening between the last day and the first.
+  expect(dialPart(0.001, -1)).toBe(0)
+  expect(dialPart(-0.001, -1)).toBe(1)
 })

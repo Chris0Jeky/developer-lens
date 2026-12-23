@@ -1,7 +1,8 @@
-import { useRef, type PointerEvent } from 'react'
+import { useRef, type CSSProperties, type PointerEvent } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { flushSync } from 'react-dom'
-import { fullNumber } from '../lib/format'
-import { monthMarks, type SystemWeeks } from '../lib/systemWeeks'
+import { formatDay, fullNumber } from '../lib/format'
+import { counted, EVENT_KINDS, monthMarks, WEEKDAYS, type SystemWeek, type SystemWeeks } from '../lib/systemWeeks'
 import type { Navigate } from './useRoom'
 
 export interface PictureProps {
@@ -19,16 +20,20 @@ export interface PictureProps {
  * Lies over a picture whose weeks are equally wide. A mouse previews a week and a click takes it, a finger
  * chooses by tapping or sliding, and the arrow keys move one week at a time.
  */
-export function WeekPicker({ describe, model, onHover, onKeep, onOpen, week }: Pick<PictureProps, 'model' | 'onHover' | 'onKeep' | 'week'> & {
+export function WeekPicker({ describe, model, onHover, onKeep, onOpen, partAt, week }: Pick<PictureProps, 'model' | 'onHover' | 'onKeep' | 'week'> & {
   describe: string
   /** Where a click or the Enter key leads, if not just to choosing the week. */
   onOpen?: () => void
+  /** For a picture whose weeks do not run from left to right: how far along a place in its box is, from 0 to 1. */
+  partAt?: (x: number, y: number) => number
 }) {
   const count = model.weeks.length
   const finger = useRef<{ x: number; y: number; sliding: boolean }>(undefined)
-  const weekAt = (event: { clientX: number; currentTarget: Element }) => {
+  const weekAt = (event: { clientX: number; clientY: number; currentTarget: Element }) => {
     const box = event.currentTarget.getBoundingClientRect()
-    return Math.max(0, Math.min(count - 1, Math.floor(((event.clientX - box.left) / Math.max(1, box.width)) * count)))
+    const x = (event.clientX - box.left) / Math.max(1, box.width)
+    const part = partAt ? partAt(x, (event.clientY - box.top) / Math.max(1, box.height)) : x
+    return Math.max(0, Math.min(count - 1, Math.floor(part * count)))
   }
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse') return onHover(weekAt(event))
@@ -62,7 +67,7 @@ export function WeekPicker({ describe, model, onHover, onKeep, onOpen, week }: P
       onPointerLeave={() => onHover(undefined)}
       onPointerMove={move}
     >
-      <i aria-hidden="true" style={{ left: `${((week + 0.5) / count) * 100}%` }} />
+      {!partAt && <i aria-hidden="true" style={{ left: `${((week + 0.5) / count) * 100}%` }} />}
       <input
         aria-label="Week"
         aria-valuetext={describe}
@@ -95,7 +100,7 @@ export function MonthAxis({ model }: { model: SystemWeeks }) {
 
 /** The numbers a picture is drawn from, one row a week. */
 export function WeekTable({ columns, model, summary, week }: {
-  columns: Array<{ label: string; value: (week: number) => number }>
+  columns: Array<{ label: string; value: (week: number) => number | undefined }>
   model: SystemWeeks
   summary: string
   week: number
@@ -115,12 +120,68 @@ export function WeekTable({ columns, model, summary, week }: {
             {model.weeks.map((entry, index) => (
               <tr key={entry.week} data-now={index === week || undefined}>
                 <th scope="row">{entry.label}</th>
-                {columns.map(({ value }, column) => <td key={column}>{fullNumber(value(index))}</td>)}
+                {columns.map(({ value }, column) => {
+                  const number = value(index)
+                  return <td key={column}>{number === undefined ? '' : fullNumber(number)}</td>
+                })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
     </details>
+  )
+}
+
+export function EventCounts({ week }: { week: SystemWeek }) {
+  return (
+    <p className="event-counts" data-testid="event-counts">
+      {EVENT_KINDS.map(({ key, many, one, tone }) => (
+        <span data-none={week[key] === 0 || undefined} key={key} style={{ '--tone': tone } as CSSProperties}>
+          <i aria-hidden="true" />
+          {counted(week[key], one, many)}
+        </span>
+      ))}
+    </p>
+  )
+}
+
+export function WeekSteps({ count, onKeep, week }: { count: number } & Pick<PictureProps, 'onKeep' | 'week'>) {
+  return (
+    <div className="week-steps">
+      <button aria-label="Previous week" disabled={week === 0} onClick={() => onKeep(week - 1)} type="button">
+        <ChevronLeft aria-hidden="true" size={18} />
+      </button>
+      <button aria-label="Next week" disabled={week === count - 1} onClick={() => onKeep(week + 1)} type="button">
+        <ChevronRight aria-hidden="true" size={18} />
+      </button>
+    </div>
+  )
+}
+
+/** The seven days of a week and what each was made of. */
+export function WeekDays({ week }: { week: SystemWeek }) {
+  const inside = week.days.filter((day) => day !== undefined).length
+  return (
+    <section className="week-days" aria-label={`Days of the week of ${week.label}`}>
+      <h3>
+        {counted(week.activeDays, 'active day')}
+        <small>
+          {counted(week.total, 'signal')} in all
+          {week.withoutDetail > 0 && `, ${fullNumber(week.withoutDetail)} without detail`}
+          {inside < 7 && `. Only ${inside} of these 7 days ${inside === 1 ? 'is' : 'are'} inside the window`}
+        </small>
+      </h3>
+      <ol>
+        {week.days.map((day, weekday) => (
+          <li data-none={!day?.signals || undefined} key={WEEKDAYS[weekday]} title={day && formatDay(day.date)}>
+            <i aria-hidden="true" data-level={day?.level} />
+            <span>{WEEKDAYS[weekday]}</span>
+            <b>{day ? fullNumber(day.signals) : ''}</b>
+            <small>{day ? day.mix.join(', ') || 'nothing seen' : 'outside the window'}</small>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { analyzeDataset } from '../../server/analytics'
 import { createDemoDataset } from '../../server/demo'
 import type { DashboardData } from '../../shared/types'
-import { readWeeks } from '../lib/systemWeeks'
+import { dialPoint, readWeeks } from '../lib/systemWeeks'
 import { SystemRoom } from './SystemRoom'
 import { useRoom } from './useRoom'
 
@@ -111,7 +111,7 @@ it('brings one repository forward and reads its exact number for the week', asyn
 it('moves the console one week at a time and keeps the week in the address, without a new history entry', async () => {
   open(`?view=system&as=console&week=${weeks[2].week}`)
   const entries = window.history.length
-  const reading = screen.getByTestId('console-reading')
+  const reading = screen.getByTestId('event-counts')
   fireEvent.change(slider(), { target: { value: '3' } })
   await userEvent.click(screen.getByRole('button', { name: 'Next week' }))
   expect(slider()).toHaveValue('4')
@@ -156,8 +156,8 @@ it('says which days of a partial week lie outside the window', () => {
   expect(screen.getAllByText('outside the window')).toHaveLength(7 - inside)
 })
 
-it('keeps the totals, how they are counted, the strongest month and the longest run in both views', () => {
-  for (const search of ['?view=system', '?view=system&as=console']) {
+it('keeps the totals, how they are counted, the strongest month and the longest run in every view', () => {
+  for (const search of ['?view=system', '?view=system&as=console', '?view=system&as=dial']) {
     const { unmount } = open(search)
     expect(screen.getByLabelText('Headline development statistics')).toHaveTextContent('merged pull requests')
     expect(screen.getByText('How these are counted')).toBeInTheDocument()
@@ -195,4 +195,28 @@ it('says why there are no ridges in an older file, and still opens the console',
   expect(screen.getByText(/so there are no ridges to draw/u)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: 'Open in the console' }))
   expect(slider()).toHaveValue(String(busiest))
+})
+
+it('chooses the week a click on the dial points at, and opens it in the console', async () => {
+  open('?view=system&as=dial')
+  expect(current()).toHaveTextContent('Dial')
+  const [x, y] = dialPoint((3 + 0.5) / weeks.length, 70).split(',').map(Number)
+  // The mocked box is 1000 by 400.
+  fireEvent.click(screen.getByTestId('week-picker'), { clientX: 500 + x * 5, clientY: 200 + y * 2, detail: 1 })
+  expect(slider()).toHaveValue('3')
+  expect(screen.getByTestId('dial-reading')).toHaveTextContent(`${weeks[3].total}signal`)
+  expect(screen.getByRole('region', { name: `Days of the week of ${weeks[3].label}` })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: 'Open in the console' }))
+  expect(current()).toHaveTextContent('Console')
+  expect(slider()).toHaveValue('3')
+})
+
+it('draws one line on the dial for every day of the window, and none for a day outside it', () => {
+  open('?view=system&as=dial')
+  expect(document.querySelectorAll('.dial__day')).toHaveLength(data.activity.length)
+  expect(document.querySelectorAll('.dial__day[data-none]')).toHaveLength(weeks.flatMap(({ days }) => days).filter((day) => day?.signals === 0).length)
+  // The table leaves such a day empty instead of writing a zero.
+  const partial = weeks.findIndex(({ days }) => days.includes(undefined))
+  const row = within(screen.getByRole('table', { hidden: true })).getAllByRole('row', { hidden: true })[partial + 1]
+  expect([...row.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(weeks[partial].days.map((day) => (day ? String(day.signals) : '')))
 })

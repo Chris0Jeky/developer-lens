@@ -4,12 +4,16 @@ import { readWeeks } from '../lib/systemWeeks'
 import './rhythm.css'
 import { PICTURES, roomHref, type Navigate, type Picture } from './useRoom'
 import { WeekConsole } from './WeekConsole'
+import { WeekDial } from './WeekDial'
 import { WeekRidges } from './WeekRidges'
 
 const INTRODUCTIONS: Record<Picture, string> = {
   ridges: 'Each ridge is one repository. The higher it stands, the more happened there that week. Choose a week to open it.',
   console: 'Every week on one axis, and one event is equally tall in every row. Choose a week to see its days and repositories.',
+  dial: 'Every day of the window, clockwise from the top. The longer a line, the more was seen that day.',
 }
+
+const VIEWS = { ridges: WeekRidges, console: WeekConsole, dial: WeekDial }
 
 export function RhythmSection({ data, keepWeek, navigate, picture, week: address }: {
   data: DashboardData
@@ -50,7 +54,7 @@ export function RhythmSection({ data, keepWeek, navigate, picture, week: address
     )
   }
 
-  const View = picture === 'console' ? WeekConsole : WeekRidges
+  const View = VIEWS[picture]
   return (
     <section className="section-block rhythm" id="rhythm" ref={section}>
       <header className="rhythm__head">
