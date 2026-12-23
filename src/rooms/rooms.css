@@ -263,12 +263,35 @@
   line-height: 1.2;
   text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
   transform: translateX(var(--anchor));
+  transition: opacity 0.2s;
   white-space: nowrap;
 }
 
 .sky__light--above span {
   top: auto;
   bottom: calc(50% + var(--size) / 2 + 5px);
+}
+
+.sky__light--right span,
+.sky__light--left span {
+  top: 50%;
+  left: calc(50% + var(--size) / 2 + 5px);
+  transform: translateY(-50%);
+}
+
+.sky__light--left span {
+  right: calc(50% + var(--size) / 2 + 5px);
+  left: auto;
+}
+
+/* A name with no room leaves at once and comes back gently. */
+.sky__light--crowded:not(:hover, :focus-visible) span {
+  opacity: 0;
+  transition: none;
+}
+
+.sky__light:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  z-index: 1;
 }
 
 .sky__light--quiet span {

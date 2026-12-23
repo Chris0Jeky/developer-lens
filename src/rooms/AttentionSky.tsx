@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { Lock, Pause, Play } from 'lucide-react'
 import {
   lightPosition,
   lightSize,
   radiusForShare,
+  RINGS,
   SKY_EXTENT,
   skyMoments,
   turn,
@@ -13,16 +14,11 @@ import {
   type SkyLight,
 } from '../lib/attentionSky'
 import { percentage } from '../lib/format'
+import { chooseSides, estimateFrame, labelsWithRoom, type SkyFrame } from '../lib/skyNames'
 import type { Navigate } from './useRoom'
 
 const MS_PER_WEEK = 430
 const SEEK_MS = 650
-const RINGS = [
-  { share: 0.5, label: 'half' },
-  { share: 0.25, label: 'a quarter' },
-  { share: 0.1, label: 'a tenth' },
-  { share: 0, label: 'quiet' },
-] as const
 
 type Motion =
   | { kind: 'play'; from: number; startedAt?: number }
@@ -99,6 +95,33 @@ function weekFigure(lights: readonly SkyLight[], week: number, playhead: number)
   return (active.length > 2 ? [...path, path[0]] : path).join(' ')
 }
 
+/** Measures the drawing and every label in it, again whenever a size or a font changes one of them. */
+function useSkyFrame(sky: Sky) {
+  const stage = useRef<HTMLDivElement>(null)
+  const [frame, setFrame] = useState(() => estimateFrame(sky))
+  useLayoutEffect(() => {
+    const element = stage.current
+    if (!element) return
+    const names = [...element.querySelectorAll<HTMLElement>('[data-name]')]
+    const rings = [...element.querySelectorAll<HTMLElement>('[data-ring]')]
+    const measure = () => {
+      if (element.clientWidth === 0) return
+      const next: SkyFrame = {
+        width: element.clientWidth,
+        height: element.clientHeight,
+        line: Math.max(...names.map((name) => name.offsetHeight)),
+        names: Object.fromEntries(names.map((name) => [name.dataset.name, name.offsetWidth])),
+        rings: Object.fromEntries(rings.map((ring) => [ring.dataset.ring, ring.offsetWidth])),
+      }
+      setFrame((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next))
+    }
+    const observer = new ResizeObserver(measure)
+    for (const target of [element, ...names, ...rings]) observer.observe(target)
+    return () => observer.disconnect()
+  }, [sky])
+  return { stage, frame }
+}
+
 const TRAIL_STEPS = [0.6, 1.2, 1.8, 2.4, 3, 3.6]
 
 function Trail({ light, playhead }: { light: SkyLight; playhead: number }) {
@@ -141,6 +164,8 @@ export function AttentionSky({
   const { playhead, playing, jump, seek, toggle } = usePlayhead(last, reduceMotion)
   const [selectedKey, setSelectedKey] = useState<string>()
   const moments = useMemo(() => skyMoments(sky), [sky])
+  const { stage, frame } = useSkyFrame(sky)
+  const sides = useMemo(() => chooseSides(sky, frame), [sky, frame])
 
   const week = Math.round(playhead)
   const before = Math.floor(playhead)
@@ -151,12 +176,13 @@ export function AttentionSky({
     .sort((a, b) => b.shares[week] - a.shares[week])
   const selected = standing.find((light) => light.key === selectedKey)
   const moment = moments.findLast((candidate) => candidate.week <= playhead + 0.01)
+  const room = labelsWithRoom(sky, frame, sides, playhead, selected?.key)
   const maximumTotal = Math.max(1, ...sky.weeks.map(({ total }) => total))
   const leaders = standing.filter((light) => light.shares[week] > 0).slice(0, 3)
 
   return (
     <div className="sky">
-      <div className="sky__stage" data-testid="sky-stage">
+      <div className="sky__stage" data-testid="sky-stage" ref={stage}>
         <svg
           aria-hidden="true"
           className="sky__chart"
@@ -178,13 +204,17 @@ export function AttentionSky({
           <span
             aria-hidden="true"
             className="sky__ring-label"
+            data-ring={label}
             key={label}
-            style={{ top: `${toPercent(radiusForShare(share))}%` }}
+            style={{
+              top: `${toPercent(radiusForShare(share))}%`,
+              visibility: room.rings.has(label) ? undefined : 'hidden',
+            }}
           >
             {label}
           </span>
         ))}
-        {visible.map((light) => {
+        {sky.lights.map((light, index) => {
           const { x, y } = lightPosition(light, playhead)
           const share = valueAt(light.shares, playhead)
           const size = lightSize(light, playhead, sky.peakCumulative)
@@ -192,14 +222,15 @@ export function AttentionSky({
             <button
               aria-label={`${light.name}, ${share > 0 ? `${percentage(light.shares[week])} of the last four weeks` : 'quiet for the last four weeks'}`}
               aria-pressed={selected === light}
-              className={`sky__light${share < 0.005 ? ' sky__light--quiet' : ''}${light.nameAbove ? ' sky__light--above' : ''}`}
+              className={`sky__light sky__light--${sides[index]}${share < 0.005 ? ' sky__light--quiet' : ''}${room.names.has(light.key) ? '' : ' sky__light--crowded'}`}
               key={light.key}
               onClick={() => setSelectedKey((key) => (key === light.key ? undefined : light.key))}
               style={
                 {
                   left: `${toPercent(x)}%`,
                   top: `${toPercent(y)}%`,
-                  opacity: Math.min(1, playhead - (light.firstWeek - 1)),
+                  opacity: Math.max(0, Math.min(1, playhead - (light.firstWeek - 1))),
+                  visibility: visible.includes(light) ? undefined : 'hidden',
                   '--light': light.color,
                   '--size': `${size}px`,
                   '--anchor': `${-((x / SKY_EXTENT + 1) / 2) * 100}%`,
@@ -208,7 +239,7 @@ export function AttentionSky({
               type="button"
             >
               <i />
-              <span>
+              <span data-name={light.key}>
                 {light.isPrivate && <Lock aria-hidden="true" size={9} />}
                 {light.name}
               </span>

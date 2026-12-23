@@ -134,10 +134,10 @@ export function drawerSnapshot() {
       .map((element) => /^evidence ([A-Za-z0-9_.]+) · observed$/.exec(element.textContent.trim())?.[1] ?? null) }
 }
 
-async function pageSession(browser, origin, width) {
+export async function pageSession(browser, origin, width) {
   const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' })
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true })
-  const send = (method, params) => browser.send(method, params, sessionId)
+  const send = (method, params, timeoutMs) => browser.send(method, params, sessionId, timeoutMs)
   const failures = []
   const intercept = (message) => {
     if (message.sessionId !== sessionId || message.method !== 'Fetch.requestPaused') return
@@ -153,8 +153,8 @@ async function pageSession(browser, origin, width) {
   await send('Network.setBypassServiceWorker', { bypass: true })
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] })
   await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
-  const evaluate = async (expression) => {
-    const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
+  const evaluate = async (expression, timeoutMs) => {
+    const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, timeoutMs)
     if (result.exceptionDetails) throw new Error('Page probe evaluation failed')
     return result.result.value
   }

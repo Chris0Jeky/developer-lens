@@ -249,7 +249,7 @@ The required pull-request check is **Prove the pull request** (`.github/workflow
 Three more workflows are real and path-filtered, so they do not run on every pull request:
 
 - `windows-test-roots.yml` — native Windows test-root proof
-- `atlas-pointer-smoke.yml` — Atlas pointer evidence when UI or export inputs change
+- `atlas-pointer-smoke.yml` — Atlas pointer evidence, and a measured replay of the opening map, when UI or export inputs change
 - `dependency-audit-evidence.yml` — npm audit evidence collection; a green job does not accept or dismiss findings
 
 For continued development, start with [`CLAUDE.md`](CLAUDE.md). [`AGENTS.md`](AGENTS.md) is the Codex adapter. [`docs/analyser-program/CURRENT_STATE.md`](docs/analyser-program/CURRENT_STATE.md) is the live resume artifact. [`HUMAN_TODO.md`](HUMAN_TODO.md) is the only source for owner decisions.
