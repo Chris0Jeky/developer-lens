@@ -391,8 +391,8 @@ export function MethodTrialRoute() {
       <div className="ambient ambient--one" aria-hidden="true" />
       <div className="ambient ambient--two" aria-hidden="true" />
       <header className="app-header">
-        <a className="method-trial-route__brand" href="?">
-          ← Developer Lens · method trial
+        <a className="method-trial-route__brand" href="?view=lab">
+          ← The Lab · method trial
         </a>
         <span className="local-pill local-pill--public">Invented C0 · offline</span>
       </header>

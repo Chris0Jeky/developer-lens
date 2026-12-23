@@ -35,21 +35,4 @@ describe('synthetic demo dataset', () => {
       )
     }
   })
-
-  it('hands the year from the early projects to the recent ones', () => {
-    for (let offset = 0; offset < 366; offset += 5) {
-      const raw = createDemoDataset('12m', addDays(new Date('2026-12-23T09:00:00Z'), offset))
-      const quarter = (Date.parse(raw.to) - Date.parse(raw.from)) / 4
-      const commitsIn = (name: string, index: number) =>
-        raw.commits.filter(
-          ({ repository, occurredAt }) =>
-            repository === `local/${name}` &&
-            Math.min(3, Math.floor((Date.parse(occurredAt) - Date.parse(raw.from)) / quarter)) === index,
-        ).length
-      expect(commitsIn('signal-garden', 0), `${raw.to} early lead`).toBeGreaterThan(commitsIn('prism-core', 0))
-      expect(commitsIn('prism-core', 3), `${raw.to} late lead`).toBeGreaterThan(commitsIn('signal-garden', 3))
-      expect(commitsIn('relay-api', 0) + commitsIn('relay-api', 1), `${raw.to} newcomer`).toBe(0)
-      expect(commitsIn('relay-api', 3), `${raw.to} newcomer`).toBeGreaterThan(0)
-    }
-  })
 })

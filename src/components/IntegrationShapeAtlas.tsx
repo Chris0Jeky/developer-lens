@@ -536,8 +536,8 @@ export function IntegrationShapeAtlasRoute() {
       <div className="ambient ambient--one" aria-hidden="true" />
       <div className="ambient ambient--two" aria-hidden="true" />
       <header className="app-header">
-        <a className="atlas-route__brand" href="?">
-          ← Developer Lens · integration shape
+        <a className="atlas-route__brand" href="?view=lab">
+          ← The Lab · integration shape
         </a>
         <span className="local-pill local-pill--public">Invented C1 · offline</span>
       </header>
