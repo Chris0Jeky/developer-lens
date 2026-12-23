@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import type { DashboardData, RangeKey } from '../shared/types.js'
 import { analyzeDataset } from '../server/analytics.js'
 import { COLLECTION_WARNINGS } from '../server/collectionWarnings.js'
-import { createDemoDataset } from '../server/demo.js'
+import { createDemoDataset, type DemoSpread } from '../server/demo.js'
 
 const outputDirectory = resolve('public', 'data')
 
@@ -15,8 +15,12 @@ export const SHOWCASE_RANGES: readonly RangeKey[] = Object.freeze(['6m', '12m'] 
  * The single constructor for the publishable synthetic dashboard. `scripts/exportArtifacts.ts`
  * imports it so the headless export and the hosted showcase can never describe different data.
  */
-export function createPublicShowcaseDashboard(range: RangeKey, now?: Date): DashboardData {
-  const dashboard = analyzeDataset(createDemoDataset(range, now))
+export function createPublicShowcaseDashboard(
+  range: RangeKey,
+  now?: Date,
+  spread?: DemoSpread,
+): DashboardData {
+  const dashboard = analyzeDataset(createDemoDataset(range, now, spread))
   dashboard.meta.privacy = 'public-demo'
   dashboard.meta.subject = {
     login: 'synthetic-builder',

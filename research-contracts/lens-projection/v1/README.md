@@ -9,7 +9,9 @@ which this README states in full. Every object rejects unknown properties, every
 enum, and v1 grows only by a new schema version.
 
 `showcase.fixture.json` is C0 invented data, produced by the real projection function
-(`src/lib/publicLensProjection.ts`) from the synthetic showcase. It is the only fixture; an
+(`src/lib/publicLensProjection.ts`) from the synthetic sample with attention spread evenly over
+the repositories. The public page moves attention between them, so its one-year view and the
+default `export:profile` output show other shares than this fixture. It is the only fixture; an
 owner's real projection is never a fixture anywhere.
 
 ## Data class and producer command

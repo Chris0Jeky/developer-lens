@@ -21,10 +21,10 @@ describe('synthetic demo dataset', () => {
 
   // The showcase is rebuilt on whatever day a change merges, so the story must not depend on it.
   // Every fifth day of a year reaches each weekday in each season.
-  it('shows rising and receding projects and a hypothesis on every publication day', () => {
+  it.each(['6m', '12m'] as const)('shows rising and receding projects and a hypothesis on every publication day (%s)', (range) => {
     for (let offset = 0; offset < 366; offset += 5) {
       const now = addDays(new Date('2026-12-23T09:00:00Z'), offset)
-      const dashboard = analyzeDataset(createDemoDataset('6m', now))
+      const dashboard = analyzeDataset(createDemoDataset(range, now))
       const transition = dashboard.signals.find((signal) => signal.id === 'portfolio-transition')
       const day = now.toISOString()
       expect(Number(transition?.value), `${day} rising`).toBeGreaterThan(0)

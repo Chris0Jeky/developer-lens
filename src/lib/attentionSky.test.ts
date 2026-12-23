@@ -63,6 +63,18 @@ describe('buildSky', () => {
       expect(total).toBe(metric.engagement)
     }
   })
+
+  // The public page is rebuilt on whatever day a change merges, so these beats must not depend on it.
+  it('tells the one-year sample the same way on every publication day', () => {
+    for (let offset = 0; offset < 366; offset += 5) {
+      const now = new Date(Date.UTC(2026, 11, 23 + offset, 9))
+      const demo = analyzeDataset(createDemoDataset('12m', now))
+      const titles = skyMoments(buildSky(demo.repositories, demo.weekly)!).map(({ title }) => title)
+      expect(titles, now.toISOString()).toEqual(
+        expect.arrayContaining(['It opens around signal-garden', 'relay-api appears', 'It ends around prism-core']),
+      )
+    }
+  })
 })
 
 describe('positions', () => {

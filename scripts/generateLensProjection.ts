@@ -44,6 +44,7 @@ export function createShowcaseLensProjection(root = process.cwd()): PublicLensPr
     const dashboard = createPublicShowcaseDashboard(
       LENS_PROJECTION_FIXTURE_RANGE,
       new Date(LENS_PROJECTION_FIXTURE_GENERATED_AT),
+      'even',
     )
     const { projection } = createPublicLensProjectionFromDashboard(dashboard, {
       aliasSeed: `synthetic-showcase-${LENS_PROJECTION_FIXTURE_RANGE}`,
