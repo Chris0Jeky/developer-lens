@@ -571,68 +571,68 @@
 .dial-view {
   display: grid;
   margin-top: 18px;
-  align-items: center;
+  align-items: start;
   grid-template-columns: minmax(0, 600px) minmax(320px, 1fr);
   gap: 56px;
 }
 
-.dial {
+.week-dial {
   position: relative;
   aspect-ratio: 1;
   background: radial-gradient(closest-side, rgba(240, 190, 115, 0.13), transparent);
 }
 
-.dial svg {
+.week-dial svg {
   overflow: visible;
   width: 100%;
   height: 100%;
 }
 
-.dial__ring {
+.week-dial__ring {
   fill: none;
   stroke: rgba(196, 216, 230, 0.14);
   stroke-width: 0.4;
 }
 
-.dial__week {
+.week-dial__week {
   fill: rgba(240, 190, 115, 0.16);
   stroke: rgba(240, 190, 115, 0.5);
   stroke-width: 0.4;
 }
 
-.dial__day {
+.week-dial__day {
   stroke: var(--brass);
   opacity: 0.68;
   transition: opacity 120ms;
 }
 
-.dial__day[data-weekend] {
+.week-dial__day[data-weekend] {
   stroke: #7fb4ff;
 }
 
-.dial__day[data-none] {
+.week-dial__day[data-none] {
   stroke: var(--text-muted);
   opacity: 0.8;
 }
 
-.dial__day[data-now]:not([data-none]) {
+.week-dial__day[data-now]:not([data-none]) {
   opacity: 1;
 }
 
-.dial__hub {
+.week-dial__hub {
   fill: rgba(17, 33, 46, 0.9);
   stroke: rgba(212, 226, 236, 0.24);
   stroke-width: 0.4;
 }
 
-.dial__month {
+.week-dial__month {
   position: absolute;
   color: var(--text-muted);
   font-size: 13.5px;
   transform: translate(-50%, -50%);
 }
 
-.dial__reading {
+.week-dial__reading {
   position: absolute;
   inset: 0;
   display: grid;
@@ -643,24 +643,25 @@
   line-height: 1.35;
 }
 
-.dial__reading strong {
+.week-dial__reading strong {
   font-family: var(--serif);
   font-size: 74px;
   font-weight: 500;
   line-height: 1;
 }
 
-.dial__reading span {
+.week-dial__reading span {
   color: var(--brass);
 }
 
-.dial .week-picker {
+.week-dial .week-picker,
+.week-dial .week-picker:has(input:focus-visible) {
   inset: 0;
   border-radius: 50%;
 }
 
 /* The chosen week from the rim to the middle. A finger turns the dial by it; elsewhere it may be scrolling the page. */
-.dial__grip {
+.week-dial__grip {
   position: absolute;
   top: 2%;
   left: calc(50% - 24px);
@@ -670,7 +671,7 @@
   transform-origin: 50% calc(100% * 48 / 27);
 }
 
-.dial__grip::after {
+.week-dial__grip::after {
   position: absolute;
   bottom: -5px;
   left: 50%;
@@ -774,7 +775,7 @@
     from { opacity: 0; transform: scaleY(0.06); }
   }
 
-  .dial svg {
+  .week-dial svg {
     animation: dial-open 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
@@ -789,7 +790,7 @@
     gap: 20px;
   }
 
-  .dial {
+  .week-dial {
     width: min(100%, 560px);
     margin: 0 auto;
   }
@@ -925,15 +926,15 @@
     margin: 3px 0 0;
   }
 
-  .dial__month {
+  .week-dial__month {
     font-size: 12px;
   }
 
-  .dial__reading {
+  .week-dial__reading {
     font-size: 14px;
   }
 
-  .dial__reading strong {
+  .week-dial__reading strong {
     font-size: 42px;
   }
 }

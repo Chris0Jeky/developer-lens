@@ -45,9 +45,13 @@ export function WeekPicker({ children, describe, model, onHover, onKeep, onOpen,
     // A pen reports its moves above the glass too.
     if (!finger.current || event.buttons === 0) return
     const aside = Math.abs(event.clientX - finger.current.x)
-    // Up or down is the page scrolling, not a choice.
-    if (aside > 6 && aside > Math.abs(event.clientY - finger.current.y)) finger.current.sliding = true
-    if (finger.current.sliding) keep(weekAt(event))
+    // Up or down is the page scrolling, not a choice. On a round picture any way can be, so only the handle slides.
+    if (!partAt && aside > 6 && aside > Math.abs(event.clientY - finger.current.y)) finger.current.sliding = true
+    if (!finger.current.sliding) return
+    const next = weekAt(event)
+    // Turning past an end of the window stops there instead of going on at the other end.
+    if (partAt && next !== undefined && Math.abs(next - week) > count * 0.75) return onKeep(week > next ? count - 1 : 0)
+    keep(next)
   }
 
   return (

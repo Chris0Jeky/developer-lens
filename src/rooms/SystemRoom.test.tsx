@@ -1,10 +1,11 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { analyzeDataset } from '../../server/analytics'
 import { createDemoDataset } from '../../server/demo'
 import type { DashboardData } from '../../shared/types'
-import { dialPart, dialPoint, readWeeks } from '../lib/systemWeeks'
+import { dialAngle, dialPart, dialPoint, readWeeks } from '../lib/systemWeeks'
 import { SystemRoom } from './SystemRoom'
 import { useRoom } from './useRoom'
 
@@ -227,21 +228,29 @@ it('lets a finger turn the dial by the chosen week, and scroll the page from any
   const finger = { buttons: 1, pointerType: 'touch' }
   // Down the right side the finger moves further down than across.
   fireEvent.pointerDown(picker, { ...around(6), ...finger })
-  fireEvent.pointerMove(picker, { ...around(7), ...finger, clientX: around(6).clientX })
+  fireEvent.pointerMove(picker, { ...around(9), ...finger })
   expect(slider()).toHaveValue('6')
-  const grip = picker.querySelector('[data-grip]')!
+  const grip = picker.querySelector<HTMLElement>('[data-grip]')!
+  const turned = () => Number(/rotate\((.+)rad\)/u.exec(grip.style.transform)![1])
+  expect(turned()).toBeCloseTo(dialAngle(6.5 / weeks.length), 5)
   fireEvent.pointerDown(grip, { ...around(6), ...finger })
   fireEvent.pointerMove(grip, { ...around(7), ...finger })
   expect(slider()).toHaveValue('7')
   fireEvent.pointerMove(grip, { ...around(9), ...finger })
   expect(slider()).toHaveValue('9')
+  expect(turned()).toBeCloseTo(dialAngle(9.5 / weeks.length), 5)
   fireEvent.pointerMove(grip, { ...around(12, 20), ...finger })
   expect(slider()).toHaveValue('9')
+  // Past the top it stops at the end it came from, instead of jumping to the other one.
+  const last = weeks.length - 1
+  fireEvent.pointerMove(grip, { ...around(last - 1), ...finger })
+  fireEvent.pointerMove(grip, { ...around(1), ...finger })
+  expect(slider()).toHaveValue(String(last))
 })
 
 it('draws each day of the dial in its week, as long as what was seen, with weekends apart', () => {
   open('?view=system&as=dial&week=' + weeks[4].week)
-  const lines = [...document.querySelectorAll('.dial__day')].map((line) => {
+  const lines = [...document.querySelectorAll('.week-dial__day')].map((line) => {
     const [from, to] = line.getAttribute('d')!.slice(1).split('L').map((place) => place.split(',').map(Number))
     return { line, week: Math.floor(dialPart(to[0], to[1]) * weeks.length), length: Math.hypot(...to) - Math.hypot(...from) }
   })
@@ -253,16 +262,27 @@ it('draws each day of the dial in its week, as long as what was seen, with weeke
   const long = (signals: number) => lines[days.findIndex((day) => day.signals === signals)].length
   const most = Math.max(...days.map(({ signals }) => signals))
   expect((long(most) - long(1)) / (long(2) - long(1))).toBeCloseTo(most - 1, 0)
-  const [start, end] = document.querySelector('.dial__week')!.getAttribute('d')!.match(/-?[\d.]+,-?[\d.]+(?=A|L)/gu)!.map((place) => place.split(',').map(Number))
+  const [start, end] = document.querySelector('.week-dial__week')!.getAttribute('d')!.match(/-?[\d.]+,-?[\d.]+(?=A|L)/gu)!.map((place) => place.split(',').map(Number))
   expect([dialPart(start[0], start[1]) * weeks.length, dialPart(end[0], end[1]) * weeks.length].map((part) => Math.round(part))).toEqual([4, 5])
 })
 
 it('draws one line on the dial for every day of the window, and none for a day outside it', () => {
   open('?view=system&as=dial')
-  expect(document.querySelectorAll('.dial__day')).toHaveLength(data.activity.length)
-  expect(document.querySelectorAll('.dial__day[data-none]')).toHaveLength(weeks.flatMap(({ days }) => days).filter((day) => day?.signals === 0).length)
+  expect(document.querySelectorAll('.week-dial__day')).toHaveLength(data.activity.length)
+  expect(document.querySelectorAll('.week-dial__day[data-none]')).toHaveLength(weeks.flatMap(({ days }) => days).filter((day) => day?.signals === 0).length)
   // The table leaves such a day empty instead of writing a zero.
   const partial = weeks.findIndex(({ days }) => days.includes(undefined))
   const row = within(screen.getByRole('table', { hidden: true })).getAllByRole('row', { hidden: true })[partial + 1]
   expect([...row.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(weeks[partial].days.map((day) => (day ? String(day.signals) : '')))
+})
+
+it('names no class that another room already uses, because its styles stay loaded there', () => {
+  const read = (path: string) => readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//gu, '')
+  const own = new Set([...read('src/rooms/rhythm.css').matchAll(/\.([a-z][\w-]*)/giu)].map(([, name]) => name))
+  const theirs = readdirSync('src/rooms')
+    .filter((file) => file.endsWith('.css') && file !== 'rhythm.css')
+    .map((file) => `src/rooms/${file}`)
+    .concat('src/App.css')
+    .flatMap((path) => [...read(path).matchAll(/\.([a-z][\w-]*)/giu)].map(([, name]) => name))
+  expect(theirs.filter((name) => own.has(name))).toEqual([])
 })

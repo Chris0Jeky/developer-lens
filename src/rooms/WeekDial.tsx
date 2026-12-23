@@ -19,11 +19,11 @@ export function WeekDial({ consoleHref, model, navigate, onHover, onKeep, week }
   return (
     <>
       <div className="dial-view">
-        <div className="dial">
+        <div className="week-dial">
           <svg aria-hidden="true" viewBox="-100 -100 200 200">
-            <circle className="dial__ring" r={(HUB + RIM) / 2} />
-            <circle className="dial__ring" r={RIM} />
-            <path className="dial__week" d={`M${wedge[0]}A${RIM},${RIM} 0 ${wide} 1 ${wedge[1]}L${wedge[2]}A${HUB},${HUB} 0 ${wide} 0 ${wedge[3]}Z`} />
+            <circle className="week-dial__ring" r={(HUB + RIM) / 2} />
+            <circle className="week-dial__ring" r={RIM} />
+            <path className="week-dial__week" d={`M${wedge[0]}A${RIM},${RIM} 0 ${wide} 1 ${wedge[1]}L${wedge[2]}A${HUB},${HUB} 0 ${wide} 0 ${wedge[3]}Z`} />
             <g strokeWidth={Math.min(3, ((2 * Math.PI * HUB) / (weeks.length * 7)) * 0.66)}>
               {weeks.flatMap(({ days, week: monday }, index) =>
                 days.map((day, weekday) => {
@@ -32,7 +32,7 @@ export function WeekDial({ consoleHref, model, navigate, onHover, onKeep, week }
                   const reach = day.signals > 0 ? HUB + 3 + (RIM - HUB - 3) * (day.signals / most) : HUB + 2
                   return (
                     <path
-                      className="dial__day"
+                      className="week-dial__day"
                       d={`M${dialPoint(part, HUB)}L${dialPoint(part, reach)}`}
                       data-none={day.signals === 0 || undefined}
                       data-now={index === week || undefined}
@@ -43,17 +43,17 @@ export function WeekDial({ consoleHref, model, navigate, onHover, onKeep, week }
                 }),
               )}
             </g>
-            <circle className="dial__hub" r={HUB - 3} />
+            <circle className="week-dial__hub" r={HUB - 3} />
           </svg>
           {monthMarks(weeks).map(({ week: start, label }) => {
             const [x, y] = dialPoint(start / weeks.length, 97).split(',').map(Number)
             return (
-              <span aria-hidden="true" className="dial__month" key={start} style={{ left: `${50 + x / 2}%`, top: `${50 + y / 2}%` }}>
+              <span aria-hidden="true" className="week-dial__month" key={start} style={{ left: `${50 + x / 2}%`, top: `${50 + y / 2}%` }}>
                 {label}
               </span>
             )
           })}
-          <p className="dial__reading" data-testid="dial-reading">
+          <p className="week-dial__reading" data-testid="dial-reading">
             <strong>{now.total.toLocaleString('en-GB')}</strong>
             {now.total === 1 ? 'signal' : 'signals'}
             <span>Week of {now.label}</span>
@@ -66,7 +66,7 @@ export function WeekDial({ consoleHref, model, navigate, onHover, onKeep, week }
             partAt={partAt}
             week={week}
           >
-            <span aria-hidden="true" className="dial__grip" data-grip="" style={{ transform: `rotate(${dialAngle((week + 0.5) / weeks.length)}rad)` }} />
+            <span aria-hidden="true" className="week-dial__grip" data-grip="" style={{ transform: `rotate(${dialAngle((week + 0.5) / weeks.length)}rad)` }} />
           </WeekPicker>
         </div>
         <div className="dial-view__week">
