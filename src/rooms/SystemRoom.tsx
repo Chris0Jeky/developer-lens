@@ -1,19 +1,22 @@
-import { Activity, GitPullRequest, Layers3 } from 'lucide-react'
+import { GitPullRequest, Layers3 } from 'lucide-react'
 import type { DashboardData, PullRequestMetric } from '../../shared/types'
-import { ActivityHeatmap } from '../components/ActivityHeatmap'
 import { DnaPanel } from '../components/DnaPanel'
 import { InsightStack } from '../components/InsightStack'
 import { LanguageLandscape } from '../components/LanguageLandscape'
-import { PulseChart } from '../components/PulseChart'
 import { RepoConstellation } from '../components/RepoConstellation'
 import { RepoLedger } from '../components/RepoLedger'
 import { SignalLab } from '../components/SignalLab'
 import { compactNumber, formatDuration, percentage } from '../lib/format'
-import { roomHref, SYSTEM_SECTIONS, type Navigate, type SystemSection } from './useRoom'
+import { RhythmSection } from './RhythmSection'
+import { roomHref, SYSTEM_SECTIONS, type Navigate, type Picture, type SystemSection } from './useRoom'
 
 interface SectionProps {
   data: DashboardData
   publicShowcase: boolean
+  keepWeek: (week: string) => void
+  navigate: Navigate
+  picture: Picture
+  week?: string
 }
 
 function PullRequestRow({ pullRequest }: { pullRequest: PullRequestMetric }) {
@@ -45,58 +48,6 @@ function PullRequestRow({ pullRequest }: { pullRequest: PullRequestMetric }) {
     >
       {content}
     </a>
-  )
-}
-
-function RhythmSection({ data }: SectionProps) {
-  return (
-    <section className="section-block" id="rhythm">
-      <div className="section-heading section-heading--split">
-        <div>
-          <h2>The topography of your attention</h2>
-        </div>
-        <p>
-          Visible activity rose and fell in waves. The logarithmic lens keeps singularly large
-          days from erasing the quieter continuity around them.
-        </p>
-      </div>
-      <div className="rhythm-grid">
-        <article className="panel panel--wide pulse-panel">
-          <div className="panel-heading">
-            <div>
-              <span className="panel-kicker">Weekly pulse</span>
-              <h3>Making, proposing, reviewing</h3>
-            </div>
-            <div className="chart-legend" aria-hidden="true">
-              <span><i className="legend-commit" /> Commits</span>
-              <span><i className="legend-pr" /> PRs</span>
-              <span><i className="legend-review" /> Reviews</span>
-            </div>
-          </div>
-          <PulseChart weekly={data.weekly} />
-        </article>
-        <article className="panel heatmap-panel">
-          <div className="panel-heading">
-            <div>
-              <span className="panel-kicker">Continuity map</span>
-              <h3>{data.summary.activeDays} days lit up</h3>
-            </div>
-            <Activity size={18} aria-hidden="true" />
-          </div>
-          <ActivityHeatmap activity={data.activity} />
-          <div className="heatmap-summary">
-            <div>
-              <span>Strongest month</span>
-              <strong>{data.summary.strongestMonth?.month ?? 'Not enough data'}</strong>
-            </div>
-            <div>
-              <span>Longest run</span>
-              <strong>{data.summary.longestStreak} days</strong>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
   )
 }
 
@@ -214,11 +165,10 @@ const SECTIONS = {
 
 /** The same charts as before, one section at a time instead of one very long page. */
 export function SystemRoom({
-  data,
-  navigate,
-  publicShowcase,
   section,
-}: SectionProps & { navigate: Navigate; section: SystemSection }) {
+  ...props
+}: SectionProps & { section: SystemSection }) {
+  const { data, navigate, picture, week } = props
   const { summary } = data
   const Section = SECTIONS[section]
   const figures: Array<{ value: string; label: string; detail: string; basis: string }> = [
@@ -282,7 +232,7 @@ export function SystemRoom({
         {SYSTEM_SECTIONS.map(({ id, label }) => (
           <a
             aria-current={section === id ? 'page' : undefined}
-            href={roomHref('system', id)}
+            href={roomHref('system', id, { picture, week })}
             key={id}
             onClick={navigate}
           >
@@ -290,7 +240,7 @@ export function SystemRoom({
           </a>
         ))}
       </nav>
-      <Section data={data} publicShowcase={publicShowcase} />
+      <Section {...props} />
     </div>
   )
 }

@@ -458,273 +458,6 @@
   letter-spacing: -0.025em;
 }
 
-.rhythm-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(330px, 0.75fr);
-  gap: 18px;
-}
-
-.pulse-panel {
-  min-height: 470px;
-  padding: 26px 24px 16px;
-}
-
-.chart-legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 15px;
-  color: #97a5b0;
-  font-size: 12px;
-}
-
-.chart-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.chart-legend i {
-  width: 14px;
-  height: 2px;
-  border-radius: 4px;
-}
-
-.legend-commit { background: var(--violet); }
-.legend-pr { background: #8fb9e6; }
-.legend-review { background: var(--aqua); }
-
-.pulse-chart {
-  width: 100%;
-  height: 375px;
-  margin-top: 19px;
-}
-
-.chart-tooltip {
-  min-width: 175px;
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 12px;
-  color: #e1ded8;
-  background: rgba(15, 22, 29, 0.96);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(14px);
-  font-size: 12px;
-}
-
-.chart-tooltip > span {
-  display: block;
-  margin-bottom: 9px;
-  color: #97a4af;
-  font-size: 11.5px;
-  text-transform: uppercase;
-}
-
-.chart-tooltip > div {
-  display: grid;
-  padding: 3px 0;
-  align-items: center;
-  grid-template-columns: 8px 1fr auto;
-  gap: 7px;
-}
-
-.chart-tooltip i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-.chart-tooltip strong {
-  font-weight: 560;
-}
-
-.chart-tooltip p {
-  margin: 8px 0 0;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a2ae;
-  font-size: 11.5px;
-  line-height: 1.45;
-}
-
-.heatmap-panel {
-  min-height: 470px;
-  padding: 26px 24px;
-}
-
-.heatmap-panel .panel-heading > svg,
-.language-panel .panel-heading > svg {
-  color: #6c7b88;
-}
-
-.heatmap-wrap {
-  position: relative;
-  display: grid;
-  margin-top: 35px;
-  grid-template-columns: 25px minmax(0, 1fr);
-}
-
-.heatmap-labels {
-  display: flex;
-  height: 105px;
-  padding-top: 2px;
-  justify-content: space-between;
-  flex-direction: column;
-  color: #73828f;
-  font-size: 11.5px;
-}
-
-.heatmap-scroll {
-  min-width: 0;
-  padding-bottom: 4px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-color: rgba(244, 214, 166, 0.28) transparent;
-  scrollbar-width: thin;
-}
-
-.heatmap {
-  display: grid;
-  width: max-content;
-  min-width: 100%;
-  height: 105px;
-  grid-auto-columns: 9px;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(7, 9px);
-  gap: 5px;
-}
-
-.heatmap__cell,
-.heatmap-legend i {
-  display: block;
-  width: 9px;
-  height: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.025);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.045);
-}
-
-button.heatmap__cell {
-  padding: 0;
-  cursor: crosshair;
-  transition: border-color 100ms ease, box-shadow 100ms ease, transform 100ms ease;
-}
-
-button.heatmap__cell:hover,
-button.heatmap__cell:focus-visible,
-button.heatmap__cell[aria-pressed="true"] {
-  z-index: 2;
-  border-color: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 0 0 2px rgba(244, 214, 166, 0.16), 0 0 13px rgba(244, 214, 166, 0.5);
-  outline: 0;
-  transform: scale(1.45);
-}
-
-button.heatmap__cell:focus-visible {
-  outline: 2px solid var(--aqua);
-  outline-offset: 2px;
-}
-
-.heatmap__cell[data-level="1"],
-.heatmap-legend i[data-level="1"] { background: #283d50; }
-.heatmap__cell[data-level="2"],
-.heatmap-legend i[data-level="2"] { background: #7f6740; }
-.heatmap__cell[data-level="3"],
-.heatmap-legend i[data-level="3"] { background: #b89660; }
-.heatmap__cell[data-level="4"],
-.heatmap-legend i[data-level="4"] { background: #e8c183; box-shadow: 0 0 8px rgba(232, 193, 131, 0.2); }
-.heatmap__cell[data-level="5"],
-.heatmap-legend i[data-level="5"] { background: #f8e5c6; box-shadow: 0 0 10px rgba(248, 229, 198, 0.35); }
-
-.heatmap-legend {
-  display: flex;
-  margin-top: 17px;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 5px;
-  color: #8694a0;
-  font-size: 11.5px;
-  grid-column: 1 / -1;
-}
-
-.heatmap-legend span:first-child { margin-right: 4px; }
-.heatmap-legend span:last-child { margin-left: 4px; }
-
-.heatmap-inspector {
-  display: grid;
-  min-height: 76px;
-  margin-top: 18px;
-  padding: 13px 14px;
-  align-items: center;
-  border: 1px solid rgba(244, 214, 166, 0.12);
-  border-radius: 13px;
-  background: linear-gradient(115deg, rgba(124, 172, 204, 0.055), rgba(115, 203, 185, 0.02));
-  grid-column: 1 / -1;
-  grid-template-columns: minmax(145px, 0.8fr) 1.2fr;
-  gap: 13px;
-}
-
-.heatmap-inspector > span {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.heatmap-inspector small {
-  color: #8f9da9;
-  font-size: 11.5px;
-}
-
-.heatmap-inspector strong {
-  color: #f6eee0;
-  font-size: 13px;
-  font-weight: 630;
-}
-
-.heatmap-inspector > div {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.heatmap-inspector i {
-  padding: 5px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 99px;
-  color: #aab7c1;
-  background: rgba(255, 255, 255, 0.03);
-  font-size: 11.5px;
-  font-style: normal;
-}
-
-.heatmap-summary {
-  display: grid;
-  margin-top: 38px;
-  padding-top: 25px;
-  border-top: 1px solid var(--line);
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.heatmap-summary div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.heatmap-summary span {
-  color: #8594a0;
-  font-size: 11.5px;
-  text-transform: uppercase;
-}
-
-.heatmap-summary strong {
-  color: #e7e5e1;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
 .project-grid {
   display: grid;
   align-items: start;
@@ -4048,9 +3781,7 @@ button.heatmap__cell:focus-visible {
 @media (max-width: 1100px) {
   .app { padding-bottom: 76px; }
   .hero-section { grid-template-columns: 1fr 430px; gap: 30px; }
-  .rhythm-grid,
   .project-grid { grid-template-columns: 1fr; }
-  .heatmap-panel { min-height: 350px; }
   .panel--constellation { min-height: 720px; }
   .language-panel { min-height: auto; }
   .language-inspector { grid-template-columns: 1fr; }
@@ -4087,12 +3818,7 @@ button.heatmap__cell:focus-visible {
   .section-block { margin-bottom: 105px; }
   .section-heading--split { align-items: flex-start; flex-direction: column; gap: 5px; }
   .section-heading h2 { font-size: 39px; }
-  .pulse-panel { min-height: 400px; }
-  .pulse-chart { height: 305px; }
   .panel-heading { flex-wrap: wrap; }
-  .chart-legend { font-size: 11.5px; }
-  .heatmap-inspector { grid-template-columns: 1fr; }
-  .heatmap-inspector > div { justify-content: flex-start; }
   .panel--constellation { min-height: 0; padding: 14px; }
   .constellation__toolbar { align-items: flex-start; flex-direction: column; gap: 10px; }
   .constellation__legend { flex-wrap: wrap; }
@@ -4182,8 +3908,6 @@ button.heatmap__cell:focus-visible {
 }
 
 @media (max-width: 460px) {
-  .pulse-panel,
-  .heatmap-panel,
   .language-panel { padding: 20px 16px; }
   .constellation__lenses { width: 100%; }
   .constellation__lenses button { flex: 1; }
@@ -4191,8 +3915,6 @@ button.heatmap__cell:focus-visible {
   .constellation__label { font-size: 21px; }
   .constellation__detail dl { grid-template-columns: repeat(2, 1fr); }
   .constellation__more { margin-right: 2px; }
-  .heatmap { grid-auto-columns: 8px; gap: 4px; }
-  .heatmap__cell { width: 8px; height: 8px; }
   .insight-card { min-height: 430px; padding: 24px 20px; }
   .insight-card h3 { font-size: 25px; }
   .coverage-sources > div { grid-template-columns: 31px 1fr; }
@@ -4271,32 +3993,6 @@ button.heatmap__cell:focus-visible {
 
 /* On touch screens the hover-only metric explanation becomes a persistent block so the
  * "how to read it" insight is never hidden behind a hover state that cannot happen. */
-
-/* Coarse pointers need larger heatmap cells; the strip scrolls horizontally instead of
- * clipping the oldest weeks. */
-@media (pointer: coarse) {
-  .heatmap-scroll {
-    margin-right: -4px;
-    padding: 2px 4px 6px 2px;
-  }
-
-  .heatmap {
-    height: auto;
-    grid-auto-columns: 13px;
-    grid-template-rows: repeat(7, 13px);
-    gap: 4px;
-  }
-
-  .heatmap__cell,
-  .heatmap-legend i {
-    width: 13px;
-    height: 13px;
-  }
-
-  .heatmap-labels {
-    height: 117px;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .constellation__selection,
