@@ -57,6 +57,22 @@ export function clipSky(data: DashboardData, names: readonly ClipName[]): Sky | 
   )
 }
 
+/**
+ * The replay of a visitor's own log: numbered weeks in place of dates, and either the folder names
+ * or numbers in their place. With `hideNames` no name is left in the result.
+ */
+export function ownClipSky(sky: Sky, hideNames: boolean): Sky {
+  return {
+    ...sky,
+    weeks: sky.weeks.map(({ total }, index) => ({ week: String(index + 1), label: `week ${index + 1}`, total })),
+    lights: sky.lights.map((light, index) => ({
+      ...light,
+      key: String(index),
+      name: hideNames ? `Folder ${index + 1}` : light.name.length > 36 ? `…${light.name.slice(-35)}` : light.name,
+    })),
+  }
+}
+
 /** The line under every frame, so that it stays true wherever the clip ends up. */
 export function clipNote(data: DashboardData, payload: PortableExportPayload): string {
   if (payload.scope === 'public-demo' || data.meta.mode === 'demo') {

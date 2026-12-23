@@ -87,7 +87,7 @@ coverage states, schema versions, and export classifications fail closed.
 | Export | Pre-redacted `ExportView`, pack-scoped IDs, manifest allowlist | Identity vault, raw IDs/OIDs, private paths, operational cursors, C4/X |
 | Model | A compact C1 bundle of controlled feature/limitation/coverage codes, bounded numeric values and UTC windows, and request-scoped evidence IDs | Source prose, names, repository IDs or aliases, URLs, titles, labels, paths, bodies, comments, review text, dependencies, security details, tools, and C2/C3/C4/X |
 | Public Pages | C0 constructors and the public-only schema | Every private schema/capability/table and all non-synthetic identifiers |
-| Visitor's own log (`your-log.html`, owner decision 2026-12-23) | Commit dates and file paths the visitor opens in their own tab, as C4 in that tab's memory; folder names and weekly counts drawn on their screen | Every request, storage, address, log, export and usage or error event; markup built from the file |
+| Visitor's own log (`your-log.html`, owner decision 2026-12-23) | Commit dates and file paths the visitor opens in their own tab, as C4 in that tab's memory; folder names and weekly counts drawn on their screen; a clip of that map saved to their own device by their own click, with numbered weeks, and folder names they were shown and can replace | Every request, storage, address, log, usage or error event, and any other export; markup built from the file |
 
 No runtime may serialize an upstream object wholesale. Classification is attached to registered
 fields, not supplied by an untrusted caller. A field absent from the registry is prohibited.

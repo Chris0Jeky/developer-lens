@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import type { DashboardData } from '../../shared/types'
+import { downloadBlob } from '../lib/downloadBlob'
 import { buildShareCardSvg, createShareCardPng } from '../lib/shareCard'
 import {
   createShareCaption,
@@ -46,15 +47,6 @@ const TONES: Array<{ id: ShareTone; label: string }> = [
   { id: 'professional', label: 'Professional' },
   { id: 'compact', label: 'Compact' },
 ]
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = filename
-  anchor.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
-}
 
 async function copyText(value: string): Promise<void> {
   if (window.navigator.clipboard?.writeText) {

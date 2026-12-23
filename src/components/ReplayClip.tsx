@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Clapperboard } from 'lucide-react'
 import type { DashboardData } from '../../shared/types'
+import type { Sky } from '../lib/attentionSky'
 import type { PortableExportPayload } from '../lib/portableExportPayload'
 import { CLIP_SIZE, clipNote, clipSky, clipType, createClip, filmClip, type ClipName } from '../lib/skyClip'
 
@@ -16,33 +17,70 @@ export function ReplayClip({
   payload: PortableExportPayload
   save: (blob: Blob, filename: string) => void
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const running = useRef<AbortController>(null)
   // The payload also changes with the full file that is picked, which is no reason to stop a recording.
   const names = JSON.stringify(payload.repositories.map(({ color, label }) => ({ color, label })))
   const sky = useMemo(() => clipSky(data, JSON.parse(names) as ClipName[]), [data, names])
+  if (!sky) return null
   const note = clipNote(data, payload)
+  return (
+    <ClipRecorder
+      allowed={exportAllowed}
+      fileStem={`developer-lens-${data.meta.range}-replay`}
+      note={note}
+      save={save}
+      sky={sky}
+      title="Save the Story replay as a short film."
+    >
+      <p>
+        Thirteen seconds, upright, without sound. It shows each drawn project&rsquo;s part of the visible activity
+        week by week, with numbered weeks and no dates. Every frame says: &ldquo;{note}&rdquo;
+      </p>
+    </ClipRecorder>
+  )
+}
+
+/** Records one sky and hands over the file. It shows only what `sky` and `note` hold, so both must be fit to leave the page. */
+export function ClipRecorder({
+  allowed = true,
+  children,
+  fileStem,
+  note,
+  options,
+  save,
+  sky,
+  title,
+}: {
+  allowed?: boolean
+  children: ReactNode
+  fileStem: string
+  note: string
+  /** Shown right above the button: what a visitor should know or choose before recording. */
+  options?: ReactNode
+  save: (blob: Blob, filename: string) => void
+  sky: Sky
+  title: string
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const running = useRef<AbortController>(null)
   const type = clipType()
   const [progress, setProgress] = useState<number>()
   const [status, setStatus] = useState('')
 
   useEffect(() => {
     const context = canvas.current?.getContext('2d')
-    if (context && sky) createClip(context, sky, note)(sky.weeks.length - 1)
+    if (context) createClip(context, sky, note)(sky.weeks.length - 1)
     setStatus('')
     // Other names, a withdrawn confirmation or a closed dialog end a recording that is under way.
     return () => {
       running.current?.abort()
       running.current = null
     }
-  }, [exportAllowed, note, sky])
-
-  if (!sky) return null
+  }, [allowed, note, sky])
 
   const record = async () => {
     const element = canvas.current
     const context = element?.getContext('2d')
-    if (!exportAllowed || !type || !element || !context) return
+    if (!allowed || !type || !element || !context) return
     const controller = new AbortController()
     running.current = controller
     const last = sky.weeks.length - 1
@@ -52,7 +90,7 @@ export function ReplayClip({
     try {
       const film = await filmClip(element, draw, last, type, controller.signal, (part) => setProgress(Math.floor(part * 10) * 10))
       const extension = film.type === 'video/mp4' ? 'mp4' : 'webm'
-      save(film, `developer-lens-${data.meta.range}-replay.${extension}`)
+      save(film, `${fileStem}.${extension}`)
       setStatus(`Clip saved as ${extension.toUpperCase()}. Nothing was uploaded.`)
     } catch (error) {
       if (controller.signal.aborted) setStatus('Recording cancelled. Nothing was saved.')
@@ -70,11 +108,8 @@ export function ReplayClip({
     <section aria-labelledby="share-clip-title" className="share-full share-clip">
       <header>
         <span><Clapperboard size={15} aria-hidden="true" /> Replay clip</span>
-        <strong id="share-clip-title">Save the Story replay as a short film.</strong>
-        <p>
-          Thirteen seconds, upright, without sound. It shows each drawn project&rsquo;s part of the visible activity
-          week by week, with numbered weeks and no dates. Every frame says: &ldquo;{note}&rdquo;
-        </p>
+        <strong id="share-clip-title">{title}</strong>
+        {children}
       </header>
       <canvas
         aria-label={`Last frame of the clip. Names it can show: ${sky.lights.map(({ name }) => name).join(', ')}.`}
@@ -84,9 +119,10 @@ export function ReplayClip({
         role="img"
         width={CLIP_SIZE.width}
       />
+      {type && options}
       {type ? (
         progress === undefined ? (
-          <button className="share-action share-action--primary" disabled={!exportAllowed} onClick={() => void record()} type="button">
+          <button className="share-action share-action--primary" disabled={!allowed} onClick={() => void record()} type="button">
             <Clapperboard size={17} aria-hidden="true" /> Record the clip
           </button>
         ) : (

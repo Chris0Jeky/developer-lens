@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { openBrowser, pageSession, serveBuild } from './atlasPointerSmoke.mjs'
 
@@ -39,18 +41,24 @@ export async function runOwnLogSmoke(directory = 'dist') {
   const browser = await openBrowser().catch(async (error) => { await build.close(); throw error })
   const page = await pageSession(browser, build.origin, 375)
   const requests = []
+  const saves = []
+  let finished = 0
+  const saved = await mkdtemp(join(tmpdir(), 'lens-own-clip-'))
   // The browser asks for the page's icon when it likes, once or again. That exact address carries nothing.
   const icon = `${build.origin}/developer-lens/favicon.svg`
   const asked = () => [...new Set(requests)].filter((url) => url !== icon).sort()
   const listen = ({ method, params }) => {
     if (method === 'Network.requestWillBeSent') requests.push(params.request.url)
     if (method === 'Network.webSocketCreated') requests.push(params.url)
+    if (method === 'Browser.downloadWillBegin') saves.push(params)
+    if (method === 'Browser.downloadProgress' && params.state === 'completed') finished += 1
   }
   browser.listeners.add(listen)
   try {
     const address = `${build.origin}/developer-lens/your-log.html`
+    await browser.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: saved, eventsEnabled: true })
     // A request the policy stops never reaches the network, but the page must not even try.
-    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.refusals = []; addEventListener('securitypolicyviolation', ({ effectiveDirective }) => window.refusals.push(effectiveDirective))` })
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.refusals = []; window.drawn = []; const write = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (...all) { window.drawn.push(all[0]); return write.apply(this, all) }; addEventListener('securitypolicyviolation', ({ effectiveDirective }) => window.refusals.push(effectiveDirective))` })
     await page.send('Page.navigate', { url: address })
     await page.poll(`document.readyState === 'complete' && document.querySelector('textarea') !== null`)
     const nothing = { local: {}, session: {}, cookie: '', name: '', history: 'null', databases: [], caches: [], workers: 0, address }
@@ -87,6 +95,34 @@ export async function runOwnLogSmoke(directory = 'dist') {
     assert.equal(await page.evaluate(`document.querySelectorAll('img, iframe, #root script').length`), 0, 'a name became markup')
     assert.equal(await page.evaluate(`[...document.querySelectorAll('[href], [src]')].filter((node) => /canary|hacked|invalid/u.test(node.outerHTML)).length`), 0, 'a name reached an address')
 
+    // The clip: names are announced, can be hidden, and nothing is saved before the visitor records.
+    const press = (words) => page.evaluate(`[...document.querySelectorAll('button')].find((button) => button.textContent.includes('${words}')).click()`)
+    const status = (words, wait) => page.poll(`document.querySelector('.share-status').textContent.includes('${words}')`, wait)
+    assert.match(await page.evaluate(`document.querySelector('.your-log__names').textContent`), /shows these folder names:.*canary-folder/u)
+    await press('Record the clip')
+    await page.poll(`window.drawn.includes('The folders of one Git repository.') && document.querySelector('.share-clip').textContent.includes('Recording')`)
+    await page.evaluate(`window.drawn.length = 0; document.querySelector('.your-log__names input').click()`)
+    await status('Recording cancelled. Nothing was saved.')
+    await silent('hiding the names during a recording')
+    assert.deepEqual(saves, [], 'something was saved without a finished recording')
+    await page.evaluate(`window.drawn.length = 0`)
+    await press('Record the clip')
+    await status('Nothing was uploaded.', 40_000)
+    const drawn = await page.evaluate(`window.drawn`)
+    assert.ok(drawn.includes('One Git repository. Folder names are hidden.') && drawn.some((text) => /^Folder \d+$/u.test(text)), 'the clip did not draw its replacement names')
+    assert.deepEqual(drawn.filter((text) => /canary|docs|proto|invalid|script|xxx|\d{4}/u.test(text)), [], 'a hidden name or a date reached the clip')
+    await silent('saving a clip')
+    assert.equal(saves.length, 1, 'one click must save one file')
+    assert.ok(saves[0].url.startsWith(`blob:${build.origin}/`), 'the file was not made in this tab')
+    assert.match(saves[0].suggestedFilename, /^my-git-log-replay\.(?:mp4|webm)$/u)
+    for (const end = Date.now() + 10_000; finished === 0 && Date.now() < end;) await new Promise((done) => setTimeout(done, 50))
+    const film = await readFile(join(saved, saves[0].suggestedFilename))
+    assert.ok(film.length > 50_000, `the clip is only ${film.length} bytes`)
+    assert.equal(film.includes('canary'), false, 'a folder name is inside the file')
+    // Clear during a recording ends it, and no file follows.
+    await press('Record the clip')
+    await page.poll(`document.querySelector('.share-clip').textContent.includes('Recording')`)
+
     // Every way in, then Clear, then a reload with a log still open.
     for (const way of ['file', 'drop', 'paste']) {
       await page.evaluate(`[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Clear my log')).click()`)
@@ -99,6 +135,7 @@ export async function runOwnLogSmoke(directory = 'dist') {
     await page.send('Page.reload', {})
     await page.poll(`document.readyState === 'complete' && document.querySelector('textarea') !== null`)
     await silent('a reload', own)
+    assert.equal(saves.length, 1, 'a file was saved after Clear')
     await gone('A reload')
 
     // The browser itself refuses what the page's own code never tries.
@@ -117,11 +154,11 @@ export async function runOwnLogSmoke(directory = 'dist') {
 
   } finally {
     browser.listeners.delete(listen)
-    try { await page.close() } finally { try { await browser.close() } finally { await build.close() } }
+    try { await page.close() } finally { try { await browser.close() } finally { await build.close(); await rm(saved, { recursive: true, force: true }) } }
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  runOwnLogSmoke(process.argv[2] || 'dist').then(() => console.log('Own Git log: no request, nothing stored, names stay text.'))
+  runOwnLogSmoke(process.argv[2] || 'dist').then(() => console.log('Own Git log: no request, nothing stored, names stay text, clip saved by a click only.'))
     .catch((error) => { console.error(`Own Git log check failed: ${error.message}`); process.exitCode = 1 })
 }

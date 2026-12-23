@@ -1,13 +1,64 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Copy, FileText, Trash2 } from 'lucide-react'
 import { LensLogo } from '../components/LensLogo'
+import { ClipRecorder } from '../components/ReplayClip'
+import type { Sky } from '../lib/attentionSky'
+import { downloadBlob } from '../lib/downloadBlob'
 import { formatRange } from '../lib/format'
 import { decodeLog, LOG_COMMAND, LOG_FILE, MAX_LOG_SIZE, readGitLog, type LogStory } from '../lib/gitLogStory'
+import { ownClipSky } from '../lib/skyClip'
 import { AttentionSky } from './AttentionSky'
 
 const SAMPLE_HREF = './'
 const RUN_IT_YOURSELF_URL = 'https://github.com/Chris0Jeky/developer-lens#private-local-lens'
+
+/** The film of a visitor's own map. It is made in this tab, and only their click starts and saves it. */
+function OwnClip({ sky }: { sky: Sky }) {
+  const [hideNames, setHideNames] = useState(false)
+  const film = useMemo(() => ownClipSky(sky, hideNames), [hideNames, sky])
+  return (
+    <div className="your-log__clip">
+      <ClipRecorder
+        fileStem="my-git-log-replay"
+        note={hideNames ? 'One Git repository. Folder names are hidden.' : 'The folders of one Git repository.'}
+        options={
+          <div className="your-log__names">
+            <p>
+              {hideNames ? (
+                <>
+                  <strong>The clip shows no folder names.</strong> It says Folder 1, Folder 2 and so on.
+                </>
+              ) : (
+                <>
+                  <strong>The clip shows these folder names:</strong> {film.lights.map(({ name }) => name).join(', ')}.
+                  Anyone you send it to can read them.
+                </>
+              )}
+            </p>
+            <label>
+              <input
+                autoComplete="off"
+                checked={hideNames}
+                onChange={(event) => setHideNames(event.target.checked)}
+                type="checkbox"
+              />{' '}
+              Hide the folder names
+            </label>
+          </div>
+        }
+        save={downloadBlob}
+        sky={film}
+        title="Keep this as a short film."
+      >
+        <p>
+          Thirteen seconds, upright, without sound, with numbered weeks and no dates. It is made in this tab and goes
+          to your downloads when the recording ends. Nothing is uploaded.
+        </p>
+      </ClipRecorder>
+    </div>
+  )
+}
 
 /**
  * A page of its own, on purpose. It never loads the usage and error collection of the sample page,
@@ -141,6 +192,7 @@ export function YourLog() {
               {story.sky.hiddenCount > 0 &&
                 ` ${story.sky.hiddenCount} more ${story.sky.hiddenCount === 1 ? 'folder is' : 'folders are'} counted but not drawn.`}
             </AttentionSky>
+            <OwnClip sky={story.sky} />
             <p className="story-room__trust">
               This is one repository and one kind of signal. The local tool adds pull requests, reviews and issues, across
               all of your repositories.{' '}
@@ -204,7 +256,8 @@ export function YourLog() {
                 <p className="your-log__promise">
                   Usage and error collection is off on this page: it is never loaded here. Your log is not uploaded and
                   not saved, and your browser is told to refuse background uploads from this page. Clear the log, reload
-                  or leave the page, and it is gone.
+                  or leave the page, and it is gone. The one thing that can stay is a clip of the map, if you choose to
+                  record one.
                 </p>
               </li>
             </ol>
