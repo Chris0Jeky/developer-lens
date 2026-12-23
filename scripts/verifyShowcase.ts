@@ -21,6 +21,7 @@ import {
   sharePayloadBoundaryViolations,
 } from './exportPrivacyGuards.js'
 import { scanDirectoryForExternalResources } from './externalResourceGuard.js'
+import { ownLogPageViolations } from './ownLogPageGuard.js'
 import { usageInstrumentationViolations } from './usageInstrumentationGuard.js'
 import {
   APPROVED_SHOWCASE_REPOSITORY_NAMES,
@@ -196,6 +197,9 @@ assert(
   /<html\b[^>]*\sdata-pulseboard-route="home"[^>]*>/u.test(showcaseIndex),
   'showcase index.html must declare its landing route with <html data-pulseboard-route="home">',
 )
+// The page that reads a visitor's own Git log carries none of it, and may connect to nothing.
+assertNoViolations(ownLogPageViolations(await readFile(join(dist, 'your-log.html'), 'utf8')))
+
 const observatoryLock = JSON.parse(await readFile(resolve('observatory.lock.json'), 'utf8')) as {
   installs: Record<string, { sha256: string }>
 }

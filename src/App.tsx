@@ -168,11 +168,17 @@ function DashboardApp() {
               <Sparkles size={15} aria-hidden="true" />
               {publicShowcase ? (
                 <span>
-                  This is a sample: every project and event below is invented. Developer Lens builds
-                  the same page from your own GitHub and Git history, on your computer.{' '}
+                  This is a sample: every project and event below is invented.{' '}
+                  {/* Only the public build carries that page. */}
+                  {import.meta.env.MODE === 'showcase' && (
+                    <>
+                      <a href="your-log.html">Try your own Git log</a> in this browser, or{' '}
+                    </>
+                  )}
                   <a href={RUN_IT_YOURSELF_URL} rel="noreferrer" target="_blank">
-                    Run it on your repositories
-                  </a>
+                    {import.meta.env.MODE === 'showcase' ? 'run' : 'Run'} it on your repositories
+                  </a>{' '}
+                  on your computer.
                 </span>
               ) : (
                 <span>

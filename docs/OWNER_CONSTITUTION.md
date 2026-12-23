@@ -125,7 +125,8 @@ umbrella brand is a later owner choice (N6).
   Every non-showcase build (local, private, dev) and every local dataset, share artifact and
   portable export stays telemetry-free: the SDK plugin in `vite.config.ts` runs only for
   `--mode showcase` builds, `npm run verify:uninstrumented` checks the normal `npm run build`
-  output, and `verify:showcase` checks share and portable exports.
+  output, and `verify:showcase` checks share and portable exports. The page for a visitor's own Git
+  log is telemetry-free as well (§6 item 7).
 - Full phase sequence, issue dispositions, and release checklist:
   [docs/PROGRAMME_ROADMAP.md](PROGRAMME_ROADMAP.md).
 
@@ -198,6 +199,16 @@ umbrella brand is a later owner choice (N6).
    concurrent-writer hazard in the `developer-lens-lab` checkout (2026-08-07). Lab-side write
    work in that checkout and ALL lab merges stay human-gated until q-8 resolves; cross-repo
    governor seeding is product-side first with the lab side queued behind q-8.
+7. **A visitor's own Git log on the public page: allowed (owner decision 2026-12-23).** Asked in
+   chat by the coordinating session, with the conflict with usage data spelled out, the owner
+   answered "yes"; relayed to the implementing PR. Conditions set with it: the log stays in the
+   browser (no upload, nothing stored, gone on Clear or reload); no usage or error collection
+   once a log is read; the file is treated as hostile. The page `your-log.html` never loads the
+   collection script and carries a policy that makes the browser refuse connections by scripts;
+   `scripts/ownLogPageGuard.ts` and `scripts/ownLogSmoke.mjs` prove both. This publishes no
+   non-invented output (§2.3): the visitor's data never reaches the public route.
+8. **Method Trial v1 stays frozen (owner decision 2026-12-23).** Asked in the same chat whether one
+   unclear label may change inside it, the owner answered "keep". Issue #371 closes on that.
 
 ## 7. Self-evolution boundary
 

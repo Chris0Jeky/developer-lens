@@ -10,6 +10,8 @@ on:
       - 'scripts/atlasPointer*'
       - 'scripts/atlasDrawer*'
       - scripts/skySmoke.mjs
+      - 'scripts/ownLog*'
+      - your-log.html
       - server/demo.ts
       - server/analytics.ts
       - scripts/exportDemo.ts
@@ -48,3 +50,6 @@ jobs:
       - name: Measure every label of the opening map while it replays
         shell: bash
         run: CHROME_PATH="$(command -v google-chrome)" node scripts/skySmoke.mjs dist
+      - name: Prove a visitor's own Git log stays in the page
+        shell: bash
+        run: CHROME_PATH="$(command -v google-chrome)" node scripts/ownLogSmoke.mjs dist

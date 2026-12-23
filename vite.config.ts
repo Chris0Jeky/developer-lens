@@ -67,6 +67,7 @@ function enforceClientChunkBudget(): Plugin {
  */
 export const PULSEBOARD_SDK_SOURCE = 'observatory/pulseboard.js'
 export const PULSEBOARD_SDK_FILE = 'pulseboard.js'
+const OWN_LOG_PAGE = 'your-log.html'
 
 function pulseboardShowcaseOnly(mode: string): Plugin | null {
   if (mode !== 'showcase') return null
@@ -77,8 +78,10 @@ function pulseboardShowcaseOnly(mode: string): Plugin | null {
     configResolved(config) {
       base = config.base
     },
-    transformIndexHtml(html) {
-      // Every showcase page lands on the dashboard (`home`); Wrapped and Share Studio are overlays
+    transformIndexHtml(html, { path }) {
+      // A visitor's own Git log is read there, so that page loads no usage or error collection.
+      if (path === `/${OWN_LOG_PAGE}`) return html
+      // Every other showcase page lands on the dashboard (`home`); Wrapped and Share Studio are overlays
       // that call `route()` themselves (src/lib/showcaseUsage.ts).
       const withRoute = html.replace(/<html\b/u, '<html data-pulseboard-route="home"')
       if (withRoute === html) throw new Error('index.html has no <html> element for data-pulseboard-route')
@@ -132,6 +135,8 @@ export default defineConfig(({ mode }) => ({
   build: {
     chunkSizeWarningLimit: CLIENT_CHUNK_BUDGET_BYTES / 1000,
     rolldownOptions: {
+      // Only the public page offers a try-out; on your own computer the tool itself does more.
+      input: mode === 'showcase' ? ['index.html', OWN_LOG_PAGE] : ['index.html'],
       output: {
         strictExecutionOrder: true,
         chunkFileNames: clientChunkFileName,

@@ -1284,3 +1284,180 @@
     width: 100%;
   }
 }
+
+/* A visitor's own Git log ------------------------------------------------------------------- */
+
+/* Focused by the page itself when the story opens, to tell a screen reader where it is. */
+.story-opening h1:focus {
+  outline: none;
+}
+
+.your-log {
+  max-width: 800px;
+  padding: 44px 0 0;
+}
+
+.your-log h1 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: clamp(34px, 4vw, 54px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.your-log__lede {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.your-log ol {
+  padding: 0;
+  margin: 36px 0 0;
+  list-style: none;
+}
+
+.your-log li {
+  padding: 26px 0 30px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.your-log h2 {
+  margin: 0 0 14px;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.your-log li p {
+  max-width: 68ch;
+  margin: 14px 0 0;
+  color: var(--text-soft);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+.your-log pre {
+  padding: 16px 18px;
+  margin: 0 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #07101a;
+  font-size: 14.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.your-log__button {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  padding: 0 18px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  background: none;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.your-log__button:hover {
+  border-color: var(--brass);
+}
+
+.your-log__button--main {
+  border-color: var(--brass);
+  color: #1b1408;
+  background: var(--brass);
+  font-weight: 600;
+}
+
+.your-log__button--main:hover {
+  background: #ffd79a;
+}
+
+.your-log__button--main:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* The label is the button; the field itself stays reachable by keyboard on top of it. */
+.your-log__button input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  inset: 0;
+  opacity: 0;
+}
+
+.your-log__drop {
+  display: flex;
+  padding: 22px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  color: var(--text-soft);
+  font-size: 15px;
+}
+
+.your-log__drop.is-over {
+  border-color: var(--brass);
+  background: var(--bg-raised);
+}
+
+.your-log__drop textarea {
+  width: 190px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--text);
+  background: #07101a;
+  resize: none;
+}
+
+.your-log__drop textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.your-log__bar {
+  display: flex;
+  margin: 10px 0 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.your-log__bar p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 15px;
+}
+
+.your-log__message {
+  min-height: 24px;
+  margin: 0 0 40px;
+  color: var(--brass);
+  font-size: 16px;
+}
+
+@media (max-width: 780px) {
+  .your-log {
+    padding-top: 26px;
+  }
+
+  .your-log pre {
+    font-size: 13.5px;
+  }
+}

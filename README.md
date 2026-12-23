@@ -94,6 +94,7 @@ Two surfaces, one codebase:
 | Surface | Data | Boundary |
 | --- | --- | --- |
 | Public showcase | Invented C0 repositories and events | Static GitHub Pages artifact |
+| Your own Git log, on the public page | Dates and file paths from one `git log` command | Read in your browser tab only; no request, no storage, no usage collection |
 | Local lens | Authenticated public and private GitHub activity, plus Git roots you name | API bound to `127.0.0.1` |
 | Portable export | A pre-redacted aggregate the operator selects and acknowledges | Self-contained local file |
 | CommitAtlas projection | `PublicLensProjection.v1`, reviewed before any publication | Owner-gated tracked artifact, never ambient sync |
@@ -155,6 +156,8 @@ With no flags, this writes a complete synthetic showcase set into gitignored `ar
 A local export refuses unless you pass `--source local --acknowledge-redaction`. It defaults to `--repository-redaction all-aliases` and never writes the raw local dashboard record. Re-running an export removes only files named by its previous manifest, and it refuses to clear an unrelated populated directory.
 
 The public URL always opens the synthetic showcase. Developer Lens does not create a hosted URL for a private dashboard.
+
+To see one of your own repositories without installing anything, open [Your own Git log](https://chris0jeky.github.io/developer-lens/your-log.html). It gives you one `git log` command that writes dates and file paths, and draws the Story from that file with your folders as the lights. The file is read in the tab and dropped on Clear, reload or leaving. The page loads its own files and no usage or error collection, and its content security policy makes the browser refuse scripts' connections (`fetch`, beacons, sockets), forms and frames. `node scripts/ownLogSmoke.mjs dist` proves that in Chrome with a hostile log.
 
 #### Export deliberately
 

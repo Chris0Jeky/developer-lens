@@ -192,6 +192,9 @@ publication route remains active.
   address, warns against posting sensitive details publicly, and provides a content-free request
   route for arranging private contact. Publishing the dedicated monitored address remains an open
   q-10/release action. The q-10(c) five-minute aesthetic sign-off still blocks each release tag.
+  Asked about the look for a release on 2026-12-23, in chat with the coordinating session, the owner
+  said "it's passable". That is not recorded as the sign-off: q-10(c) stays open and still blocks
+  each tag.
 
 ## Owner inbox
 
