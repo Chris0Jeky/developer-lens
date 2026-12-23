@@ -712,7 +712,7 @@
 .figures {
   display: grid;
   margin: 0;
-  padding: 34px 0 22px;
+  padding: 28px 0 16px;
   grid-template-columns: repeat(5, 1fr);
   gap: 24px;
 }
@@ -766,7 +766,7 @@
   z-index: 10;
   top: 68px;
   display: flex;
-  margin: 18px 0 40px;
+  margin: 10px 0 30px;
   border-bottom: 1px solid var(--line-strong);
   background: var(--bg);
   gap: 26px;
@@ -1109,14 +1109,28 @@
     border-left: 0;
   }
 
+  /* One line each, so the picture below them starts on the first screen. */
   .figures {
-    padding-top: 22px;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
+    padding: 14px 0 8px;
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .figures > div {
+    align-items: baseline;
+    justify-content: flex-end;
+    flex-direction: row-reverse;
+    gap: 8px;
   }
 
   .figures strong {
-    font-size: 30px;
+    min-width: 52px;
+    font-size: 27px;
+  }
+
+  .figures small {
+    margin-left: auto;
+    text-align: right;
   }
 
   .section-tabs {
@@ -1143,8 +1157,7 @@
   }
 }
 
-.language-row__rank,
-.heatmap-labels span {
+.language-row__rank {
   color: var(--text-muted);
 }
 

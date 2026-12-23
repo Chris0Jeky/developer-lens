@@ -1,0 +1,96 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { DashboardData } from '../../shared/types'
+import { readWeeks } from '../lib/systemWeeks'
+import './rhythm.css'
+import { PICTURES, roomHref, type Navigate, type Picture } from './useRoom'
+import { WeekConsole } from './WeekConsole'
+import { WeekRidges } from './WeekRidges'
+
+const INTRODUCTIONS: Record<Picture, string> = {
+  ridges: 'Each ridge is one repository. The higher it stands, the more happened there that week. Choose a week to open it.',
+  console: 'Every week on one axis, and one event is equally tall in every row. Choose a week to see its days and repositories.',
+}
+
+export function RhythmSection({ data, keepWeek, navigate, picture, week: address }: {
+  data: DashboardData
+  keepWeek: (week: string) => void
+  navigate: Navigate
+  picture: Picture
+  week?: string
+}) {
+  const model = useMemo(() => readWeeks(data), [data])
+  // A preview belongs to the place it was made in: Back must show the week of the address, not the one under the mouse.
+  const place = `${picture} ${address ?? ''}`
+  const [preview, setPreview] = useState<{ place: string; week: number }>()
+  const hovered = preview?.place === place ? preview.week : undefined
+  const setHovered = (week?: number) => setPreview(week === undefined ? undefined : { place, week })
+  const named = model.weeks.findIndex((entry) => entry.week === address)
+  const kept = named < 0 ? model.busiest : named
+  const week = hovered !== undefined && hovered < model.weeks.length ? hovered : kept
+  const { longestStreak, strongestMonth } = data.summary
+
+  const section = useRef<HTMLElement>(null)
+  const drawn = useRef(picture)
+  useEffect(() => {
+    if (drawn.current === picture) return
+    drawn.current = picture
+    // The link that opened this picture went away with the last one, and took the focus with it.
+    // A click on the picture leaves it on the page around it. Either way the arrow keys should go on from here.
+    if (document.activeElement?.contains(section.current)) {
+      section.current?.querySelector<HTMLElement>('input[type="range"]')?.focus({ preventScroll: true })
+    }
+  }, [picture])
+
+  if (model.weeks.length === 0) {
+    return (
+      <section className="section-block" id="rhythm">
+        <h2>The topography of your attention</h2>
+        <p>No week of this window has been collected yet.</p>
+      </section>
+    )
+  }
+
+  const View = picture === 'console' ? WeekConsole : WeekRidges
+  return (
+    <section className="section-block rhythm" id="rhythm" ref={section}>
+      <header className="rhythm__head">
+        <h2>The topography of your attention</h2>
+        <nav aria-label="Rhythm views" className="view-switch">
+          {PICTURES.map(({ id, label }) => (
+            <a
+              aria-current={picture === id ? 'true' : undefined}
+              href={roomHref('system', 'rhythm', { picture: id, week: address })}
+              key={id}
+              onClick={(event) => {
+                setHovered(undefined)
+                navigate(event)
+              }}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <p>{INTRODUCTIONS[picture]}</p>
+      </header>
+      <View
+        consoleHref={roomHref('system', 'rhythm', { picture: 'console', week: model.weeks[week].week })}
+        key={picture}
+        model={model}
+        navigate={(event) => {
+          setHovered(undefined)
+          navigate(event)
+        }}
+        onHover={setHovered}
+        onKeep={(next) => {
+          setHovered(undefined)
+          keepWeek(model.weeks[next].week)
+        }}
+        week={week}
+      />
+      <p className="rhythm__facts">
+        <span>Strongest month: <strong>{strongestMonth?.month ?? 'not enough data'}</strong></span>
+        <span>Longest run: <strong>{longestStreak} {longestStreak === 1 ? 'day' : 'days'}</strong></span>
+      </p>
+    </section>
+  )
+}

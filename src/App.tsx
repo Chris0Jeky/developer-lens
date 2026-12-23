@@ -84,7 +84,7 @@ const WrappedExperience = lazy(() =>
 )
 
 function DashboardApp() {
-  const { navigate, room, section } = useRoom()
+  const { keepWeek, navigate, picture, room, section, week } = useRoom()
   const [range, setRange] = useState<RangeKey>('6m')
   const [wrappedLoaded, setWrappedLoaded] = useState(false)
   const [wrappedOpen, setWrappedOpen] = useState(false)
@@ -201,7 +201,15 @@ function DashboardApp() {
             {room === 'lab' && <LabRoom data={data} />}
             <Suspense fallback={null}>
               {room === 'system' && (
-                <SystemRoom data={data} navigate={navigate} publicShowcase={publicShowcase} section={section} />
+                <SystemRoom
+                  data={data}
+                  keepWeek={keepWeek}
+                  navigate={navigate}
+                  picture={picture}
+                  publicShowcase={publicShowcase}
+                  section={section}
+                  week={week}
+                />
               )}
               {room === 'sources' && <SourcesRoom data={data} publicShowcase={publicShowcase} />}
             </Suspense>
