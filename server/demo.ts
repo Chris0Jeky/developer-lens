@@ -67,24 +67,39 @@ const DEMO_REPOSITORIES = [
   },
 ] as const
 
-/** Relative attention at the start and at the end of the six-month window. */
-const SIX_MONTH_ATTENTION: Readonly<
-  Record<(typeof DEMO_REPOSITORIES)[number]['name'], readonly [start: number, end: number]>
+/**
+ * Relative attention a year ago, six months ago and now. The six-month window reads the last two,
+ * so both ranges tell the same recent story.
+ */
+const ATTENTION: Readonly<
+  Record<
+    (typeof DEMO_REPOSITORIES)[number]['name'],
+    readonly [yearAgo: number, sixMonthsAgo: number, now: number]
+  >
 > = {
-  'prism-core': [8, 9],
-  'signal-garden': [1, 1.5],
-  'orbit-cli': [5, 0.5],
-  'quiet-infra': [2, 2],
-  'release-weaver': [1.5, 1.5],
-  'docs-atlas': [1, 1.5],
-  'relay-api': [0, 5],
-  'sandbox-lab': [2, 0.5],
+  'prism-core': [0, 8, 9],
+  'signal-garden': [10, 1, 1.5],
+  'orbit-cli': [2, 5, 0.5],
+  'quiet-infra': [1.5, 2, 2],
+  'release-weaver': [0, 1.5, 1.5],
+  'docs-atlas': [0.5, 1, 1.5],
+  'relay-api': [0, 0, 5],
+  'sandbox-lab': [5, 2, 0.5],
 }
 
-/** Picks the repository of an event at `progress` (0 to 1) through the window from a 0-to-1 draw. */
-function repositoryByAttention(progress: number, draw: number): string {
+/**
+ * `story` moves attention between projects. `even` is the flat spread the published
+ * lens-projection v1 fixture was generated from; its consumers rely on those bytes.
+ */
+export type DemoSpread = 'story' | 'even'
+
+/** Picks the repository of an event at `year` (0 is a year ago, 1 is now) from a 0-to-1 draw. */
+function repositoryByAttention(year: number, draw: number): string {
+  const half = year < 0.5 ? 0 : 1
+  const progress = year * 2 - half
   const weights = DEMO_REPOSITORIES.map(({ name }) => {
-    const [start, end] = SIX_MONTH_ATTENTION[name]
+    const start = ATTENTION[name][half]
+    const end = ATTENTION[name][half + 1]
     return { name, weight: start + (end - start) * progress }
   })
   let remaining = draw * weights.reduce((sum, { weight }) => sum + weight, 0)
@@ -95,7 +110,11 @@ function repositoryByAttention(progress: number, draw: number): string {
   return weights[0].name
 }
 
-export function createDemoDataset(range: RangeKey, now: Date = new Date()): RawDataset {
+export function createDemoDataset(
+  range: RangeKey,
+  now: Date = new Date(),
+  spread: DemoSpread = 'story',
+): RawDataset {
   const months = range === '6m' ? 6 : 12
   const toDate = new Date(now.getTime())
   const fromDate = subMonths(toDate, months)
@@ -107,10 +126,10 @@ export function createDemoDataset(range: RangeKey, now: Date = new Date()): RawD
   const commits: RawDataset['commits'] = []
   const totalDays = Math.ceil((toDate.getTime() - fromDate.getTime()) / 86_400_000)
   let contributionTotal = 0
-  // The twelve-month window keeps its even spread: the published lens-projection v1 fixture is
-  // generated from it, and its consumers rely on those bytes staying the same.
   const pickRepository = (progress: number, draw: number, evenIndex: number) =>
-    range === '6m' ? repositoryByAttention(progress, draw) : repos[evenIndex % repos.length]
+    spread === 'even'
+      ? repos[evenIndex % repos.length]
+      : repositoryByAttention(range === '6m' ? 0.5 + progress / 2 : progress, draw)
 
   for (let index = 0; index <= totalDays; index += 1) {
     const date = addDays(fromDate, index)

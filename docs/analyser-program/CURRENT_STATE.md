@@ -24,10 +24,10 @@ active_slice: >-
   Before them, #479 gave the six-month sample a story, #480 kept a folder named app.git apart from
   app, and #481 checked tracked files over 1 MiB. #484 cleared two dependency advisories. The
   Method Trial v1 bytes, the lens-projection fixture, contracts, capabilities and activation
-  state did not change. The 12-month sample is unchanged and still flat.
+  state did not change. The one-year sample now tells a story too; the lens-projection fixture is
+  still generated from the even spread, so its bytes are the same.
 next_value_slice: >-
-  Refresh live GitHub first. Agent-executable: a versioned lens-projection fixture so the 12-month
-  sample can tell a story too. Product and Lab together: the open rules of #182 and #189, compared
+  Refresh live GitHub first. Product and Lab together: the open rules of #182 and #189, compared
   with main on 2026-12-23 in a comment on each. Remaining trackers keep their scopes, including
   #397, #222, #371 and #200/#201/#202/#203/#204/#430. The
   ResearchFinding half of #371 has landed here (#487) and in the lab (its #213); the frozen Method

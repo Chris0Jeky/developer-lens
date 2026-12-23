@@ -205,14 +205,14 @@ describe('Developer Lens app', () => {
     expect(window.localStorage.length).toBe(0)
   })
 
-  it('renders the Atlas route with a way back to the dashboard', { timeout: 30_000 }, async () => {
+  it('renders the Atlas route with a way back to the Lab', { timeout: 30_000 }, async () => {
     vi.stubGlobal('fetch', vi.fn())
     window.history.replaceState({}, '', '/?view=integration-shape')
 
     render(<App />)
 
     expect(await screen.findByTestId('integration-shape-atlas', {}, LAZY_SURFACE)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /integration shape/i })).toHaveAttribute('href', '?')
+    expect(screen.getByRole('link', { name: /the lab.*integration shape/i })).toHaveAttribute('href', '?view=lab')
   })
 
   it('renders the lazy offline Method Trial route without fetching or disturbing the dashboard fallback', { timeout: 30_000 }, async () => {
@@ -226,7 +226,7 @@ describe('Developer Lens app', () => {
     expect(screen.getByText('Method trial · C0 invented evidence')).toBeInTheDocument()
     expect(screen.getByText('REJECTED')).toBeInTheDocument()
     expect(screen.getAllByTestId('method-trial-timeline')).toHaveLength(3)
-    expect(screen.getByRole('link', { name: /developer lens.*method trial/i })).toHaveAttribute('href', '?')
+    expect(screen.getByRole('link', { name: /the lab.*method trial/i })).toHaveAttribute('href', '?view=lab')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
