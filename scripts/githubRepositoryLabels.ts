@@ -52,7 +52,7 @@ export async function repositoryLabels(
     throw new Error('GITHUB_REPOSITORY is missing or invalid')
   }
   const apiBase = environment['GITHUB_API_URL'] ?? 'https://api.github.com'
-  // Preserve existing optional authentication. Wiring CI credentials is a separate reviewed task.
+  // Optional: the pull request gate passes its own read-only token, other callers may have none.
   const token = environment['GITHUB_TOKEN']
   const request = dependencies.fetch ?? globalThis.fetch
   const wait = dependencies.sleep ?? sleep

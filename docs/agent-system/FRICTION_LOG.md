@@ -2887,9 +2887,15 @@ heading-bounded-retry enforcement remains selected; no new parser or structure i
 - **symptom:** Pages run `37078520171` attempt 1 at code merge `8893aa8` failed `verify:context` because the issue-template verifier's unauthenticated live-label request returned HTTP 403. It discarded response diagnostics, so the cause is unknown.
 - **impact:** Tests/build/upload were not reached and deploy was skipped despite successful exact-head local and PR proving.
 - **workaround:** Inspect the failed step first, retain its failure receipt, then retry the unchanged authorized workflow once. Attempt 2 passed full proving/showcase/SDK checks and deployed successfully; no token, permission, source or gate change was made.
-- **occurrences:** 1 occurrence; [failed job](https://github.com/Chris0Jeky/developer-lens/actions/runs/37078520171/job/111073697459), [successful retry](https://github.com/Chris0Jeky/developer-lens/actions/runs/37078520171/attempts/2).
+- **occurrences:** 1 occurrence then, and more since (see the note below); [failed job](https://github.com/Chris0Jeky/developer-lens/actions/runs/37078520171/job/111073697459), [successful retry](https://github.com/Chris0Jeky/developer-lens/actions/runs/37078520171/attempts/2).
 - **task:** [Product #392](https://github.com/Chris0Jeky/developer-lens/issues/392) owns bounded diagnostics/recovery while preserving strict label validation; authentication or permission changes require separate scope.
 - **promotion:** Keep exact attempt receipts and one bounded retry; do not guess a rate-limit cause, silently skip live validation or broaden access.
+
+  **2026-12-23 cause and fix for the pull request gate:** the diagnostics added since name the cause. Runs for
+  #497 and #499 failed with `HTTP 403; authentication=absent; rate limited`. The gate now passes its own token,
+  held to `contents: read`, to the "Verify project context" step only, and a failed lookup still fails that step.
+  Checkout no longer leaves that token on disk for the other steps.
+  `pages.yml` still looks labels up unsigned: its token can also write Pages, and its check is one long step.
 
 
 ### FR-112 - DOM clicks missed narrow Atlas clipping; preview base must match the build
