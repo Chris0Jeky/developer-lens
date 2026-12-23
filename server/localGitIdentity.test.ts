@@ -134,6 +134,15 @@ describe('same-named repositories without a remote stay separate (#410)', () => 
     )
     assert.equal(parseV1Dataset(JSON.stringify(raw)).repositories.length, 2)
   }))
+  it('numbers a third repository and still leaves out a copy of the second', () => fixture(async (root) => {
+    for (const [parent, message] of [['a', 'first'], ['b', 'second'], ['c', 'second'], ['d', 'third']]) {
+      repository(join(root, parent), 'app', message)
+    }
+    const { repositories, commits, coverage } = await collect([root])
+    assert.deepEqual(repositories.map(({ id }) => id), ['local:app', 'local:app#2', 'local:app#3'])
+    assert.equal(commits.length, 3)
+    assert.equal(coverage.status, 'partial')
+  }))
   it('never takes the id of a folder really called app#2, even one found later', () => fixture(async (root) => {
     repository(join(root, 'a'), 'app', 'first')
     repository(join(root, 'b'), 'app', 'second')
