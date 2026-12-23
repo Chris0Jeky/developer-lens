@@ -9,8 +9,9 @@ generator, never these files.
 The authoritative validator is the TypeScript `ResearchPackSchema` in `shared/researchPack.ts`.
 The standalone schema exists so external Draft 2020-12 consumers can reject as many malformed
 packs as the vocabulary allows without importing our runtime. It is **necessary but not
-sufficient**: it never accepts something forbidden by a construct it *can* express, but a pack it
-accepts is not guaranteed valid — the runtime validator remains the source of truth.
+sufficient**: apart from rule 7 below it never accepts something forbidden by a construct it *can*
+express, but a pack it accepts is not guaranteed valid — the runtime validator remains the source of
+truth.
 
 ## Encoded toward parity (rejected by the standalone schema)
 
@@ -29,10 +30,10 @@ accepts is not guaranteed valid — the runtime validator remains the source of 
 - The C1 `T00:00:00Z` midnight floor on `generated_at` and each present operational window
   boundary (`pattern`).
 
-## Runtime-validation-only invariants (NOT expressible in Draft 2020-12)
+## Runtime-validation-only invariants
 
-These `superRefine` rules are not expressible in standard Draft 2020-12 — most require comparing or
-de-duplicating values across sibling fields (for which the vocabulary has no keyword), and one
+Except for rule 7, these `superRefine` rules are not expressible in standard Draft 2020-12 — most
+require comparing or de-duplicating values across sibling fields (for which the vocabulary has no keyword), and one
 enforces calendar validity that a shape pattern cannot. A Draft 2020-12 validator **cannot** reject
 these; consumers that need full validity MUST run the TypeScript validator:
 
@@ -53,5 +54,13 @@ these; consumers that need full validity MUST run the TypeScript validator:
    runtime `CanonicalUtcSchema` (`canonicalUtcMicros`), which parses real calendar micros. Draft
    2020-12 `pattern`/`format` validates lexical shape, not calendar existence, so this is a
    single-field runtime-only check (not a sibling comparison).
+6. **Windows end by `generated_at`.** No present window may end after the pack was made, in C0 or C1.
+   This compares two fields, like rule 1.
+7. **Nonempty artifacts.** A present relation must have `artifact.size_bytes` above 0: a Parquet file
+   with no rows still has bytes. The schema could say this; it was added to the runtime after these v1
+   bytes were published and pinned, so they stay as they are.
+
+The lab's `ResearchPack` model applies rules 1 to 4, 6 and 7 as well, and both test suites run the
+same rejected packs.
 
 [draft]: https://json-schema.org/draft/2020-12/schema

@@ -41,7 +41,7 @@ function schemaObject(value: unknown, label: string): JsonSchemaObject {
 
 // Runtime-validation-only invariants (see research-contracts/research-pack/v1/README.md).
 // The standalone Draft 2020-12 schema is necessary-but-not-sufficient: several ResearchPack
-// `superRefine` rules cannot be faithfully expressed in standard Draft 2020-12 — most require
+// `superRefine` rules are not in it. Most require
 // comparing or de-duplicating values across sibling fields (no keyword for that), and one enforces
 // calendar validity a shape pattern cannot. External Draft 2020-12 consumers MUST still run the
 // authoritative TypeScript validator (shared/researchPack.ts) to reject:
@@ -57,6 +57,9 @@ function schemaObject(value: unknown, label: string): JsonSchemaObject {
 //   5. Calendar validity — a shape-valid but impossible instant (e.g. 2026-02-30T12:00:00Z) passes
 //      the date-time pattern but CanonicalUtcSchema/canonicalUtcMicros rejects it; pattern/format
 //      checks lexical shape, not calendar existence.
+//   6. Windows end by generated_at — another comparison of two fields.
+//   7. A present relation's artifact.size_bytes above 0 — expressible, but the published v1 bytes
+//      are pinned by the lab, so it stays a runtime rule.
 // What the standalone schema DOES encode toward parity: present/non-present relation and
 // availability field-presence, the relation-specific schema_id const (a present relation must
 // carry exactly its own schema_id), the Parquet artifact media_type, the nonempty-coverage
