@@ -998,3 +998,226 @@
 .heatmap-labels span {
   color: var(--text-muted);
 }
+
+/* Lab exhibits ----------------------------------------------------------------------------- */
+
+.exhibit {
+  max-width: 1000px;
+  margin-bottom: 84px;
+  padding-top: 34px;
+  border-top: 1px solid var(--ink);
+}
+
+.exhibit h2,
+.exhibits__title {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.exhibit h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.exhibit p {
+  max-width: 68ch;
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.exhibit header p {
+  margin: 0 0 24px;
+}
+
+.record,
+.survival {
+  position: relative;
+  height: 220px;
+  border-bottom: 1px solid var(--ink);
+  background: linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0 / 100% 25%;
+}
+
+.record__line,
+.survival svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.record__line path,
+.survival path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.record > i,
+.survival > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--pencil);
+  pointer-events: none;
+  transform: translateX(-1px);
+}
+
+.record > .record__truth {
+  width: 0;
+  border-left: 2px dashed var(--ink);
+  background: none;
+}
+
+.record input,
+.survival input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: ew-resize;
+  opacity: 0;
+}
+
+.record:has(input:focus-visible),
+.survival:has(input:focus-visible) {
+  outline: 2px solid var(--pencil);
+  outline-offset: 5px;
+}
+
+.record__alerts {
+  display: grid;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+.record__alerts > div {
+  position: relative;
+  height: 18px;
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.record__alerts > span {
+  padding-top: 8px;
+}
+
+.record__alerts i {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: 14px;
+  background: var(--pencil);
+  transform: translateX(-1.5px);
+}
+
+.record-picker,
+.puzzle__choices {
+  display: flex;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.puzzle__choices {
+  margin: 16px 0 6px;
+}
+
+.record-picker button,
+.puzzle__choices button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.record-picker button[aria-pressed="true"],
+.puzzle__choices button:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.record-picker small {
+  margin-left: 7px;
+  font-size: 12.5px;
+}
+
+.puzzle__answer {
+  margin-top: 26px;
+}
+
+.puzzle__log summary {
+  width: fit-content;
+  min-height: 32px;
+  padding-top: 6px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.dial label {
+  display: grid;
+  max-width: 620px;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.dial input {
+  height: 32px;
+  accent-color: var(--pencil);
+}
+
+.exhibit .dial__reading {
+  margin: 10px 0 20px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 23px;
+}
+
+.dial__record {
+  position: relative;
+  margin-bottom: 22px;
+  padding-top: 64px;
+}
+
+.dial__record .record__line {
+  height: 64px;
+}
+
+.survival__axis {
+  display: flex;
+  margin: 6px 0 24px;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+@media (max-width: 780px) {
+  .exhibit {
+    margin-bottom: 56px;
+  }
+
+  .record,
+  .survival {
+    height: 180px;
+  }
+
+  .puzzle__choices button {
+    width: 100%;
+  }
+}
