@@ -7,7 +7,7 @@ complete decision story. It shows why a more complex detector was rejected while
 baseline remained. The earlier [synthetic V2 story](https://chris0jeky.github.io/developer-lens/?demo=v2)
 remains the shorter 3-5 minute product-only fallback. The regular
 [public showcase](https://chris0jeky.github.io/developer-lens/) opens on *Story*, a map of where the
-attention went that you can play week by week. *System* holds the charts, *Lab* links to the Method
+attention went that plays itself once, week by week, and can be replayed. *System* holds the charts, *Lab* links to the Method
 Trial, and *Sources* says what the data cannot see.
 
 ## Boundary to state first
@@ -15,6 +15,10 @@ Trial, and *Sources* says what the data cannot see.
 Everything shown on the hosted site is invented C0 demo data. The page uses no GitHub account,
 repository, API credential, private dataset, or local Git history. It is a static, privacy-checked
 artifact and cannot connect to a real source.
+
+One separate page, `your-log.html`, draws a Git log that the visitor opens. It is read in that
+visitor's browser tab only: no request carries it, nothing is stored, and the page loads no usage
+collection. Do not open a real log on it while presenting or recording.
 
 ## Local fallback
 
@@ -64,7 +68,7 @@ of the API and lab. For the shorter fallback, open <http://127.0.0.1:5173/?demo=
 3. **1:30 - Inspect guardrails.** Missing or partial sources lower coverage; they never become zero.
 4. **2:15 - End with reflection.** Read **Question to carry forward**, which asks what evidence could
    change an interpretation rather than prescribing action or producing a productivity score.
-5. **3:00 - Widen the view if useful.** Open the regular public showcase, press play on the Story
+5. **3:00 - Widen the view if useful.** Open the regular public showcase, press Replay on the Story
    map, then start Wrapped, all generated from the separate synthetic dataset.
 
 ## What has been achieved

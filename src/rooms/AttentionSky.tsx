@@ -24,11 +24,15 @@ type Motion =
   | { kind: 'play'; from: number; startedAt?: number }
   | { kind: 'seek'; from: number; to: number; startedAt?: number }
 
-/** One moving number, in weeks. Everything on screen is computed from it, so nothing can drift apart. */
+/**
+ * One moving number, in weeks. Everything on screen is computed from it, so nothing can drift apart.
+ * The map opens by playing once; for a reader who asked for less motion it opens on the last week.
+ */
 function usePlayhead(last: number, reduceMotion: boolean) {
-  const [playhead, setPlayhead] = useState(last)
-  const [motion, setMotion] = useState<Motion | null>(null)
-  const current = useRef(last)
+  const start = reduceMotion ? last : 0
+  const [playhead, setPlayhead] = useState(start)
+  const [motion, setMotion] = useState<Motion | null>(reduceMotion ? null : { kind: 'play', from: 0 })
+  const current = useRef(start)
 
   useEffect(() => {
     if (!motion) return
@@ -171,6 +175,14 @@ export function AttentionSky({ children, sky }: { children: ReactNode; sky: Sky 
           preserveAspectRatio="none"
           viewBox={`${-SKY_EXTENT} ${-SKY_EXTENT} ${SKY_EXTENT * 2} ${SKY_EXTENT * 2}`}
         >
+          <defs>
+            <radialGradient id="sky-core">
+              <stop offset="0" stopColor="#f0be73" stopOpacity="0.2" />
+              <stop offset="0.35" stopColor="#4d86ad" stopOpacity="0.13" />
+              <stop offset="1" stopColor="#4d86ad" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="0" cy="0" fill="url(#sky-core)" r={SKY_EXTENT} />
           {RINGS.map(({ share }) => (
             <circle className="sky__ring" cx="0" cy="0" key={share} r={radiusForShare(share)} />
           ))}
@@ -224,6 +236,10 @@ export function AttentionSky({ children, sky }: { children: ReactNode; sky: Sky 
               type="button"
             >
               <i />
+              {/* A ripple on the light the story has just named. */}
+              {playing && moment?.repositoryKey === light.key && playhead - moment.week < 3 && (
+                <b aria-hidden="true" key={moment.week} />
+              )}
               <span data-name={light.key}>
                 {light.isPrivate && <Lock aria-hidden="true" size={9} />}
                 {light.name}
@@ -254,6 +270,14 @@ export function AttentionSky({ children, sky }: { children: ReactNode; sky: Sky 
               )
             })}
           </svg>
+          {moments.map((entry) => (
+            <i
+              aria-hidden="true"
+              className={`sky__mark${entry.week <= playhead + 0.01 ? ' is-past' : ''}`}
+              key={entry.week}
+              style={{ left: `${((entry.week + 0.5) / sky.weeks.length) * 100}%` }}
+            />
+          ))}
           <i aria-hidden="true" className="sky__needle" style={{ left: `${((playhead + 0.5) / sky.weeks.length) * 100}%` }} />
           <input
             aria-label="Week"

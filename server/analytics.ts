@@ -886,15 +886,15 @@ function buildInsights(args: {
       order: 3,
       category: 'trajectory',
       eyebrow: 'Hypothesis · pattern connection',
-      title: 'The trace is consistent with a focused stewardship wave',
-      body: `Three independent signals align: activity concentrated around a leading system, maintenance-oriented work was prominent, and ${summary.mergedPullRequests} authored changes reached merge. Together they suggest a period of consolidation and operational strengthening.`,
+      title: 'Much of the sorted work was upkeep',
+      body: 'One repository drew at least a quarter of the activity, and many commits were fixes, tests, documentation, refactoring or maintenance. Together, that looks like a time of making existing things sturdier.',
       evidence: [
-        `${Math.round(topShare * 100)}% top-repository engagement share`,
-        `${Math.round((quietCraft / themedTotal) * 100)}% quiet-craft commit signals`,
-        `${summary.mergedPullRequests} merged pull requests`,
+        `${Math.round(topShare * 100)}% of the counted activity in one repository`,
+        `${Math.round((quietCraft / themedTotal) * 100)}% of the sorted commits were upkeep`,
+        `${summary.mergedPullRequests} pull requests merged`,
       ],
-      caveat: 'This is a multi-signal hypothesis, not evidence of business impact or intent.',
-      reflectionQuestion: 'What did this period of steadying make possible that these numbers cannot show?',
+      caveat: 'Commits are sorted by the words in their subject lines. This is a guess about a pattern, not about why it happened or what it was worth.',
+      reflectionQuestion: 'Was this a season of looking after what already existed?',
       eventCount: summary.commits + summary.pullRequests,
     })
   }

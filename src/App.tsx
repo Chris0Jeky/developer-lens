@@ -168,7 +168,7 @@ function DashboardApp() {
               <Sparkles size={15} aria-hidden="true" />
               {publicShowcase ? (
                 <span>
-                  This is a sample: every project and event below is invented.{' '}
+                  A sample: every project and event below is invented.{' '}
                   {/* Only the public build carries that page. */}
                   {import.meta.env.MODE === 'showcase' && (
                     <>

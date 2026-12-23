@@ -117,8 +117,8 @@ export function YourLog() {
                 Where did the attention go?
               </h1>
               <p className="story-opening__lede">
-                Every light is a folder of your repository. The closer to the centre, the more of that month&rsquo;s
-                commits touched it. Press play and watch them move.
+                Every light is a folder of your repository. The closer to the centre, the larger its part of
+                that month&rsquo;s work.
               </p>
             </header>
             <div className="your-log__bar">
