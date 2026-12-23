@@ -16,15 +16,9 @@ export interface OpenDuration {
   undated: number
   /** Days until half have finished; undefined when the curve never gets that low. */
   medianDays?: number
-  /** Middle duration of the finished ones alone, which is what an average quietly reports. */
+  /** The same reading from the finished ones alone, so the two differ only by the open ones. */
   finishedMedianDays?: number
   longestUnfinishedDays?: number
-}
-
-function middle(sorted: readonly number[]): number | undefined {
-  if (sorted.length === 0) return undefined
-  const half = sorted.length / 2
-  return sorted.length % 2 ? sorted[Math.floor(half)] : (sorted[half - 1] + sorted[half]) / 2
 }
 
 /**
@@ -70,8 +64,8 @@ export function openDuration(pullRequests: readonly PullRequestMetric[], observe
     finished: finished.length,
     unfinished: unfinished.length,
     undated,
-    medianDays: steps.find((step) => step.stillOpen <= 0.5)?.day,
-    finishedMedianDays: middle(finished),
+    medianDays: steps.find((step) => step.stillOpen <= 0.5 + 1e-9)?.day,
+    finishedMedianDays: finished[Math.ceil(finished.length / 2) - 1],
     longestUnfinishedDays: unfinished.at(-1)?.days,
   }
 }

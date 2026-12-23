@@ -4,13 +4,13 @@ import { MethodTrialViewSchema, type MethodTrialRepresentativeCase } from '../..
 export type TrialRecord = MethodTrialRepresentativeCase
 export type Method = 'baseline' | 'candidate'
 
+const CASES = MethodTrialViewSchema.parse(JSON.parse(fixtureText)).representative_cases
+
 /** The three invented records behind the Method Trial, in the order the puzzle shows them. */
 export const TRIAL_RECORDS: readonly TrialRecord[] = (
   ['instrumentation_confound', 'no_change_control', 'planted_change'] as const
 ).map((role) => {
-  const record = MethodTrialViewSchema.parse(JSON.parse(fixtureText)).representative_cases.find(
-    (candidate) => candidate.role === role,
-  )
+  const record = CASES.find((candidate) => candidate.role === role)
   if (!record) throw new Error(`The committed trial has no ${role} record.`)
   return record
 })

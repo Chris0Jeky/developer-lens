@@ -14,6 +14,9 @@ type Verdict = 'work' | 'instrument' | 'nothing'
 
 const NAMES = ['Record A', 'Record B', 'Record C'] as const
 
+/** The button that led here is gone, so the focus moves to what replaced it. */
+const focusOnMount = (node: HTMLElement | null) => node?.focus()
+
 function plural(count: number, one: string): string {
   return `${count === 0 ? 'no' : count} ${one}${count === 1 ? '' : 's'}`
 }
@@ -73,8 +76,8 @@ function Puzzle({ onReveal, record }: { onReveal: () => void; record: TrialRecor
         methods.map(({ alerts, name }) => <AlertMarks alerts={alerts} key={name} name={name} record={record} />)}
 
       {verdict ? (
-        <div className="puzzle__answer" role="status">
-          <h3>{whatHappened(record)}</h3>
+        <div className="puzzle__answer">
+          <h3 ref={focusOnMount} tabIndex={-1}>{whatHappened(record)}</h3>
           <p>{yourMark(record, verdict, week)}</p>
           <p>
             {methods
@@ -118,7 +121,7 @@ function Puzzle({ onReveal, record }: { onReveal: () => void; record: TrialRecor
 
 const THRESHOLD = { lab: 2.5, min: 1, max: 6, step: 0.1 }
 
-function Dial() {
+function Dial({ takeFocus }: { takeFocus: boolean }) {
   const [threshold, setThreshold] = useState(THRESHOLD.lab)
   const replays = TRIAL_RECORDS.map((record) => {
     const alerts = replayAlerts(record, 'baseline', threshold)
@@ -137,6 +140,7 @@ function Dial() {
           max={THRESHOLD.max}
           min={THRESHOLD.min}
           onChange={(event) => setThreshold(Number(event.target.value))}
+          ref={takeFocus ? focusOnMount : undefined}
           step={THRESHOLD.step}
           type="range"
           value={threshold}
@@ -198,7 +202,7 @@ export default function SpotTheChange() {
           <p>Every detector has a setting for how easily it is startled. Try to find the perfect one.</p>
         </header>
         {allSeen || dialOpen ? (
-          <Dial />
+          <Dial takeFocus={dialOpen} />
         ) : (
           <p className="exhibit__closed">
             This opens once you have answered all three records, because it gives them away.{' '}

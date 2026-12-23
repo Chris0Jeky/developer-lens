@@ -30,7 +30,7 @@ export function LabRoom({ data }: { data: DashboardData }) {
           records.{' '}
           {data.meta.mode === 'demo'
             ? 'So does everything else on this page.'
-            : 'The question about open changes uses your own pull requests.'}
+            : 'The question about open changes uses the pull requests you opened.'}
         </p>
       </header>
       <Suspense fallback={<p className="exhibit__closed">Opening the exhibits…</p>}>

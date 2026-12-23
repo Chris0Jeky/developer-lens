@@ -25,6 +25,14 @@ describe('openDuration', () => {
     expect(stillOpenAt(curve, 3)).toBeCloseTo(0.7)
   })
 
+  it('reads the same half with and without the open ones when none are open', () => {
+    for (const count of [10, 11, 14, 20, 26]) {
+      const curve = openDuration(Array.from({ length: count }, (_, index) => merged(index + 1)), at(40))!
+      expect(curve.medianDays).toBe(Math.ceil(count / 2))
+      expect(curve.finishedMedianDays).toBe(curve.medianDays)
+    }
+  })
+
   it('stops where fewer than three changes are left', () => {
     const curve = openDuration([1, 1, 1, 1, 1, 1, 1, 1, 5, 9].map(merged), at(20))!
     expect(curve.lastDay).toBe(1)

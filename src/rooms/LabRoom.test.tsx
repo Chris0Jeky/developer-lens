@@ -16,11 +16,14 @@ describe('the Lab', () => {
     render(<LabRoom data={data} />)
     const puzzle = await screen.findByRole('region', { name: 'Spot the change' }, LAZY)
     expect(within(puzzle).queryByText(/false alarm/i)).not.toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: /alerts in weeks/i })).not.toBeInTheDocument()
+    expect(within(puzzle).queryByRole('img', { hidden: true })).not.toBeInTheDocument()
+    expect(puzzle.querySelector('.record__truth')).toBeNull()
 
     fireEvent.change(within(puzzle).getByRole('slider'), { target: { value: '57' } })
     await user.click(within(puzzle).getByRole('button', { name: 'The work changed here' }))
-    const answer = within(puzzle).getByRole('status')
+    const heading = within(puzzle).getByRole('heading', { name: /^Only the instrument changed/ })
+    expect(heading).toHaveFocus()
+    const answer = heading.parentElement!
     expect(answer).toHaveTextContent('Only the instrument changed, in week 60.')
     expect(answer).toHaveTextContent('You said the work changed in week 57, 3 weeks away.')
     expect(answer).toHaveTextContent('The rolling median raised 6 false alarms.')
@@ -42,11 +45,36 @@ describe('the Lab', () => {
     expect(within(dial).getByText(/^Misses the real change, with 1 false alarm across/)).toBeInTheDocument()
   })
 
+  it('moves focus to the dial when it is opened early', async () => {
+    const user = userEvent.setup()
+    render(<LabRoom data={data} />)
+    await user.click(await screen.findByRole('button', { name: 'Open it anyway' }, LAZY))
+    expect(within(screen.getByRole('region', { name: 'Turn the dial' })).getByRole('slider')).toHaveFocus()
+  })
+
+  it('reads a window of quick merges in hours, never as 0 days', () => {
+    const opened = Date.parse(data.meta.from)
+    const quick = Array.from({ length: 12 }, (_, index) => ({
+      ...data.pullRequests[0],
+      state: 'MERGED',
+      createdAt: new Date(opened).toISOString(),
+      mergedAt: new Date(opened + (index + 1) * 3_600_000).toISOString(),
+    }))
+    render(<LabRoom data={{ ...data, pullRequests: quick }} />)
+    const curve = screen.getByRole('region', { name: /stay open/i })
+    expect(curve).toHaveTextContent('After 6 hours, about 50% of changes are still open.')
+    expect(curve).toHaveTextContent('half are done by 6 hours')
+    const slider = within(curve).getByRole('slider')
+    expect(slider).toHaveAttribute('max', '10')
+    fireEvent.change(slider, { target: { value: '10' } })
+    expect(curve.querySelector('i')!.style.left).toBe('100%')
+  })
+
   it('keeps open changes in the count, and draws no curve from too few', () => {
     const { unmount } = render(<LabRoom data={data} />)
     const curve = screen.getByRole('region', { name: /stay open/i })
-    expect(curve).toHaveTextContent('Based on 24 pull requests: 21 finished and 3 still open')
-    expect(within(curve).getByRole('slider')).toHaveAccessibleName('Days since a change was opened')
+    expect(curve).toHaveTextContent('Based on 24 pull requests opened in this window: 21 finished and 3 still open')
+    expect(within(curve).getByRole('slider')).toHaveAccessibleName('Time since a change was opened, in days')
     unmount()
 
     render(<LabRoom data={{ ...data, pullRequests: data.pullRequests.slice(0, 9) }} />)
