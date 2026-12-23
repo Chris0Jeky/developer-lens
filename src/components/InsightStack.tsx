@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, FlaskConical, Layers3 } from 'lucide-react'
 import type { Insight, InsightOrder } from '../../shared/types'
@@ -21,8 +21,16 @@ const ORDER_ICONS = {
   3: FlaskConical,
 }
 
+// Says only which label is absent: this component cannot see why, nor whether collection was complete.
+const EMPTY_EXPLANATIONS: Record<InsightOrder, string> = {
+  1: 'No connection in this period is marked Observed.',
+  2: 'No connection in this period is marked Derived.',
+  3: 'No connection in this period is marked Hypothesis. That label needs independent signals that align.',
+}
+
 export function InsightStack({ insights }: { insights: Insight[] }) {
   const [filter, setFilter] = useState<'all' | InsightOrder>('all')
+  const allFilterRef = useRef<HTMLButtonElement>(null)
   const reduceMotion = useReducedMotion()
   const visible = useMemo(
     () => (filter === 'all' ? insights : insights.filter((insight) => insight.order === filter)),
@@ -51,6 +59,7 @@ export function InsightStack({ insights }: { insights: Insight[] }) {
             aria-pressed={filter === 'all'}
             className={filter === 'all' ? 'is-active' : ''}
             onClick={() => setFilter('all')}
+            ref={allFilterRef}
             type="button"
           >
             All connections <span>{insights.length}</span>
@@ -72,6 +81,21 @@ export function InsightStack({ insights }: { insights: Insight[] }) {
           Showing {visible.length} of {insights.length}
         </p>
       </div>
+      {filter !== 'all' && visible.length === 0 && (
+        <div className="insight-empty">
+          <p>{EMPTY_EXPLANATIONS[filter]}</p>
+          <button
+            onClick={() => {
+              setFilter('all')
+              // This button unmounts with the empty state, so hand focus to the matching filter.
+              allFilterRef.current?.focus()
+            }}
+            type="button"
+          >
+            Show all connections
+          </button>
+        </div>
+      )}
       <div className="insight-grid">
         {visible.map((insight, index) => {
           const Icon = ORDER_ICONS[insight.order]

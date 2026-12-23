@@ -45,5 +45,47 @@ describe('InsightStack', () => {
     expect(screen.getByRole('heading', { name: 'Insight 3' })).toBeInTheDocument()
     expect(screen.getByText('What evidence would change this interpretation?')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Insight 1' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/no connection in this period/i)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Show all connections' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [1, /observed 0/i, 'No connection in this period is marked Observed.'],
+    [2, /derived 0/i, 'No connection in this period is marked Derived.'],
+    [3, /hypothesis 0/i, 'No connection in this period is marked Hypothesis. That label needs independent signals that align.'],
+  ] as const)('explains in place that level %s has no evidence', async (order, filter, explanation) => {
+    const user = userEvent.setup()
+    render(<InsightStack insights={([1, 2, 3] as const).filter((o) => o !== order).map(insight)} />)
+
+    await user.click(screen.getByRole('button', { name: filter }))
+
+    expect(screen.getByRole('button', { name: filter })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 0 of 2')
+    expect(screen.getByText(explanation)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
+  })
+
+  it('reaches the reset by Tab and restores every card in order with focus kept', async () => {
+    const user = userEvent.setup()
+    const second = { ...insight(1), id: 'insight-1b', title: 'Insight 1b' }
+    render(<InsightStack insights={[insight(2), insight(1), second]} />)
+    const titles = () =>
+      screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+
+    await user.click(screen.getByRole('button', { name: /hypothesis 0/i }))
+    await user.tab()
+    const reset = screen.getByRole('button', { name: 'Show all connections' })
+    expect(reset).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+
+    const all = screen.getByRole('button', { name: /all connections 3/i })
+    expect(all).toHaveFocus()
+    expect(all).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 3 of 3')
+    expect(titles()).toEqual(['Insight 2', 'Insight 1', 'Insight 1b'])
+    expect(reset).not.toBeInTheDocument()
   })
 })
