@@ -39,6 +39,9 @@ export async function runOwnLogSmoke(directory = 'dist') {
   const browser = await openBrowser().catch(async (error) => { await build.close(); throw error })
   const page = await pageSession(browser, build.origin, 375)
   const requests = []
+  // The browser asks for the page's icon when it likes, once or again. That exact address carries nothing.
+  const icon = `${build.origin}/developer-lens/favicon.svg`
+  const asked = () => [...new Set(requests)].filter((url) => url !== icon).sort()
   const listen = ({ method, params }) => {
     if (method === 'Network.requestWillBeSent') requests.push(params.request.url)
     if (method === 'Network.webSocketCreated') requests.push(params.url)
@@ -54,7 +57,7 @@ export async function runOwnLogSmoke(directory = 'dist') {
     /** After every step: no request but the page's own files on a reload, nothing tried, nothing kept. */
     const silent = async (step, loads = []) => {
       await page.evaluate(`new Promise((done) => setTimeout(done, 500))`)
-      assert.deepEqual([...new Set(requests)].sort(), loads, `${step}: a request was made`)
+      assert.deepEqual(asked(), loads, `${step}: a request was made`)
       assert.deepEqual(await page.evaluate(`window.refusals`), [], `${step}: the page tried something its policy refuses`)
       assert.deepEqual(await page.evaluate(KEPT), nothing, `${step}: something was stored, or the address changed`)
     }
@@ -64,7 +67,7 @@ export async function runOwnLogSmoke(directory = 'dist') {
       assert.match(await page.evaluate(`document.querySelector('[data-testid="sky-stage"]').textContent`), /canary-folder/u)
     }
     const gone = async (step) => assert.doesNotMatch(await page.evaluate(`document.documentElement.outerHTML`), /canary/u, `${step} left something behind`)
-    const own = [...new Set(requests)].sort()
+    const own = asked()
     // The usage script is never asked for, and no script that did load can name it.
     assert.deepEqual(requests.filter((url) => !url.startsWith(`${build.origin}/developer-lens/`) || /pulseboard/iu.test(url)), [], 'the page asked for something it must not')
     for (const url of requests.filter((url) => url.endsWith('.js'))) {
