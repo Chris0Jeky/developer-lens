@@ -248,7 +248,7 @@ export async function collectLocalGit(
   const commits: RawCommit[] = []
   const warnings: string[] = []
   let successfulInspections = 0
-  const seenIds = new Set<string>()
+  const active: Array<{ nameWithOwner: string; fromRemote: boolean; matched: ParsedCommit[] }> = []
   let identityCollisions = 0
 
   for (const repositoryPath of repositories) {
@@ -260,8 +260,7 @@ export async function collectLocalGit(
           return ''
         },
       )
-      const fallback = basename(repositoryPath)
-      const nameWithOwner = normalizeRepoName(remote, fallback)
+      const remoteName = normalizeRepoName(remote, '')
       const output = await git(repositoryPath, [
         'log',
         '--all',
@@ -275,51 +274,68 @@ export async function collectLocalGit(
       const matched = parseGitLog(output).filter(
         (commit) => matchesConfiguredIdentity(commit, emails),
       )
-      // Zero-activity repositories were inspected; a collision skipped below is not counted.
+      // Zero-activity repositories were inspected; a copy skipped below is not counted.
       if (matched.length === 0) {
         successfulInspections++
         continue
       }
-
-      // Ids and downstream joins stay case-folded, so two repositories sharing one cannot both be
-      // kept (the storage import refuses duplicates). Repositories arrive in a fixed order: the
-      // first wins and the rest are counted, never named.
-      const id = `local:${nameWithOwner.toLowerCase()}`
-      const idKey = id.normalize('NFC')
-      if (seenIds.has(idKey)) {
-        identityCollisions++
-        continue
-      }
-      seenIds.add(idKey)
-      successfulInspections++
-      rawRepositories.push({
-        id,
-        nameWithOwner,
-        name: nameWithOwner.split('/').at(-1) ?? fallback,
-        isPrivate: true,
-        isArchived: false,
-        isFork: false,
-        languages: [],
-        topics: [],
+      active.push({
+        nameWithOwner: remoteName || basename(repositoryPath),
+        fromRemote: remoteName !== '',
+        matched,
       })
-      commits.push(
-        ...matched.map((commit) => ({
-          sha: commit.sha,
-          repository: nameWithOwner,
-          occurredAt: commit.occurredAt,
-          source: 'local-git' as const,
-          additions: commit.additions,
-          deletions: commit.deletions,
-          files: commit.files,
-          parentCount: commit.parentCount,
-          features: classifyCommit(commit.subject),
-        })),
-      )
     } catch (error) {
       warnings.push(COLLECTION_WARNINGS.localRepositoryUnreadable(
         error instanceof LocalGitExecutionLimitError ? 'A selected repository' : basename(repositoryPath),
       ))
     }
+  }
+
+  // Ids and downstream joins are case-folded, and the storage import refuses duplicates. Every plain
+  // name is reserved first, so a repository that never clashed keeps the id it already has.
+  // Repositories arrive in a fixed order: the first keeps the plain name, a different one with the
+  // same name gets `#2`, and a copy (same remote, or a commit in common) is counted, never named.
+  const foldName = (name: string) => name.toLowerCase().normalize('NFC')
+  const takenNames = new Set(active.map(({ nameWithOwner }) => foldName(nameWithOwner)))
+  const keptByName = new Map<string, Array<{ fromRemote: boolean; shas: Set<string> }>>()
+  for (const { nameWithOwner: plainName, fromRemote, matched } of active) {
+    const kept = keptByName.get(foldName(plainName)) ?? []
+    if (kept.some((other) => (
+      (fromRemote && other.fromRemote) || matched.some(({ sha }) => other.shas.has(sha))
+    ))) {
+      identityCollisions++
+      continue
+    }
+    let nameWithOwner = plainName
+    for (let suffix = 2; kept.length > 0 && takenNames.has(foldName(nameWithOwner)); suffix++) {
+      nameWithOwner = `${plainName}#${suffix}`
+    }
+    takenNames.add(foldName(nameWithOwner))
+    keptByName.set(foldName(plainName), [...kept, { fromRemote, shas: new Set(matched.map(({ sha }) => sha)) }])
+    successfulInspections++
+    rawRepositories.push({
+      id: `local:${nameWithOwner.toLowerCase()}`,
+      nameWithOwner,
+      name: nameWithOwner.split('/').at(-1) ?? nameWithOwner,
+      isPrivate: true,
+      isArchived: false,
+      isFork: false,
+      languages: [],
+      topics: [],
+    })
+    commits.push(
+      ...matched.map((commit) => ({
+        sha: commit.sha,
+        repository: nameWithOwner,
+        occurredAt: commit.occurredAt,
+        source: 'local-git' as const,
+        additions: commit.additions,
+        deletions: commit.deletions,
+        files: commit.files,
+        parentCount: commit.parentCount,
+        features: classifyCommit(commit.subject),
+      })),
+    )
   }
 
   if (cappedDirectories > 0) warnings.push(COLLECTION_WARNINGS.localDiscoveryEntryLimit(cappedDirectories))

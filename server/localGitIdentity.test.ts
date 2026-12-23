@@ -4,7 +4,10 @@ import { existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, it } from 'vitest'
+import { analyzeDataset } from './analytics.js'
+import { createDemoDataset } from './demo.js'
 import { collectLocalGit, dedupeByIdentity } from './localGit.js'
+import { parseV1Dataset } from './storage/migrateV1.js'
 
 const email = 'invented@example.invalid'
 const window = ['2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z'] as const
@@ -91,44 +94,88 @@ describe('discovery identity is the filesystem identity (#410)', () => {
   }))
 })
 
-describe('colliding repository ids keep one repository and mark coverage partial (#410)', () => {
-  it('keeps one of two no-remote repositories with the same basename, content-free warning', () => fixture(async (root) => {
-    repository(join(root, 'a'), 'app')
-    repository(join(root, 'b'), 'app')
-    const result = await collectLocalGit([root], ...window, { emails: [email] })
-    assert.equal(result.repositories.length, 1)
+describe('same-named repositories without a remote stay separate (#410)', () => {
+  const collect = (roots: string[]) => collectLocalGit(roots, ...window, { emails: [email] })
+  it('keeps both, the first under the plain id and the next under a suffix', () => fixture(async (root) => {
+    const a = repository(join(root, 'a'), 'app', 'first')
+    const b = repository(join(root, 'b'), 'app', 'second')
+    const forward = await collect([a, b])
+    const reverse = await collect([b, a])
+    for (const result of [forward, reverse]) {
+      // Ordered by common directory, so a/ keeps the plain id whichever way the roots are given.
+      assert.deepEqual(result.repositories.map(({ id, nameWithOwner, name }) => [id, nameWithOwner, name]), [
+        ['local:app', 'app', 'app'],
+        ['local:app#2', 'app#2', 'app#2'],
+      ])
+      assert.deepEqual(result.commits.map(({ repository: name, sha }) => [name, sha]), [
+        ['app', head(a)],
+        ['app#2', head(b)],
+      ])
+      assert.equal(result.coverage.status, 'complete')
+      assert.deepEqual(result.warnings, [])
+    }
+  }))
+  it('gives names that differ only by case different case-folded keys', () => fixture(async (root) => {
+    repository(join(root, 'a'), 'Repo')
+    repository(join(root, 'b'), 'repo')
+    const { repositories } = await collect([root])
+    assert.deepEqual(repositories.map(({ nameWithOwner }) => nameWithOwner), ['Repo', 'repo#2'])
+    assert.equal(new Set(repositories.map(({ nameWithOwner }) => nameWithOwner.toLowerCase())).size, 2)
+  }))
+  it('stays two repositories through the analysis and the storage import checks', () => fixture(async (root) => {
+    repository(join(root, 'a'), 'Repo')
+    repository(join(root, 'b'), 'repo')
+    const { commits, repositories, coverage } = await collect([root])
+    const raw = { ...createDemoDataset('6m', new Date(window[1])), commits, repositories, coverage: [coverage],
+      commitDaysByRepository: [], pullRequests: [], reviews: [], issues: [] }
+    assert.deepEqual(
+      analyzeDataset(raw).repositories.map(({ nameWithOwner, localCommits }) => [nameWithOwner, localCommits]).sort(),
+      [['Repo', 1], ['repo#2', 1]],
+    )
+    assert.equal(parseV1Dataset(JSON.stringify(raw)).repositories.length, 2)
+  }))
+  it('never takes the id of a folder really called app#2, even one found later', () => fixture(async (root) => {
+    repository(join(root, 'a'), 'app', 'first')
+    repository(join(root, 'b'), 'app', 'second')
+    repository(join(root, 'c'), 'app#2', 'real name')
+    const { repositories } = await collect([root])
+    assert.deepEqual(repositories.map(({ id }) => id), ['local:app', 'local:app#3', 'local:app#2'])
+  }))
+  it.skipIf(process.platform === 'win32' || process.platform === 'darwin')(
+    'keeps sibling Repo and repo on a case-sensitive filesystem',
+    () => fixture(async (root) => {
+      if (!caseSensitive(root)) return
+      repository(root, 'Repo')
+      repository(root, 'repo')
+      const result = await collect([root])
+      assert.deepEqual(result.repositories.map(({ id }) => id), ['local:repo', 'local:repo#2'])
+      assert.equal(result.commits.length, 2)
+      assert.equal(result.coverage.status, 'complete')
+    }),
+  )
+})
+
+describe('copies of one repository are not counted twice (#410)', () => {
+  const assertOneKept = (result: Awaited<ReturnType<typeof collectLocalGit>>, id: string) => {
+    assert.deepEqual(result.repositories.map((repo) => repo.id), [id])
     assert.equal(result.commits.length, 1)
     assert.equal(result.coverage.status, 'partial')
     assert.match(result.coverage.detail, /^1 explicitly selected repositories successfully inspected/)
     assert.equal(result.warnings.length, 1)
     assert.match(result.warnings[0], /^1 local repositories shared a repository identity/)
     assert.doesNotMatch(result.warnings[0], /app|invented|\\|\//)
+  }
+  it('excludes a same-named repository that shares a commit', () => fixture(async (root) => {
+    const a = repository(join(root, 'a'), 'app')
+    const b = repository(join(root, 'b'), 'app')
+    assert.equal(head(a), head(b))
+    assertOneKept(await collectLocalGit([root], ...window, { emails: [email] }), 'local:app')
   }))
-  it('keeps the same repository whichever order the roots are given', () => fixture(async (root) => {
-    const a = repository(join(root, 'a'), 'app', 'invented first')
-    const b = repository(join(root, 'b'), 'app', 'invented second')
-    // Survivors sort by common directory, so the repository under a/ wins in both orders.
-    const survivor = head(a)
-    assert.notEqual(survivor, head(b))
-    const forward = await collectLocalGit([a, b], ...window, { emails: [email] })
-    const reverse = await collectLocalGit([b, a], ...window, { emails: [email] })
-    assert.deepEqual(forward.commits, reverse.commits)
-    for (const result of [forward, reverse]) {
-      assert.deepEqual(result.repositories.map(({ id }) => id), ['local:app'])
-      assert.equal(result.commits.length, 1)
-      assert.equal(result.commits[0]?.sha, survivor)
+  it('excludes a second clone of one remote, whatever the case of its address', () => fixture(async (root) => {
+    for (const [parent, url] of [['a', 'https://example.invalid/Owner/App.git'], ['b', 'git@example.invalid:owner/app.git']]) {
+      const path = repository(join(root, parent), 'app', parent)
+      execFileSync('git', ['-C', path, 'remote', 'add', 'origin', url])
     }
+    assertOneKept(await collectLocalGit([root], ...window, { emails: [email] }), 'local:owner/app')
   }))
-  it.skipIf(process.platform === 'win32' || process.platform === 'darwin')(
-    'discovers both Repo and repo on a case-sensitive filesystem but keeps one',
-    () => fixture(async (root) => {
-      if (!caseSensitive(root)) return
-      repository(root, 'Repo')
-      repository(root, 'repo')
-      const result = await collectLocalGit([root], ...window, { emails: [email] })
-      assert.equal(result.repositories.length, 1)
-      assert.equal(result.coverage.status, 'partial')
-      assert.equal(result.warnings.length, 1)
-    }),
-  )
 })
