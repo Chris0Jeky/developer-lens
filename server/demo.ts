@@ -67,6 +67,34 @@ const DEMO_REPOSITORIES = [
   },
 ] as const
 
+/** Relative attention at the start and at the end of the six-month window. */
+const SIX_MONTH_ATTENTION: Readonly<
+  Record<(typeof DEMO_REPOSITORIES)[number]['name'], readonly [start: number, end: number]>
+> = {
+  'prism-core': [8, 9],
+  'signal-garden': [1, 1.5],
+  'orbit-cli': [5, 0.5],
+  'quiet-infra': [2, 2],
+  'release-weaver': [1.5, 1.5],
+  'docs-atlas': [1, 1.5],
+  'relay-api': [0, 5],
+  'sandbox-lab': [2, 0.5],
+}
+
+/** Picks the repository of an event at `progress` (0 to 1) through the window from a 0-to-1 draw. */
+function repositoryByAttention(progress: number, draw: number): string {
+  const weights = DEMO_REPOSITORIES.map(({ name }) => {
+    const [start, end] = SIX_MONTH_ATTENTION[name]
+    return { name, weight: start + (end - start) * progress }
+  })
+  let remaining = draw * weights.reduce((sum, { weight }) => sum + weight, 0)
+  for (const { name, weight } of weights) {
+    remaining -= weight
+    if (remaining < 0) return name
+  }
+  return weights[0].name
+}
+
 export function createDemoDataset(range: RangeKey, now: Date = new Date()): RawDataset {
   const months = range === '6m' ? 6 : 12
   const toDate = new Date(now.getTime())
@@ -79,6 +107,10 @@ export function createDemoDataset(range: RangeKey, now: Date = new Date()): RawD
   const commits: RawDataset['commits'] = []
   const totalDays = Math.ceil((toDate.getTime() - fromDate.getTime()) / 86_400_000)
   let contributionTotal = 0
+  // The twelve-month window keeps its even spread: the published lens-projection v1 fixture is
+  // generated from it, and its consumers rely on those bytes staying the same.
+  const pickRepository = (progress: number, draw: number, evenIndex: number) =>
+    range === '6m' ? repositoryByAttention(progress, draw) : repos[evenIndex % repos.length]
 
   for (let index = 0; index <= totalDays; index += 1) {
     const date = addDays(fromDate, index)
@@ -90,7 +122,8 @@ export function createDemoDataset(range: RangeKey, now: Date = new Date()): RawD
     contributionCalendar.push({ date: dateString, count })
     contributionTotal += count
     if (count === 0) continue
-    const repo = repos[Math.floor(seeded(index + 31) * repos.length)]
+    const draw = seeded(index + 31)
+    const repo = pickRepository(index / totalDays, draw, Math.floor(draw * repos.length))
     const commitCount = Math.max(1, Math.floor(count * 0.68))
     commitDaysByRepository.push({
       repository: `local/${repo}`,
@@ -119,10 +152,12 @@ export function createDemoDataset(range: RangeKey, now: Date = new Date()): RawD
     }
   }
 
-  const pullRequests = Array.from({ length: range === '6m' ? 24 : 47 }, (_, index) => {
-    const created = addDays(fromDate, Math.floor((index / 47) * totalDays))
+  const pullRequestCount = range === '6m' ? 24 : 47
+  const pullRequests = Array.from({ length: pullRequestCount }, (_, index) => {
+    const progress = index / pullRequestCount
+    const created = addDays(fromDate, Math.floor(progress * totalDays))
     const merged = addDays(created, 1 + Math.floor(seeded(index + 17) * 8))
-    const repository = `local/${repos[index % repos.length]}`
+    const repository = `local/${pickRepository(progress, seeded(index + 211), index)}`
     return {
       id: `demo-pr-${index}`,
       repository,
@@ -145,11 +180,14 @@ export function createDemoDataset(range: RangeKey, now: Date = new Date()): RawD
     }
   })
 
-  const reviews = Array.from({ length: range === '6m' ? 38 : 72 }, (_, index) => ({
+  const reviewCount = range === '6m' ? 38 : 72
+  const reviews = Array.from({ length: reviewCount }, (_, index) => ({
     id: `demo-review-${index}`,
-    repository: `local/${repos[(index + 1) % repos.length]}`,
-    occurredAt: formatISO(addDays(fromDate, Math.floor((index / 72) * totalDays))),
+    repository: `local/${pickRepository(index / reviewCount, seeded(index + 401), index + 1)}`,
+    occurredAt: formatISO(addDays(fromDate, Math.floor((index / reviewCount) * totalDays))),
   }))
+
+  const issueCount = range === '6m' ? 11 : 21
 
   return {
     schemaVersion: 1,
@@ -190,10 +228,10 @@ export function createDemoDataset(range: RangeKey, now: Date = new Date()): RawD
     commitDaysByRepository,
     pullRequests,
     reviews,
-    issues: Array.from({ length: range === '6m' ? 11 : 21 }, (_, index) => ({
+    issues: Array.from({ length: issueCount }, (_, index) => ({
       id: `demo-issue-${index}`,
-      repository: `local/${repos[index % repos.length]}`,
-      occurredAt: formatISO(addDays(fromDate, Math.floor((index / 21) * totalDays))),
+      repository: `local/${pickRepository(index / issueCount, seeded(index + 601), index)}`,
+      occurredAt: formatISO(addDays(fromDate, Math.floor((index / issueCount) * totalDays))),
     })),
     coverage: [
       {
