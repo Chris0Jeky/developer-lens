@@ -4681,7 +4681,7 @@ button.heatmap__cell:focus-visible {
   .insight-taxonomy { grid-template-columns: 1fr; }
   .insight-taxonomy__item { min-height: 0; }
   .insight-toolbar { align-items: flex-start; flex-direction: column; gap: 8px; }
-  .insight-filter { overflow-x: auto; }
+  .insight-filter { flex-wrap: wrap; }
   .insight-filter button { white-space: nowrap; }
   .coverage-wrap { padding: 22px; }
   .coverage-score { align-items: flex-start; flex-direction: column; }

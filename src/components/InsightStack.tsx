@@ -21,10 +21,11 @@ const ORDER_ICONS = {
   3: FlaskConical,
 }
 
-const EMPTY_CATEGORY_NAMES: Record<InsightOrder, string> = {
-  1: 'observed connection',
-  2: 'derived connection',
-  3: 'hypothesis',
+// Says only what the cards themselves show: this component cannot see whether collection was complete.
+const EMPTY_EXPLANATIONS: Record<InsightOrder, string> = {
+  1: 'No observed connection to show: none of the cards was counted directly from a source.',
+  2: 'No derived connection to show: none of the cards combines observed fields.',
+  3: 'No hypothesis to show: a card becomes one only when several signals support it, and here none did.',
 }
 
 export function InsightStack({ insights }: { insights: Insight[] }) {
@@ -82,10 +83,7 @@ export function InsightStack({ insights }: { insights: Insight[] }) {
       </div>
       {filter !== 'all' && visible.length === 0 && (
         <div className="insight-empty">
-          <p>
-            This set of evidence has no {EMPTY_CATEGORY_NAMES[filter]}. This is not a collection
-            failure.
-          </p>
+          <p>{EMPTY_EXPLANATIONS[filter]}</p>
           <button
             onClick={() => {
               setFilter('all')

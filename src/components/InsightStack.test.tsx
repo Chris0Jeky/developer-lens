@@ -52,10 +52,10 @@ describe('InsightStack', () => {
   })
 
   it.each([
-    [1, /observed 0/i, 'observed connection'],
-    [2, /derived 0/i, 'derived connection'],
-    [3, /hypothesis 0/i, 'hypothesis'],
-  ] as const)('explains in place that level %s has no evidence', async (order, filter, name) => {
+    [1, /observed 0/i, 'No observed connection to show: none of the cards was counted directly from a source.'],
+    [2, /derived 0/i, 'No derived connection to show: none of the cards combines observed fields.'],
+    [3, /hypothesis 0/i, 'No hypothesis to show: a card becomes one only when several signals support it, and here none did.'],
+  ] as const)('explains in place that level %s has no evidence', async (order, filter, explanation) => {
     const user = userEvent.setup()
     render(<InsightStack insights={([1, 2, 3] as const).filter((o) => o !== order).map(insight)} />)
 
@@ -63,9 +63,7 @@ describe('InsightStack', () => {
 
     expect(screen.getByRole('button', { name: filter })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('status')).toHaveTextContent('Showing 0 of 2')
-    expect(
-      screen.getByText(`This set of evidence has no ${name}. This is not a collection failure.`),
-    ).toBeInTheDocument()
+    expect(screen.getByText(explanation)).toBeInTheDocument()
     expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
   })
 
