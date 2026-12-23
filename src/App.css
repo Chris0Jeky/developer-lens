@@ -279,6 +279,12 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
+.demo-banner a {
+  color: #ffe3a0;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
 .app > main,
 .app > .loading-state,
 .app > .error-state {
@@ -1322,9 +1328,18 @@ button.heatmap__cell:focus-visible {
 
 .constellation__label {
   fill: #d9dbe5;
+  stroke: #0d0f18;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  dominant-baseline: hanging;
   font-size: 12px;
   font-weight: 650;
   pointer-events: none;
+}
+
+.constellation__label.is-selected {
+  fill: #ffffff;
 }
 
 .constellation__more {
@@ -4735,7 +4750,8 @@ button.heatmap__cell:focus-visible {
   .language-panel { padding: 20px 16px; }
   .constellation__lenses { width: 100%; }
   .constellation__lenses button { flex: 1; }
-  .constellation__label { font-size: 9px; }
+  /* SVG units: the 680-unit map is about 290px wide here, so 21 units draw near 9px. */
+  .constellation__label { font-size: 21px; }
   .constellation__detail dl { grid-template-columns: repeat(2, 1fr); }
   .constellation__more { right: 2px; bottom: 2px; }
   .heatmap { grid-auto-columns: 8px; gap: 4px; }
