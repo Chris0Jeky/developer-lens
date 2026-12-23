@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DashboardData } from '../../shared/types'
@@ -25,18 +25,21 @@ const written: string[] = []
 const context = new Proxy(
   {
     fillText: (value: string) => written.push(value),
-    measureText: (value: string) => ({ width: value.length * 6.6 }),
+    measureText: (value: string) => ({ width: value.length * 9 }),
     createRadialGradient: () => ({ addColorStop: () => undefined }),
   } as Record<string, unknown>,
   { get: (target, key: string) => target[key] ?? (() => undefined), set: () => true },
 )
 
 class FakeRecorder {
+  static last: FakeRecorder
   static isTypeSupported = (type: string) => type === 'video/webm'
   state = 'inactive'
   ondataavailable?: (event: { data: Blob }) => void
   onstop?: () => void
+  onerror?: () => void
   start() {
+    FakeRecorder.last = this
     this.state = 'recording'
   }
   stop() {
@@ -51,6 +54,18 @@ const open = (data: DashboardData) =>
 
 describe('the replay clip', () => {
   let saved: string[]
+  let now: number
+  let pending: FrameRequestCallback | undefined
+  /** Lets the film run, half a second per frame. */
+  const run = (seconds: number) =>
+    act(async () => {
+      for (let frame = 0; frame < seconds * 2; frame += 1) {
+        const step = pending
+        pending = undefined
+        step?.((now += 500))
+        await Promise.resolve()
+      }
+    })
   beforeEach(() => {
     written.length = 0
     saved = []
@@ -64,9 +79,13 @@ describe('the replay clip', () => {
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
       saved.push(this.download)
     })
-    // A second of film per frame.
-    let now = 0
-    vi.stubGlobal('requestAnimationFrame', (step: FrameRequestCallback) => setTimeout(() => step((now += 1_000)), 0))
+    now = 0
+    pending = undefined
+    vi.stubGlobal('requestAnimationFrame', (step: FrameRequestCallback) => {
+      pending = step
+      return 1
+    })
+    vi.stubGlobal('cancelAnimationFrame', () => (pending = undefined))
   })
   afterEach(() => {
     cleanup()
@@ -80,7 +99,8 @@ describe('the replay clip', () => {
     open(publicPage)
     written.length = 0
     await user.click(screen.getByRole('button', { name: 'Record the clip' }))
-    await waitFor(() => expect(saved).toEqual(['developer-lens-6m-replay.webm']))
+    await run(15)
+    expect(saved).toEqual(['developer-lens-6m-replay.webm'])
 
     const weeks = publicPage.weekly.length
     const frames = written.filter((text) => text === 'Where did the attention go?').length
@@ -98,7 +118,8 @@ describe('the replay clip', () => {
     expect(button()).toBeDisabled()
     await user.click(screen.getByRole('checkbox', { name: /reviewed this redacted preview/i }))
     await user.click(button())
-    await waitFor(() => expect(saved).toHaveLength(1))
+    await run(15)
+    expect(saved).toHaveLength(1)
 
     const all = `${written.join('\n')}\n${screen.getByRole('img', { name: /last frame of the clip/i }).getAttribute('aria-label')}`
     for (const name of names('secret')) expect(all).not.toContain(name)
@@ -116,25 +137,60 @@ describe('the replay clip', () => {
     expect(written).toContain('Every project name is replaced by an invented one.')
   })
 
-  it('saves nothing when it is cancelled, when names change, or when the dialog closes', async () => {
-    vi.stubGlobal('requestAnimationFrame', (step: FrameRequestCallback) => setTimeout(() => step(performance.now()), 5))
+  const cancelled = 'Recording cancelled. Nothing was saved.'
+  it.each<[string, string | RegExp | undefined, () => void]>([
+    ['cancelled', cancelled, () => screen.getByRole('button', { name: /^recording/i }).click()],
+    ['given other names', cancelled, () => screen.getByRole('button', { name: /alias every project/i }).click()],
+    ['no longer confirmed', cancelled, () => screen.getByRole('checkbox', { name: /reviewed this/i }).click()],
+    ['closed', undefined, () => cleanup()],
+    [
+      'in a hidden tab',
+      /this tab was hidden/,
+      () => {
+        vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+        document.dispatchEvent(new Event('visibilitychange'))
+      },
+    ],
+    ['stopped by a recorder error', 'This browser stopped the recording.', () => FakeRecorder.last.onerror?.()],
+    ['ended early by the browser', 'This browser stopped the recording.', () => FakeRecorder.last.stop()],
+  ])('saves nothing when the recording is %s', async (_, message, stop) => {
     const user = userEvent.setup()
-    const { unmount } = open(local)
-    const start = async () => {
-      const confirmed = screen.getByRole<HTMLInputElement>('checkbox', { name: /reviewed this redacted preview/i })
-      if (!confirmed.checked) await user.click(confirmed)
-      await user.click(screen.getByRole('button', { name: 'Record the clip' }))
-    }
-    await start()
-    await user.click(screen.getByRole('button', { name: /^recording/i }))
-    expect(await screen.findByText('Recording cancelled. Nothing was saved.')).toBeInTheDocument()
-    await start()
-    await user.click(screen.getByRole('button', { name: /alias every project/i }))
-    expect(await screen.findByText('Recording cancelled. Nothing was saved.')).toBeInTheDocument()
-    await start()
-    unmount()
-    await new Promise((done) => setTimeout(done, 30))
+    open(local)
+    await user.click(screen.getByRole('checkbox', { name: /reviewed this redacted preview/i }))
+    await user.click(screen.getByRole('button', { name: 'Record the clip' }))
+    await run(3)
+    expect(screen.getByRole('button', { name: /^recording/i })).toBeInTheDocument()
+    await act(async () => stop())
+    await run(15)
     expect(saved).toEqual([])
+    expect(FakeRecorder.last.state).toBe('inactive')
+    if (!message) return
+    expect(screen.getByText(message)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Record the clip' })).toBeInTheDocument()
+  })
+
+  it('keeps recording when only the kind of full file changes', async () => {
+    const user = userEvent.setup()
+    open(publicPage)
+    await user.click(screen.getByRole('button', { name: 'Record the clip' }))
+    await run(3)
+    await user.click(screen.getByRole('button', { name: /complete wrapped/i }))
+    await run(15)
+    expect(saved).toHaveLength(1)
+  })
+
+  it('cuts a long name short in the headline, so it never reaches the week number', () => {
+    open({
+      ...publicPage,
+      repositories: publicPage.repositories.map((repository) => ({
+        ...repository,
+        displayName: `a-very-long-repository-name-indeed-${repository.displayName}`,
+      })),
+    })
+    const headline = written.find((text) => text.startsWith('It ends around'))!
+    const counter = written.find((text) => /^Week \d+ of/.test(text))!
+    expect(headline).toContain('…')
+    expect((headline.length + counter.length) * 9 + 12).toBeLessThanOrEqual(432 - 40)
   })
 
   it('says so when the browser cannot record', () => {

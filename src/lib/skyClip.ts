@@ -34,14 +34,17 @@ const SERIF = '"Palatino Linotype", Palatino, Georgia, serif'
 
 const TYPES = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']
 
+/** One repository as the redacted export names it. */
+export type ClipName = Pick<PortableExportPayload['repositories'][number], 'color' | 'label'>
+
 /**
  * The replay as it may leave the page: the names and colours of the redacted export, and numbered
  * weeks in place of dates. Undefined for dashboard files without a weekly series.
  */
-export function clipSky(data: DashboardData, payload: PortableExportPayload): Sky | undefined {
+export function clipSky(data: DashboardData, names: readonly ClipName[]): Sky | undefined {
   return buildSky(
     data.repositories.map((repository, index) => {
-      const { color, label } = payload.repositories[index]
+      const { color, label } = names[index]
       return {
         ...repository,
         key: String(index),
@@ -79,6 +82,12 @@ export function createClip(context: CanvasRenderingContext2D, sky: Sky, note: st
     context.font = font
     return context.measureText(value).width
   }
+  const headFont = `14px ${SANS}`
+  const shorten = (title: string, room: number) => {
+    let short = title
+    while (short.length > 1 && widthOf(short, headFont) > room) short = `${short.slice(0, -2)}…`
+    return short
+  }
   const frame = {
     ...estimateFrame(sky),
     width: WIDTH,
@@ -110,8 +119,10 @@ export function createClip(context: CanvasRenderingContext2D, sky: Sky, note: st
     context.fillRect(0, 0, WIDTH, CLIP_SIZE.height / SCALE)
 
     text('Where did the attention go?', EDGE, 34, `25px ${SERIF}`, '#f6f1e6')
-    text(moments.findLast((moment) => moment.week <= playhead + 0.01)?.title ?? 'The window opens', EDGE, 64, `14px ${SANS}`, '#f0be73')
-    text(`Week ${week + 1} of ${last + 1}`, WIDTH - EDGE, 64, `14px ${SANS}`, '#b9c6cf', 'right')
+    const counter = `Week ${week + 1} of ${last + 1}`
+    const title = moments.findLast((moment) => moment.week <= playhead + 0.01)?.title ?? 'The window opens'
+    text(counter, WIDTH - EDGE, 64, headFont, '#b9c6cf', 'right')
+    text(shorten(title, WIDTH - EDGE * 2 - 12 - widthOf(counter, headFont)), EDGE, 64, headFont, '#f0be73')
 
     const room = labelsWithRoom(sky, frame, sides, playhead)
     context.lineWidth = 1
@@ -208,37 +219,48 @@ export async function filmClip(
   const stream = canvas.captureStream(30)
   const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4_000_000 })
   const parts: Blob[] = []
-  recorder.ondataavailable = ({ data }) => parts.push(data)
-  const stopped = new Promise<void>((resolve, reject) => {
-    recorder.onstop = () => resolve()
-    recorder.onerror = () => reject(new Error('This browser stopped the recording.'))
-  })
+  let frame = 0
+  let leave = () => {}
   try {
-    draw(0)
-    recorder.start()
-    await Promise.race([
-      stopped,
-      new Promise<void>((resolve, reject) => {
-        const total = HOLD_START_MS + PLAY_MS + HOLD_END_MS
-        let startedAt: number | undefined
-        const step = (now: number) => {
-          if (signal.aborted) return reject(new DOMException('Recording cancelled.', 'AbortError'))
-          // A hidden tab stops drawing, which would leave a frozen stretch in the film.
-          if (document.hidden) return reject(new Error('The recording stopped because this tab was hidden. Keep it in view and try again.'))
-          startedAt ??= now
-          const elapsed = now - startedAt
-          draw(last * Math.max(0, Math.min(1, (elapsed - HOLD_START_MS) / PLAY_MS)))
-          onProgress(Math.min(1, elapsed / total))
-          if (elapsed >= total) resolve()
-          else window.requestAnimationFrame(step)
+    return await new Promise<Blob>((resolve, reject) => {
+      const cancelled = () => reject(new DOMException('Recording cancelled.', 'AbortError'))
+      // A hidden tab stops drawing, which would leave a frozen stretch in the film.
+      const hidden = () => {
+        if (document.hidden) reject(new Error('The recording stopped because this tab was hidden. Keep it in view and try again.'))
+      }
+      leave = () => {
+        signal.removeEventListener('abort', cancelled)
+        document.removeEventListener('visibilitychange', hidden)
+      }
+      signal.addEventListener('abort', cancelled)
+      document.addEventListener('visibilitychange', hidden)
+      let played = false
+      recorder.ondataavailable = ({ data }) => parts.push(data)
+      recorder.onerror = () => reject(new Error('This browser stopped the recording.'))
+      recorder.onstop = () => {
+        if (played && parts.some(({ size }) => size > 0)) resolve(new Blob(parts, { type: type.split(';')[0] }))
+        else reject(new Error('This browser stopped the recording.'))
+      }
+      const total = HOLD_START_MS + PLAY_MS + HOLD_END_MS
+      let startedAt: number | undefined
+      const step = (now: number) => {
+        startedAt ??= now
+        const elapsed = now - startedAt
+        draw(last * Math.max(0, Math.min(1, (elapsed - HOLD_START_MS) / PLAY_MS)))
+        onProgress(Math.min(1, elapsed / total))
+        if (elapsed < total) frame = window.requestAnimationFrame(step)
+        else {
+          played = true
+          recorder.stop()
         }
-        window.requestAnimationFrame(step)
-      }),
-    ])
-    if (recorder.state !== 'inactive') recorder.stop()
-    await stopped
-    return new Blob(parts, { type: type.split(';')[0] })
+      }
+      draw(0)
+      recorder.start()
+      frame = window.requestAnimationFrame(step)
+    })
   } finally {
+    window.cancelAnimationFrame(frame)
+    leave()
     if (recorder.state !== 'inactive') recorder.stop()
     for (const track of stream.getTracks()) track.stop()
   }

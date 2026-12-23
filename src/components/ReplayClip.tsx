@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clapperboard } from 'lucide-react'
 import type { DashboardData } from '../../shared/types'
 import type { PortableExportPayload } from '../lib/portableExportPayload'
-import { CLIP_SIZE, clipNote, clipSky, clipType, createClip, filmClip } from '../lib/skyClip'
+import { CLIP_SIZE, clipNote, clipSky, clipType, createClip, filmClip, type ClipName } from '../lib/skyClip'
 
 /** The Story replay as a film. The still shown here is its last frame, with the names it will carry. */
 export function ReplayClip({
@@ -18,7 +18,9 @@ export function ReplayClip({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const running = useRef<AbortController>(null)
-  const sky = useMemo(() => clipSky(data, payload), [data, payload])
+  // The payload also changes with the full file that is picked, which is no reason to stop a recording.
+  const names = JSON.stringify(payload.repositories.map(({ color, label }) => ({ color, label })))
+  const sky = useMemo(() => clipSky(data, JSON.parse(names) as ClipName[]), [data, names])
   const note = clipNote(data, payload)
   const type = clipType()
   const [progress, setProgress] = useState<number>()
