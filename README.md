@@ -42,6 +42,7 @@ What the running product actually does:
 
 - Six- and twelve-month lenses over commits, pull requests, merges, reviews, issues, active days, streaks, languages, and repository concentration.
 - Four rooms. **Story** plays the window back week by week: each repository moves toward the centre as it takes a larger part of the last four weeks (`src/rooms/AttentionSky.tsx`). **System** holds the charts, **Lab** the method checks, **Sources** the coverage and its gaps. The public page opens on Story; your own dashboard opens on System after the first visit.
+- Three Lab exhibits. Look for a change in an invented record, then compare your answer with two detectors; turn a dial and see what each setting costs in false alarms; and see how long the changes you opened stay open, with the unfinished ones counted (`src/rooms/SpotTheChange.tsx`, `src/lib/openDuration.ts`).
 - A project constellation you can size by attention, pull-request flow, or continuity (`src/components/RepoConstellation.tsx`).
 - Rhythm, burst periods, cross-repository overlap, delivery loops, and quiet craft (tests, docs, refactors, fixes) classified from commit subjects. The raw subject is not stored.
 - Six-axis development DNA — Focus, Shipping, Collaboration, Consistency, Breadth, Stewardship — and a plain-language builder archetype. Both are deterministic readings of the same aggregates, not a score of the person (`server/analytics.ts`).
