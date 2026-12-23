@@ -133,7 +133,7 @@ function DashboardApp() {
         </a>
         <RoomNav current={room} navigate={navigate} />
         <div className="app-header__actions">
-          {(room === 'story' || room === 'system') && <RangeSwitch onChange={setRange} range={range} />}
+          {room !== 'sources' && <RangeSwitch onChange={setRange} range={range} />}
           <span className="local-pill">
             {publicShowcase ? (
               <Sparkles size={12} aria-hidden="true" />

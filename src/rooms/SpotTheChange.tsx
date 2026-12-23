@@ -3,11 +3,12 @@ import {
   plantedAt,
   readAlerts,
   recordedAlerts,
+  recordValues,
   replayAlerts,
   TRIAL_RECORDS,
-  weekPercent,
   type TrialRecord,
 } from '../lib/detectorReplay'
+import { LAB_THRESHOLD, THRESHOLD_RANGE, weekPercent } from '../lib/weeklyAlarm'
 import { AlertMarks, WeeklyRecord } from './WeeklyRecord'
 
 type Verdict = 'work' | 'instrument' | 'nothing'
@@ -56,10 +57,10 @@ function Puzzle({ onReveal, record }: { onReveal: () => void; record: TrialRecor
   return (
     <div className="puzzle">
       <div className="record">
-        <WeeklyRecord record={record} />
-        <i aria-hidden="true" className="record__mark" style={{ left: weekPercent(record, week) }} />
+        <WeeklyRecord values={recordValues(record)} />
+        <i aria-hidden="true" className="record__mark" style={{ left: weekPercent(record.points.length, week) }} />
         {verdict && planted && (
-          <i aria-hidden="true" className="record__truth" style={{ left: weekPercent(record, planted.week) }} />
+          <i aria-hidden="true" className="record__truth" style={{ left: weekPercent(record.points.length, planted.week) }} />
         )}
         <input
           aria-label="Week you are pointing at"
@@ -73,7 +74,9 @@ function Puzzle({ onReveal, record }: { onReveal: () => void; record: TrialRecor
         />
       </div>
       {verdict &&
-        methods.map(({ alerts, name }) => <AlertMarks alerts={alerts} key={name} name={name} record={record} />)}
+        methods.map(({ alerts, name }) => (
+          <AlertMarks alerts={alerts} key={name} name={name} weekCount={record.points.length} />
+        ))}
 
       {verdict ? (
         <div className="puzzle__answer">
@@ -119,10 +122,8 @@ function Puzzle({ onReveal, record }: { onReveal: () => void; record: TrialRecor
   )
 }
 
-const THRESHOLD = { lab: 2.5, min: 1, max: 6, step: 0.1 }
-
 function Dial({ takeFocus }: { takeFocus: boolean }) {
-  const [threshold, setThreshold] = useState(THRESHOLD.lab)
+  const [threshold, setThreshold] = useState(LAB_THRESHOLD)
   const replays = TRIAL_RECORDS.map((record) => {
     const alerts = replayAlerts(record, 'baseline', threshold)
     return { alerts, record, ...readAlerts(record, alerts) }
@@ -137,11 +138,11 @@ function Dial({ takeFocus }: { takeFocus: boolean }) {
           How surprising must a week be before the rolling median speaks up? <strong>{threshold.toFixed(1)}</strong>
         </span>
         <input
-          max={THRESHOLD.max}
-          min={THRESHOLD.min}
+          max={THRESHOLD_RANGE.max}
+          min={THRESHOLD_RANGE.min}
           onChange={(event) => setThreshold(Number(event.target.value))}
           ref={takeFocus ? focusOnMount : undefined}
-          step={THRESHOLD.step}
+          step={THRESHOLD_RANGE.step}
           type="range"
           value={threshold}
         />
@@ -152,14 +153,14 @@ function Dial({ takeFocus }: { takeFocus: boolean }) {
       </p>
       {replays.map(({ alerts, record }, index) => (
         <div className="dial__record" key={record.role}>
-          <WeeklyRecord record={record} />
-          <AlertMarks alerts={alerts} name={NAMES[index]} record={record} />
+          <WeeklyRecord values={recordValues(record)} />
+          <AlertMarks alerts={alerts} name={NAMES[index]} weekCount={record.points.length} />
         </div>
       ))}
       <p>
         No setting catches the change without a false alarm. And picking the best one now would prove nothing: you have
         already seen the answers. That is why the trial fixed its settings before opening its test records. The lab used{' '}
-        {THRESHOLD.lab}.
+        {LAB_THRESHOLD}.
       </p>
     </div>
   )

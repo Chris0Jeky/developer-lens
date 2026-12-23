@@ -27,12 +27,13 @@ function duration(days: number): string {
 
 export function OpenDurationExhibit({ data }: { data: DashboardData }) {
   const curve = useMemo(() => openDuration(data.pullRequests, data.meta.to), [data])
+  // In days, so that the choice keeps its meaning when another window counts in another unit.
   const [chosen, setChosen] = useState<number>()
   const span = curve?.lastDay ?? 0
   // The slider moves in whole days, or in hours or minutes when the whole curve is that short.
   const unit = unitFor(span, 2)
   const last = Math.floor(span * unit.perDay + 1e-9)
-  const at = Math.min(chosen ?? Math.round((curve?.medianDays ?? span / 2) * unit.perDay), last)
+  const at = Math.min(Math.round((chosen ?? curve?.medianDays ?? span / 2) * unit.perDay), last)
   const day = at / unit.perDay
 
   return (
@@ -61,7 +62,7 @@ export function OpenDurationExhibit({ data }: { data: DashboardData }) {
               aria-valuetext={`After ${amount(at, unit)}, ${percentage(stillOpenAt(curve, day))} are still open`}
               max={last}
               min={0}
-              onChange={(event) => setChosen(Number(event.target.value))}
+              onChange={(event) => setChosen(Number(event.target.value) / unit.perDay)}
               type="range"
               value={at}
             />

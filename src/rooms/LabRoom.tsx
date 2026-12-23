@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react'
 import { ArrowRight } from 'lucide-react'
 import type { DashboardData } from '../../shared/types'
 import { OpenDurationExhibit } from './OpenDurationExhibit'
+import { OwnRecordExhibit } from './OwnRecordExhibit'
 
 const SpotTheChange = lazy(() => import('./SpotTheChange'))
 
@@ -30,12 +31,13 @@ export function LabRoom({ data }: { data: DashboardData }) {
           records.{' '}
           {data.meta.mode === 'demo'
             ? 'So does everything else on this page.'
-            : 'The question about open changes uses the pull requests you opened.'}
+            : 'The last two exhibits use your own: the weeks you collected and the pull requests you opened.'}
         </p>
       </header>
       <Suspense fallback={<p className="exhibit__closed">Opening the exhibits…</p>}>
         <SpotTheChange />
       </Suspense>
+      <OwnRecordExhibit data={data} />
       <OpenDurationExhibit data={data} />
       <h2 className="exhibits__title">The full trials</h2>
       <nav aria-label="Evidence surfaces" className="exhibits">

@@ -1,5 +1,6 @@
 import fixtureText from '../../research-contracts/method-trial-view/v1/wbc1.fixture.json?raw'
 import { MethodTrialViewSchema, type MethodTrialRepresentativeCase } from '../../shared/methodTrialView'
+import { alertWeeks } from './weeklyAlarm'
 
 export type TrialRecord = MethodTrialRepresentativeCase
 export type Method = 'baseline' | 'candidate'
@@ -15,13 +16,11 @@ export const TRIAL_RECORDS: readonly TrialRecord[] = (
   return record
 })
 
-/** Where a week sits along a record, from the left edge. */
-export function weekPercent(record: TrialRecord, week: number): string {
-  return `${((week + 0.5) / record.points.length) * 100}%`
+/** The record as a plain series; a week that was not observed stays missing. */
+export function recordValues(record: TrialRecord): (number | undefined)[] {
+  return record.points.map(({ observed }) => (observed.state === 'observed' ? observed.value : undefined))
 }
 
-/** Weeks both methods stay silent after an alert. Checked against every recorded alert in the tests. */
-export const COOLDOWN_WEEKS = 6
 /** An alert this soon after the planted change counts as having caught it. */
 export const CATCH_WEEKS = 8
 
@@ -32,13 +31,7 @@ function reading(point: TrialRecord['points'][number], method: Method): number |
 
 /** The weeks a method raises an alert when it is asked to be this sure. */
 export function replayAlerts(record: TrialRecord, method: Method, threshold: number): number[] {
-  const alerts: number[] = []
-  record.points.forEach((point, week) => {
-    const value = reading(point, method)
-    if (value === undefined || value <= threshold) return
-    if (week - (alerts.at(-1) ?? -COOLDOWN_WEEKS) >= COOLDOWN_WEEKS) alerts.push(week)
-  })
-  return alerts
+  return alertWeeks(record.points.map((point) => reading(point, method)), threshold)
 }
 
 export function recordedAlerts(record: TrialRecord, method: Method): number[] {

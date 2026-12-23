@@ -73,6 +73,9 @@ describe('Developer Lens app', () => {
       '/api/dashboard?range=12m',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )
+    // The Lab reads the same window, so the choice goes with the reader.
+    await user.click(screen.getAllByRole('link', { name: 'Lab' })[0])
+    expect(screen.getByRole('button', { name: '1 year' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('shares the active Wrapped chapter without losing story position', { timeout: 30_000 }, async () => {
