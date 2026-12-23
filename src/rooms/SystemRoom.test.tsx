@@ -73,6 +73,25 @@ it('opens the console from the keyboard', () => {
   expect(slider()).toHaveValue('2')
 })
 
+it('shows the week it opened in the console, and leaves the page alone when only the view is switched', async () => {
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  // The reader is far down: every place in the console is above the screen.
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue(new DOMRect(0, -300, 1000, 400))
+  open('?view=system')
+  fireEvent.click(screen.getByRole('link', { name: 'Open in the console' }), { ctrlKey: true })
+  await userEvent.click(screen.getByRole('link', { name: 'Console' }))
+  expect(scroll).not.toHaveBeenCalled()
+  act(() => window.history.back())
+  await waitFor(() => expect(current()).toHaveTextContent('Ridges'))
+  await userEvent.click(screen.getByRole('link', { name: 'Open in the console' }))
+  expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: -312, behavior: 'instant' })
+  expect(slider()).toHaveFocus()
+  // Back is the browser's to place.
+  act(() => window.history.back())
+  await waitFor(() => expect(current()).toHaveTextContent('Ridges'))
+  expect(scroll).toHaveBeenCalledOnce()
+})
+
 it('lets a finger slide along the weeks, but not while it scrolls the page', () => {
   open('?view=system&as=console&week=' + weeks[2].week)
   const picker = screen.getByTestId('week-picker')

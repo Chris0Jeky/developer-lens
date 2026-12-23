@@ -10,11 +10,14 @@
   display: grid;
   align-items: center;
   grid-template-columns: 1fr auto;
-  gap: 8px 24px;
+  gap: 4px 24px;
 }
 
 .rhythm__head h2 {
   margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
   font-size: clamp(28px, 3vw, 40px);
   line-height: 1.1;
 }
@@ -154,11 +157,13 @@
 /* Ridges -------------------------------------------------------------------------------------- */
 
 .ridges {
-  --gap: 46px;
+  /* On a low screen the rows stand a little closer, so more of them are on it. */
+  --gap: clamp(38px, 5.3svh, 46px);
   --tall: 128px;
 
   position: relative;
-  padding: calc(var(--head) + 44px) var(--inset) 0;
+  /* The number on a ridge brought forward stands above its highest point. */
+  padding: calc(var(--head) + 34px) var(--inset) 0;
   background:
     radial-gradient(44% 48% at 66% 50%, rgba(240, 190, 115, 0.15), transparent 100%),
     radial-gradient(34% 48% at 34% 50%, rgba(109, 168, 255, 0.13), transparent 100%);
@@ -834,6 +839,7 @@
 
   .rhythm__head p {
     font-size: 14px;
+    line-height: 1.4;
   }
 
   .ridges {
