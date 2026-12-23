@@ -26,9 +26,9 @@ export function buildStandaloneReport(payload: SharePayload): string {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${escapeHtml(payload.title)} · Developer Lens</title>
   <style>
-    :root { color-scheme: dark; font-family: "Segoe UI", Inter, system-ui, sans-serif; background:#080911; color:#f6f4ff; }
+    :root { color-scheme: dark; font-family: "Segoe UI", Inter, system-ui, sans-serif; background:#0a1621; color:#f6f1e6; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:radial-gradient(circle at 90% 5%, ${payload.accent[0]}44, transparent 35rem),radial-gradient(circle at 15% 100%, ${payload.accent[1]}2f, transparent 30rem),#080911; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 90% 5%, ${payload.accent[0]}44, transparent 35rem),radial-gradient(circle at 15% 100%, ${payload.accent[1]}2f, transparent 30rem),#0a1621; }
     main { width:min(1040px,calc(100% - 40px)); margin:0 auto; padding:72px 0; }
     header { border:1px solid #ffffff1c; border-radius:32px; padding:clamp(32px,6vw,72px); background:#11131ee8; box-shadow:0 28px 90px #0008; }
     .brand { display:flex; align-items:center; justify-content:space-between; margin-bottom:84px; color:#c4c8d6; font-size:14px; }

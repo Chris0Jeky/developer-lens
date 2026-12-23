@@ -55,7 +55,7 @@ const CHAPTERS: Record<
     title: () => 'A development trail came into focus.',
     description: (data) =>
       `${formatNumber(data.summary.contributions)} visible contribution signals formed the story.`,
-    accent: ['#9b6cff', '#45ddbd'],
+    accent: ['#f0be73', '#6aa6ff'],
   },
   constellation: {
     eyebrow: '02 · The constellation',
@@ -106,7 +106,7 @@ const CHAPTERS: Record<
     eyebrow: '09 · The next lens',
     title: () => 'A reflection, not a verdict.',
     description: () => 'The next chapter starts with deciding what deserves attention.',
-    accent: ['#865ee8', '#3fd2ac'],
+    accent: ['#6aa6ff', '#f0be73'],
   },
 }
 
@@ -121,7 +121,7 @@ const OVERVIEW = {
   title: () => 'A development trail, brought into focus.',
   description: (data: DashboardData) =>
     `${formatNumber(data.summary.commits)} commit signals across ${formatNumber(data.summary.activeWeeks)} active weeks—mapped as rhythm, delivery, and project gravity.`,
-  accent: ['#966cff', '#43ddb9'] as [string, string],
+  accent: ['#f0be73', '#6aa6ff'] as [string, string],
 }
 
 function formatNumber(value: number): string {

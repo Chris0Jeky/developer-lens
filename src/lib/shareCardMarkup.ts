@@ -9,7 +9,7 @@ function escapeXml(value: string): string {
     .replaceAll("'", '&apos;')
 }
 
-function wrapText(value: string, maximum = 34): string[] {
+function wrapText(value: string, maximum = 28): string[] {
   const words = value.split(/\s+/)
   const lines: string[] = []
   let line = ''
@@ -50,9 +50,9 @@ export function buildShareCardSvg(payload: SharePayload): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="${escapeXml(payload.title)}">
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#090a13"/>
-      <stop offset="0.56" stop-color="#101020"/>
-      <stop offset="1" stop-color="#080a11"/>
+      <stop offset="0" stop-color="#0a1621"/>
+      <stop offset="0.56" stop-color="#0f1e2b"/>
+      <stop offset="1" stop-color="#0a1621"/>
     </linearGradient>
     <radialGradient id="glowOne">
       <stop offset="0" stop-color="${payload.accent[0]}" stop-opacity=".82"/>
@@ -62,17 +62,17 @@ export function buildShareCardSvg(payload: SharePayload): string {
       <stop offset="0" stop-color="${payload.accent[1]}" stop-opacity=".64"/>
       <stop offset="1" stop-color="${payload.accent[1]}" stop-opacity="0"/>
     </radialGradient>
-    <filter id="blur"><feGaussianBlur stdDeviation="42"/></filter>
-    <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="42"/></filter>
+    <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
     <style>
-      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #f7f5ff; }
-      .eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 3.2px; fill: #b7bdd0; }
-      .title { font-size: 58px; font-weight: 720; letter-spacing: -2.2px; }
-      .description { font-size: 21px; fill: #b8bdcf; }
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #f6f1e6; }
+      .eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 3.2px; fill: #b9c6cf; }
+      .title { font-family: "Palatino Linotype", Palatino, Georgia, serif; font-size: 58px; }
+      .description { font-size: 21px; fill: #b9c6cf; }
       .stat-value { font-size: 42px; font-weight: 720; }
-      .stat-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; fill: #838ba5; }
-      .range { font-size: 14px; font-weight: 650; fill: #ddd5ff; }
-      .footer { font-size: 13px; fill: #8e95aa; }
+      .stat-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; fill: #93a5b2; }
+      .range { font-size: 14px; font-weight: 650; fill: #f9e3bd; }
+      .footer { font-size: 13px; fill: #93a5b2; }
       .brand { font-size: 18px; font-weight: 720; letter-spacing: .2px; }
     </style>
   </defs>
@@ -82,7 +82,7 @@ export function buildShareCardSvg(payload: SharePayload): string {
   <circle cx="1035" cy="300" r="134" fill="none" stroke="${payload.accent[0]}" stroke-opacity=".5" stroke-width="1.5"/>
   <circle cx="1035" cy="300" r="91" fill="none" stroke="${payload.accent[1]}" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="5 10"/>
   <circle cx="1035" cy="300" r="52" fill="${payload.accent[0]}" fill-opacity=".78" filter="url(#soft)"/>
-  <circle cx="1035" cy="300" r="38" fill="#17142b" stroke="#ece5ff" stroke-opacity=".5"/>
+  <circle cx="1035" cy="300" r="38" fill="#0a1621" stroke="#f6f1e6" stroke-opacity=".5"/>
   <circle cx="1160" cy="218" r="11" fill="${payload.accent[1]}"/>
   <circle cx="906" cy="420" r="8" fill="${payload.accent[0]}"/>
   <rect x="48" y="40" width="1104" height="550" rx="34" fill="none" stroke="#ffffff" stroke-opacity=".09"/>
@@ -96,7 +96,7 @@ export function buildShareCardSvg(payload: SharePayload): string {
   <text class="eyebrow" x="82" y="168">${escapeXml(payload.eyebrow.toUpperCase())}</text>
   <text class="title" x="82" y="236">${title}</text>
   <text class="description" x="84" y="${descriptionStart}">${description}</text>
-  <line x1="82" y1="430" x2="826" y2="430" stroke="#ffffff" stroke-opacity=".11"/>
+  <line x1="82" y1="416" x2="826" y2="416" stroke="#ffffff" stroke-opacity=".11"/>
   ${statCells}
   <text class="footer" x="82" y="565">${escapeXml(payload.privacyNote)}</text>
   <text class="footer" x="1108" y="565" text-anchor="end">developer-lens</text>
