@@ -1,11 +1,11 @@
 {
   "version": "0.2.0",
-  "sdk": "3.3.1",
+  "sdk": "3.3.2",
   "source": "Chris0Jeky/Pulseboard:observatory",
   "installs": {
     "observatory/pulseboard.js": {
       "project": "developer-lens",
-      "sha256": "08a1d352e6b1d8edbf76d1fea40992cfc8134c58dfa6718a5394dc80715365b5",
+      "sha256": "aa87a3b8bf66751fb7f827db5fcb12a78622bf3d57d89b34270e957a4ab4f005",
       "release": "unattributed",
       "served_as": "pulseboard.js",
       "builds": [
