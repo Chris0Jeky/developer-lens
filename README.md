@@ -2,7 +2,7 @@
 
 A local-first retrospective of a body of work: the evidence stays evidence, the pattern stays a calculation, and the hypothesis stays labelled.
 
-<p align="center"><img src="docs/assets/developer-lens-cards.png" alt="Two cards from the public showcase, marked Observed and High Confidence. One says 26 active weeks, with room to breathe. Under each card is its evidence trail, such as 121 active days, and a line saying what the numbers do not measure." width="100%"></p>
+<p align="center"><img src="docs/assets/developer-lens-cards.png" alt="Two cards from the public showcase, marked Observed and High Confidence. One says 26 active weeks, with room to breathe. Each card lists its evidence trail, such as 121 active days, and has a line saying what the numbers do not measure." width="100%"></p>
 
 Two cards from the public showcase. Every project and event in it is invented.
 

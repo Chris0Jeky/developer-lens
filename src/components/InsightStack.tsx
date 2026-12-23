@@ -21,11 +21,11 @@ const ORDER_ICONS = {
   3: FlaskConical,
 }
 
-// Says only what the cards themselves show: this component cannot see whether collection was complete.
+// Says only which label is absent: this component cannot see why, nor whether collection was complete.
 const EMPTY_EXPLANATIONS: Record<InsightOrder, string> = {
-  1: 'No observed connection to show: none of the cards was counted directly from a source.',
-  2: 'No derived connection to show: none of the cards combines observed fields.',
-  3: 'No hypothesis to show: a card becomes one only when several signals support it, and here none did.',
+  1: 'No connection in this period is marked Observed.',
+  2: 'No connection in this period is marked Derived.',
+  3: 'No connection in this period is marked Hypothesis. That label needs independent signals that align.',
 }
 
 export function InsightStack({ insights }: { insights: Insight[] }) {
