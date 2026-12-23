@@ -2,7 +2,7 @@ name: PR gate
 
 # Hosted proving gate for pull requests. Every step mirrors a local proving command from
 # CLAUDE.md "Run and prove" (the shared canon); a failure here is meant to block the merge. Read-only by design:
-# no secrets, no real data, no capability activation — the showcase build is the synthetic
+# no stored secrets, no real data, no capability activation — the showcase build is the synthetic
 # privacy canary (`verify:showcase` runs at the end of `npm run build:showcase`).
 # `main` pushes keep their own gate in `pages.yml`, so this workflow has no push trigger.
 
@@ -33,6 +33,9 @@ jobs:
     steps:
       - name: Check out the pull request
         uses: actions/checkout@v6
+        with:
+          # Nothing after this needs git credentials, so the token is not left where every step can read it.
+          persist-credentials: false
 
       - name: Set up Node.js
         # Matches the locked local proving runtime (Node 24; better-sqlite3 is ABI-specific).
@@ -46,6 +49,11 @@ jobs:
         run: npm ci
 
       - name: Verify project context
+        # The issue-template check reads this repository's live labels. Without a token GitHub counts that
+        # request against the runner's shared address, which is often used up (HTTP 403). This is the
+        # workflow's own token, held to `contents: read` above. A failed lookup still fails the step.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run verify:context
 
       - name: Check generated planning artifacts for drift
