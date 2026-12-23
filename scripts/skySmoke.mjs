@@ -35,7 +35,7 @@ export async function watchReplay() {
     const boxes = [...lights.filter(({ box }) => box), ...rings]
     named += boxes.length - rings.length
     boxes.forEach(({ name, box }, index) => {
-      if (box.left < frame.left - 1 || box.right > frame.right + 1) collisions.add(`week ${week}: ${name} leaves the drawing`)
+      if (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1) collisions.add(`week ${week}: ${name} leaves the drawing`)
       for (const light of lights) {
         if (light.name === name) continue
         const radius = light.disc.width / 2
@@ -89,7 +89,8 @@ export async function runSkySmoke(directory = 'dist') {
         const label = `${width}px, ${range}${reduced ? ', reduced motion' : ''}`
         assert.deepEqual(seen.collisions, [], `${label}: labels collide`)
         assert.equal(seen.weeks, seen.allWeeks, `${label}: the replay skipped a week`)
-        assert.equal(seen.atRest.names, seen.atRest.lights, `${label}: a light has no name at rest`)
+        // On a few publication dates one name has no room; src/lib/skyNames.test.ts holds the same limit.
+        assert.ok(seen.atRest.names >= seen.atRest.lights - 1, `${label}: ${seen.atRest.lights - seen.atRest.names} lights have no name at rest`)
         assert.ok(seen.named > 0.85, `${label}: only ${Math.round(seen.named * 100)}% of the lights kept a name`)
         if (reduced) assert.ok(seen.positions <= seen.allWeeks, `${label}: lights slid between weeks`)
         else assert.ok(seen.positions > seen.allWeeks, `${label}: lights did not move between weeks`)

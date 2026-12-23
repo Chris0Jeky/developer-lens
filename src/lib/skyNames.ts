@@ -114,6 +114,8 @@ export function labelsWithRoom(
     const hasRoom =
       box.left >= -0.5 &&
       box.right <= frame.width + 0.5 &&
+      box.top >= -0.5 &&
+      box.bottom <= frame.height + 0.5 &&
       !lights.some((other) => other !== light && covers(box, other)) &&
       !shown.some((other) => touches(box, other))
     if (hasRoom || key === chosen) {
