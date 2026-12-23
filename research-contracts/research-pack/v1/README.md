@@ -54,8 +54,9 @@ these; consumers that need full validity MUST run the TypeScript validator:
    runtime `CanonicalUtcSchema` (`canonicalUtcMicros`), which parses real calendar micros. Draft
    2020-12 `pattern`/`format` validates lexical shape, not calendar existence, so this is a
    single-field runtime-only check (not a sibling comparison).
-6. **Windows end by `generated_at`.** No present window may end after the pack was made, in C0 or C1.
-   This compares two fields, like rule 1.
+6. **C1 windows end by `generated_at`.** No present C1 window may end after the pack was made. This
+   compares two fields, like rule 1. C0 is exempt: an invented timeline may run past the pack's date,
+   and the lab's frozen WB-C1 benchmark does.
 7. **Nonempty artifacts.** A present relation must have `artifact.size_bytes` above 0: a Parquet file
    with no rows still has bytes. The schema could say this; it was added to the runtime after these v1
    bytes were published and pinned, so they stay as they are.

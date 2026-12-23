@@ -384,17 +384,6 @@ export const ResearchPackSchema = z
         message: 'C1 generated_at must be the UTC Monday start of an ISO week',
       })
     }
-    const generatedAt = canonicalUtcMicros(value.generated_at)!
-    for (const availabilityName of ['event', 'collection', 'feature'] as const) {
-      const { window } = value.temporal_availability[availabilityName]
-      if (window !== null && canonicalUtcMicros(window.end)! > generatedAt) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['temporal_availability', availabilityName, 'window', 'end'],
-          message: 'availability windows may not end after generated_at',
-        })
-      }
-    }
     if (value.classification === 'C1') {
       const cutoff = utcCalendarMonthsBefore(value.generated_at, 36)
       for (const availabilityName of ['event', 'collection', 'feature'] as const) {
@@ -408,6 +397,13 @@ export const ResearchPackSchema = z
               message: `C1 ${availabilityName} window ${boundary} must be the UTC Monday start of an ISO week`,
             })
           }
+        }
+        if (canonicalUtcMicros(availability.window.end)! > canonicalUtcMicros(value.generated_at)!) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['temporal_availability', availabilityName, 'window', 'end'],
+            message: 'C1 availability windows may not end after generated_at',
+          })
         }
         if (cutoff !== undefined && canonicalUtcMicros(availability.window.start)! < cutoff) {
           ctx.addIssue({

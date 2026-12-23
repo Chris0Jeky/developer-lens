@@ -458,12 +458,11 @@ describe('ResearchPack v1 producer contract', () => {
     expect(() => ResearchPackSchema.parse(pack)).toThrow(message)
   })
 
-  it('refuses a window that outlives the pack, by a microsecond and in an invented C0 pack too', async () => {
+  // The lab's frozen WB-C1 benchmark runs an invented timeline past its own logical run date.
+  it('lets an invented C0 timeline run past generated_at', async () => {
     const pack = await fixtureValue()
-    pack.temporal_availability.event.window.end = pack.generated_at
+    pack.temporal_availability.event.window.end = '2030-01-07T00:00:00Z'
     expect(ResearchPackSchema.safeParse(pack).success).toBe(true)
-    pack.temporal_availability.event.window.end = pack.generated_at.replace('Z', '.000001Z')
-    expect(() => ResearchPackSchema.parse(pack)).toThrow(/may not end after generated_at/)
   })
 
   it('keeps availability and relation state invariants in runtime and standalone schema', async () => {
