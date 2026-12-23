@@ -28,6 +28,8 @@ function closingReading(insights: readonly Insight[]): Insight | undefined {
 }
 
 interface StoryRoomProps {
+  /** Wrapped or Share lies over the room. */
+  covered?: boolean
   data: DashboardData
   navigate: Navigate
   publicShowcase: boolean
@@ -35,7 +37,7 @@ interface StoryRoomProps {
   onOpenWrapped: () => void
 }
 
-export function StoryRoom({ data, navigate, onOpenShare, onOpenWrapped, publicShowcase }: StoryRoomProps) {
+export function StoryRoom({ covered, data, navigate, onOpenShare, onOpenWrapped, publicShowcase }: StoryRoomProps) {
   const sky = useMemo(() => buildSky(data.repositories, data.weekly), [data])
   const reading = closingReading(data.insights)
 
@@ -50,7 +52,7 @@ export function StoryRoom({ data, navigate, onOpenShare, onOpenWrapped, publicSh
       </header>
 
       {sky ? (
-        <AttentionSky key={`${data.meta.range}-${data.meta.from}`} sky={sky}>
+        <AttentionSky covered={covered} key={`${data.meta.range}-${data.meta.from}`} sky={sky}>
           A commit counts 1, a pull request 5, a review 3 and an issue 2.
           {sky.hiddenCount > 0 &&
             ` ${sky.hiddenCount} more ${sky.hiddenCount === 1 ? 'repository is' : 'repositories are'} counted but not drawn.`}{' '}

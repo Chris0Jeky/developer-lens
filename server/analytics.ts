@@ -886,11 +886,11 @@ function buildInsights(args: {
       order: 3,
       category: 'trajectory',
       eyebrow: 'Hypothesis · pattern connection',
-      title: 'Much of the sorted work was upkeep',
+      title: 'Much of the work was upkeep',
       body: 'One repository drew at least a quarter of the activity, and many commits were fixes, tests, documentation, refactoring or maintenance. Together, that looks like a time of making existing things sturdier.',
       evidence: [
         `${Math.round(topShare * 100)}% of the counted activity in one repository`,
-        `${Math.round((quietCraft / themedTotal) * 100)}% of the sorted commits were upkeep`,
+        `${Math.round((quietCraft / themedTotal) * 100)}% of the commits read as upkeep`,
         `${summary.mergedPullRequests} pull requests merged`,
       ],
       caveat: 'Commits are sorted by the words in their subject lines. This is a guess about a pattern, not about why it happened or what it was worth.',

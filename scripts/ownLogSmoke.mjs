@@ -77,6 +77,7 @@ export async function runOwnLogSmoke(directory = 'dist') {
 
     requests.length = 0
     await load('paste')
+    assert.equal(await page.evaluate(`document.querySelector('.sky__play').textContent.trim()`), 'Pause', 'the story did not start by itself')
     // Use it: let it play to the end, choose every light, open the list.
     await page.poll(`document.querySelector('.sky__play').textContent.trim() !== 'Pause'`, 30_000)
     await page.evaluate(`document.querySelectorAll('.sky__light').forEach((light) => light.click())`)

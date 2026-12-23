@@ -381,16 +381,17 @@
   transition: transform 0.12s ease-out;
 }
 
-.sky__play:active,
-.primary-button:active {
-  transform: scale(0.96);
-}
-
 .sky__play:hover,
 .primary-button:hover,
 .wrapped-finish:hover {
   background: #ffd79a;
   box-shadow: none;
+  transform: none;
+}
+
+.sky__play:active,
+.primary-button:active {
+  transform: scale(0.96);
 }
 
 .sky__timeline {
@@ -1025,7 +1026,7 @@
   }
 
   .story-opening h1 {
-    font-size: clamp(24px, 7.4vw, 38px);
+    font-size: clamp(22px, 6.6vw, 38px);
   }
 
   .story-opening__lede {
@@ -1035,7 +1036,7 @@
   }
 
   .sky__stage {
-    height: clamp(300px, 100svh - 440px, 104vw);
+    height: clamp(260px, 100svh - 445px, 104vw);
   }
 
   .sky__light span {

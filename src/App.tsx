@@ -168,17 +168,17 @@ function DashboardApp() {
               <Sparkles size={15} aria-hidden="true" />
               {publicShowcase ? (
                 <span>
-                  A sample: every project and event below is invented.{' '}
+                  Every project and event below is invented.{' '}
                   {/* Only the public build carries that page. */}
                   {import.meta.env.MODE === 'showcase' && (
                     <>
-                      <a href="your-log.html">Try your own Git log</a> in this browser, or{' '}
+                      <a href="your-log.html">Try your own Git log</a> or{' '}
                     </>
                   )}
                   <a href={RUN_IT_YOURSELF_URL} rel="noreferrer" target="_blank">
-                    {import.meta.env.MODE === 'showcase' ? 'run' : 'Run'} it on your repositories
-                  </a>{' '}
-                  on your computer.
+                    {import.meta.env.MODE === 'showcase' ? 'install the tool' : 'Run it on your repositories'}
+                  </a>
+                  .
                 </span>
               ) : (
                 <span>
@@ -190,6 +190,7 @@ function DashboardApp() {
           <main aria-label={ROOMS.find((entry) => entry.room === room)?.label} ref={main} tabIndex={-1}>
             {room === 'story' && (
               <StoryRoom
+                covered={wrappedOpen || shareContext !== null}
                 data={data}
                 navigate={navigate}
                 onOpenShare={() => openShare({ kind: 'overview' })}

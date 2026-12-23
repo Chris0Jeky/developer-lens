@@ -7,7 +7,8 @@ complete decision story. It shows why a more complex detector was rejected while
 baseline remained. The earlier [synthetic V2 story](https://chris0jeky.github.io/developer-lens/?demo=v2)
 remains the shorter 3-5 minute product-only fallback. The regular
 [public showcase](https://chris0jeky.github.io/developer-lens/) opens on *Story*, a map of where the
-attention went that plays itself once, week by week, and can be replayed. *System* holds the charts, *Lab* links to the Method
+attention went that plays itself once, week by week, and can be replayed. With
+reduced motion turned on it opens still, on the last week. *System* holds the charts, *Lab* links to the Method
 Trial, and *Sources* says what the data cannot see.
 
 ## Boundary to state first

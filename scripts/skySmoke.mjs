@@ -61,6 +61,8 @@ export async function watchReplay() {
   // Moving the timeline to its end stops it there.
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(slider, slider.max)
   slider.dispatchEvent(new Event('input', { bubbles: true }))
+  // Names that have room again fade in over 0.2 seconds.
+  await new Promise((done) => setTimeout(done, 400))
   await nextFrame()
   look()
   const atRest = { lights: lit, names: named }
