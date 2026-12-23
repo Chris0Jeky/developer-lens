@@ -61,7 +61,8 @@ these; consumers that need full validity MUST run the TypeScript validator:
    with no rows still has bytes. The schema could say this; it was added to the runtime after these v1
    bytes were published and pinned, so they stay as they are.
 
-The lab's `ResearchPack` model applies rules 1 to 4, 6 and 7 as well, and both test suites run the
-same rejected packs.
+The lab's `ResearchPack` model applies these seven rules too, and both test suites run the same
+rejected packs for rules 4, 6 and 7. It does not yet refuse every feature and unit name that this
+validator refuses.
 
 [draft]: https://json-schema.org/draft/2020-12/schema
