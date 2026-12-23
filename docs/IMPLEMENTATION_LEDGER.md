@@ -6346,3 +6346,24 @@ stored Phase E endpoint remains unwired/default off.
 **Resume.** Refresh live GitHub before acting on this snapshot. Continue with bounded UI/UX or
 maintenance slices without redoing the delivered surfaces; keep the release and activation
 gates above.
+
+## 2026-12-23 - four rooms and the Lab exhibits (PRs #479-#485)
+
+The owner asked for a redesign that brings back the fun and delivers what the Lab had found.
+
+| PR | Merge | What changed |
+|---|---|---|
+| #479 | deploy 51302406626 | The six-month sample tells a story, and the page says how to run the tool |
+| #480 | `a4bfb0be` | A folder named `app.git` is counted apart from `app` |
+| #481 | deploy 51303489904 | Tracked files over 1 MiB are checked; two Method Trial sentences corrected |
+| #482 | `25ec83ae`, deploy 51307639989 | Story, System, Lab and Sources replace the one-page dashboard |
+| #483 | deploy 51310745674 | Lab puzzle, alarm dial and open-change curve |
+| #484 | deploy cancelled, replaced by #483 | `es-toolkit` 1.54.0 and `parse5` 8.1.1 clear two high advisories |
+| #485 | `7fa14d9f`, deploy 51312524248 | Link preview, tab icon and share cards match the page; the build ships the committed PNG |
+
+`shared/types.ts` gained one optional field, the weekly attention of each repository. Method Trial
+v1 bytes, the lens-projection fixture and the activation state did not change. #257 was closed;
+#182 and #189 carry a comment with what is still open.
+
+Not checked: a real private dashboard, a screen reader, or reduced motion in a browser. The
+aesthetic sign-off in `Chris0Jeky/developer-lens::HUMAN_TODO.md::q-10(c)` is still open.

@@ -9,8 +9,8 @@ export function SourcesRoom({ data, publicShowcase }: { data: DashboardData; pub
         <h1>Every insight should know what it cannot see</h1>
         <p>
           {publicShowcase
-            ? 'The hosted artifact keeps its synthetic boundary as visible as its results.'
-            : 'Private data is useful only if its boundary is as visible as its result.'}
+            ? 'Run on your own repositories, this page lists each source and what it could not collect. The public sample is generated, so its file is complete.'
+            : 'Each source behind these charts, and what it could not collect.'}
         </p>
       </div>
       <article className="panel coverage-wrap">
