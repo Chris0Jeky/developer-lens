@@ -26,7 +26,7 @@ export async function watchReplay() {
     const lights = [...stage.querySelectorAll('.sky__light')].filter(shows).map((light) => {
       const disc = light.querySelector('i').getBoundingClientRect()
       const label = light.querySelector('span')
-      return { name: label.textContent, disc, box: shows(label) ? label.getBoundingClientRect() : null }
+      return { name: label.textContent, disc, box: shows(label) && label.textContent.trim() && label.offsetWidth ? label.getBoundingClientRect() : null }
     })
     positions.add(lights.map(({ disc }) => `${disc.x.toFixed(1)},${disc.y.toFixed(1)}`).join(' '))
     const rings = [...stage.querySelectorAll('[data-ring]')].filter(shows)
@@ -73,6 +73,16 @@ export async function watchReplay() {
     await nextFrame()
     look()
   }
+  // A name wider than the drawing, asked for with the keyboard, is cut short instead of running off.
+  const light = [...stage.querySelectorAll('.sky__light')].find(shows)
+  const label = light.querySelector('span')
+  label.append('-with-a-very-long-name'.repeat(12))
+  light.focus({ focusVisible: true })
+  await nextFrame()
+  await nextFrame()
+  const cut = label.getBoundingClientRect()
+  const edge = stage.getBoundingClientRect()
+  if (!shows(label) || cut.left < edge.left - 1 || cut.right > edge.right + 1) collisions.add('a very long name leaves the drawing')
   return { frames, weeks: weeks.size, allWeeks: Number(slider.max) + 1, positions: positions.size, named: kept, atRest, collisions: [...collisions] }
 }
 

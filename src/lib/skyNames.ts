@@ -29,12 +29,13 @@ const CLEAR = 2
 
 /** The sky on a small phone, for the first drawing and for places that cannot measure text. */
 export function estimateFrame(sky: Sky): SkyFrame {
+  const width = 343
   return {
-    width: 343,
+    width,
     height: 390,
     line: 15,
     names: Object.fromEntries(
-      sky.lights.map((light) => [light.key, light.name.length * 6.6 + (light.isPrivate ? 13 : 0)]),
+      sky.lights.map((light) => [light.key, Math.min(width, light.name.length * 6.6 + (light.isPrivate ? 13 : 0))]),
     ),
     rings: Object.fromEntries(RINGS.map(({ label }) => [label, label.length * 6 + 12])),
   }

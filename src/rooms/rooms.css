@@ -181,6 +181,7 @@
 .sky__stage {
   position: relative;
   height: clamp(360px, 100svh - 370px, 680px);
+  container-type: inline-size;
   grid-area: stage;
 }
 
@@ -255,16 +256,22 @@
   position: absolute;
   top: calc(50% + var(--size) / 2 + 5px);
   left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  overflow: clip;
+  width: max-content;
+  max-width: 100cqw;
   color: var(--text);
   font-size: 13px;
   line-height: 1.2;
+  overflow-clip-margin: 8px;
+  text-overflow: ellipsis;
   text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
   transform: translateX(var(--anchor));
   transition: opacity 0.2s;
   white-space: nowrap;
+}
+
+.sky__light svg {
+  margin-right: 4px;
 }
 
 .sky__light--above span {
