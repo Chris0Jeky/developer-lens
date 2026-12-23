@@ -250,10 +250,10 @@ export function AttentionSky({
             value={week}
           />
         </div>
-        <output className="sky__week">
+        <div className="sky__week">
           <small>Week of</small>
           {sky.weeks[week].label}
-        </output>
+        </div>
       </div>
 
       <div className="sky__reading">
@@ -274,6 +274,7 @@ export function AttentionSky({
             </>
           ) : moment ? (
             <>
+              <small>Week of {sky.weeks[moment.week].label}</small>
               <h2>{moment.title}</h2>
               <p>{moment.detail}</p>
             </>

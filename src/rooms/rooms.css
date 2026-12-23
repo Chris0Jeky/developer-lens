@@ -402,6 +402,15 @@
   overflow-wrap: anywhere;
 }
 
+.sky__caption small {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.app > main:focus {
+  outline: none;
+}
+
 .sky__caption p {
   margin: 0;
   color: var(--text-soft);

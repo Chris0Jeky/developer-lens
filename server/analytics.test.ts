@@ -115,6 +115,16 @@ describe('analyzeDataset', () => {
     expect(dashboard.summary.linesDeleted).toBe(2)
     expect(dashboard.repositories[0]?.localCommits).toBe(1)
     expect(dashboard.weekly.reduce((sum, week) => sum + week.total, 0)).toBe(2)
+
+    // One review in the week of 19 January adds its weight of 3 to that week and no other.
+    const reviewed = analyzeDataset({
+      ...raw,
+      reviews: [{ id: 'review-1', repository: 'test/project', occurredAt: '2026-01-21T12:00:00.000Z' } as RawDataset['reviews'][number]],
+    })
+    const before = dashboard.repositories[0].weeklyAttention!
+    const after = reviewed.repositories[0].weeklyAttention!
+    const changed = after.flatMap((value, week) => (value === before[week] ? [] : [[reviewed.weekly[week].label, value - before[week]]]))
+    expect(changed).toEqual([['19 Jan', 3]])
   })
 
   it('uses collected GitHub line totals when commit detail lacks file statistics', () => {

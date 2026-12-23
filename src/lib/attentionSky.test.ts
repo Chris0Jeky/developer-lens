@@ -40,6 +40,13 @@ describe('buildSky', () => {
     expect(new Set(buildSky(crowd, weeks(5))!.lights.map((light) => light.nameAbove)).size).toBe(2)
   })
 
+  it('always draws a repository that leads some week, however small its total', () => {
+    const steady = Array.from({ length: 13 }, (_, index) => repository(`steady-${index}`, [9, 9, 9, 9, 0, 0, 0, 0]))
+    const sky = buildSky([...steady, repository('late', [0, 0, 0, 0, 0, 0, 0, 5])], weeks(8))!
+    expect(sky.lights).toHaveLength(12)
+    expect(skyMoments(sky).at(-1)?.title).toBe('It ends around late')
+  })
+
   it('counts repositories it leaves out', () => {
     const many = Array.from({ length: 14 }, (_, index) => repository(`r${index}`, [1]))
     const sky = buildSky([...many, repository('silent', [0])], weeks(1))!
@@ -53,7 +60,7 @@ describe('buildSky', () => {
     for (const metric of demo.repositories) {
       const total = metric.weeklyAttention!.reduce((sum, value) => sum + value, 0)
       expect(metric.weeklyAttention).toHaveLength(demo.weekly.length)
-      expect(total).toBeGreaterThanOrEqual(metric.commits)
+      expect(total).toBe(metric.engagement)
     }
   })
 })
@@ -102,6 +109,15 @@ describe('skyMoments', () => {
       skyMoments(buildSky([repository('first', first), repository('burst', burst)], weeks(12))!).map(({ title }) => title)
     expect(titles(flat)).toContain('burst moves to the centre')
     expect(titles(answering)).not.toContain('burst moves to the centre')
+  })
+
+  it('does not call a tie a change of lead', () => {
+    const first = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+    const second = [1, 1, 1, 1, 5, 5, 5, 5, 5, 5]
+    for (const order of [[first, second], [second, first]]) {
+      const sky = buildSky(order.map((series, index) => repository(`r${index}`, series)), weeks(10))!
+      expect(skyMoments(sky).some(({ title }) => title.includes('moves to the centre'))).toBe(false)
+    }
   })
 
   it('says nothing about a window too short to compare', () => {

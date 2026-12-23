@@ -172,12 +172,20 @@ describe('Developer Lens app', () => {
     expect(screen.queryAllByRole('link', { name: /coverage cockpit/i })).toHaveLength(offered ? 1 : 0)
   })
 
-  it('lands an old one-page link on its section of System', async () => {
+  it.each(['/#projects', '/?view=system#repo-ledger'])('keeps %s on Projects', async (address) => {
     serve(publicDemo)
-    window.history.replaceState({}, '', '/#projects')
+    window.history.replaceState({}, '', address)
     render(<App />)
     const tabs = await screen.findByRole('navigation', { name: /sections/i }, LAZY_SURFACE)
     expect(within(tabs).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('moves focus into the new room when the link that opened it is gone', async () => {
+    serve(publicDemo)
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(await screen.findByRole('link', { name: /visit the lab/i }))
+    expect(screen.getByRole('main', { name: 'Lab' })).toHaveFocus()
   })
 
   it('opens a private dashboard on Story once and on System afterwards', async () => {
