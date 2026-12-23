@@ -50,7 +50,7 @@ const issuesOf = (value: unknown): string[] => {
 }
 
 function showcaseDashboard(): DashboardData {
-  return withPinnedUtc(() => createPublicShowcaseDashboard('12m', new Date(LENS_PROJECTION_FIXTURE_GENERATED_AT)))
+  return withPinnedUtc(() => createPublicShowcaseDashboard('12m', new Date(LENS_PROJECTION_FIXTURE_GENERATED_AT), 'even'))
 }
 
 /** Invented local-looking dashboard: the synthetic showcase with alternate repositories marked private. */
