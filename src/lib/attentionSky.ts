@@ -147,6 +147,19 @@ export function lightSize(light: SkyLight, playhead: number, peakCumulative: num
   return 9 + Math.sqrt(valueAt(light.cumulative, playhead) / peakCumulative) * 34
 }
 
+/** How far back, in weeks, the trail behind a light reaches. */
+export const TRAIL_STEPS = [0.6, 1.2, 1.8, 2.4, 3, 3.6]
+
+/** A line through the repositories active in one week, in the order they stand around the centre. */
+export function weekFigure(lights: readonly SkyLight[], week: number, playhead: number): Array<{ x: number; y: number }> {
+  const active = lights
+    .filter((light) => (light.weights[week] ?? 0) > 0)
+    .map((light) => ({ ...lightPosition(light, playhead), turn: turn(light.angle) }))
+    .sort((a, b) => a.turn - b.turn)
+  if (active.length < 2) return []
+  return active.length > 2 ? [...active, active[0]] : active
+}
+
 function percent(share: number): string {
   return `${Math.round(share * 100)}%`
 }
