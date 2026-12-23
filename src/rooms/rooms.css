@@ -180,7 +180,7 @@
 
 .sky__stage {
   position: relative;
-  height: clamp(360px, 100svh - 370px, 680px);
+  height: clamp(340px, 100svh - 390px, 680px);
   container-type: inline-size;
   grid-area: stage;
 }
@@ -198,7 +198,7 @@
 
 .sky__ring {
   fill: none;
-  stroke: rgba(196, 216, 230, 0.17);
+  stroke: rgba(196, 216, 230, 0.24);
 }
 
 .sky__figure {
@@ -216,8 +216,9 @@
   position: absolute;
   left: 50%;
   padding: 0 6px;
-  color: #93a7b6;
-  background: var(--bg);
+  border-radius: 999px;
+  color: #a3b6c4;
+  background: #0d1b28;
   font-size: 11.5px;
   line-height: 1;
   transform: translate(-50%, -50%);
@@ -245,6 +246,23 @@
   background: radial-gradient(circle, #fffaf0 0 18%, var(--light) 58%);
   box-shadow: 0 0 calc(var(--size) * 0.9) color-mix(in srgb, var(--light) 55%, transparent);
   transform: translate(-50%, -50%);
+}
+
+.sky__light b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size);
+  height: var(--size);
+  border: 1.5px solid var(--light);
+  border-radius: 50%;
+  animation: sky-ripple 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  pointer-events: none;
+}
+
+@keyframes sky-ripple {
+  from { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
 }
 
 .sky__light--quiet i {
@@ -329,11 +347,14 @@
 
 .sky__console {
   display: grid;
+  position: relative;
   margin-top: 6px;
-  padding: 12px 0;
+  padding: 12px 22px 12px 14px;
   align-items: center;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid rgba(212, 226, 236, 0.18);
+  border-radius: 20px;
+  background: linear-gradient(rgba(148, 186, 212, 0.13), rgba(148, 186, 212, 0.05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 18px 40px -24px #000;
   grid-area: console;
   grid-template-columns: auto minmax(0, 1fr) 92px;
   gap: 24px;
@@ -357,6 +378,7 @@
   cursor: pointer;
   font-size: 15px;
   font-weight: 600;
+  transition: transform 0.12s ease-out;
 }
 
 .sky__play:hover,
@@ -365,6 +387,11 @@
   background: #ffd79a;
   box-shadow: none;
   transform: none;
+}
+
+.sky__play:active,
+.primary-button:active {
+  transform: scale(0.96);
 }
 
 .sky__timeline {
@@ -387,12 +414,29 @@
   fill: #86a4b8;
 }
 
+/* Weeks worth stopping at, on the timeline. */
+.sky__mark {
+  position: absolute;
+  bottom: -7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4a6377;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.sky__mark.is-past {
+  background: var(--brass);
+}
+
 .sky__needle {
   position: absolute;
   top: -4px;
   bottom: -4px;
   width: 2px;
   background: var(--brass);
+  box-shadow: 0 0 10px rgba(240, 190, 115, 0.7);
   pointer-events: none;
   transform: translateX(-1px);
 }
@@ -571,8 +615,27 @@
   margin-top: 0;
 }
 
-.closing-question__support ul {
-  padding-left: 18px;
+.closing-question__evidence {
+  display: grid;
+  margin: 0;
+  padding: 26px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-soft);
+  font-size: 15px;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  list-style: none;
+}
+
+.closing-question__evidence strong {
+  display: block;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: clamp(40px, 4.6vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
 .closing-question__limit {
@@ -946,26 +1009,34 @@
   }
 
   .demo-banner {
-    padding: 10px 16px;
+    padding: 8px 16px;
     align-items: flex-start;
+    font-size: 13px;
   }
 
+  /* The map and its controls share the first screen of a phone. */
   .story-opening {
-    padding: 26px 0 8px;
+    padding: 16px 0 4px;
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 6px;
   }
 
   .story-opening__range {
-    margin: 0;
+    display: none;
+  }
+
+  .story-opening h1 {
+    font-size: clamp(22px, 6.6vw, 38px);
   }
 
   .story-opening__lede {
-    font-size: 15.5px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
   }
 
   .sky__stage {
-    height: min(104vw, 62svh);
+    height: clamp(260px, 100svh - 445px, 104vw);
   }
 
   .sky__light span {
@@ -973,17 +1044,39 @@
   }
 
   .sky__console {
-    grid-template-columns: auto 1fr;
-    gap: 14px 20px;
+    padding: 12px 14px 14px 12px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 14px;
   }
 
-  .sky__week {
-    text-align: right;
+  /* Only the sign shows; the word stays the button's name. */
+  .sky__play {
+    width: 48px;
+    min-width: 0;
+    height: 48px;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
   }
 
   .sky__timeline {
-    grid-column: 1 / -1;
-    grid-row: 1;
+    height: 44px;
+  }
+
+  .closing-question__evidence {
+    padding-top: 20px;
+    gap: 14px;
+    font-size: 13.5px;
+  }
+
+  .closing-question__evidence strong {
+    font-size: 34px;
+  }
+
+  .sky__week {
+    min-width: 58px;
+    font-size: 18px;
+    text-align: right;
   }
 
   .sky__moments button {

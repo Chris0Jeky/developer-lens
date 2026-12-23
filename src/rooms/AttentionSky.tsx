@@ -21,17 +21,23 @@ const MS_PER_WEEK = 430
 const SEEK_MS = 650
 
 type Motion =
-  | { kind: 'play'; from: number; startedAt?: number }
-  | { kind: 'seek'; from: number; to: number; startedAt?: number }
+  | { kind: 'play' }
+  | { kind: 'seek'; from: number; to: number }
 
-/** One moving number, in weeks. Everything on screen is computed from it, so nothing can drift apart. */
-function usePlayhead(last: number, reduceMotion: boolean) {
-  const [playhead, setPlayhead] = useState(last)
-  const [motion, setMotion] = useState<Motion | null>(null)
-  const current = useRef(last)
+/**
+ * One moving number, in weeks. Everything on screen is computed from it, so nothing can drift apart.
+ * The map opens by playing once; for a reader who asked for less motion it opens on the last week.
+ * While something covers it, it waits where it is.
+ */
+function usePlayhead(last: number, reduceMotion: boolean, covered: boolean) {
+  const start = reduceMotion ? last : 0
+  const [playhead, setPlayhead] = useState(start)
+  const [motion, setMotion] = useState<Motion | null>(reduceMotion ? null : { kind: 'play' })
+  const current = useRef(start)
 
   useEffect(() => {
-    if (!motion) return
+    if (!motion || covered) return
+    const from = current.current
     let frame = 0
     let startedAt: number | undefined
     const step = (now: number) => {
@@ -41,7 +47,7 @@ function usePlayhead(last: number, reduceMotion: boolean) {
       let done: boolean
       if (motion.kind === 'play') {
         const travelled = elapsed / (reduceMotion ? MS_PER_WEEK * 2.5 : MS_PER_WEEK)
-        next = Math.min(last, motion.from + (reduceMotion ? Math.floor(travelled) : travelled))
+        next = Math.min(last, from + (reduceMotion ? Math.floor(travelled) : travelled))
         done = next >= last
       } else {
         const progress = Math.min(1, elapsed / SEEK_MS)
@@ -55,7 +61,7 @@ function usePlayhead(last: number, reduceMotion: boolean) {
     }
     frame = window.requestAnimationFrame(step)
     return () => window.cancelAnimationFrame(frame)
-  }, [last, motion, reduceMotion])
+  }, [covered, last, motion, reduceMotion])
 
   const jump = useCallback((week: number) => {
     setMotion(null)
@@ -70,11 +76,8 @@ function usePlayhead(last: number, reduceMotion: boolean) {
     [jump, reduceMotion],
   )
   const toggle = useCallback(() => {
-    setMotion((active) =>
-      active?.kind === 'play'
-        ? null
-        : { kind: 'play', from: current.current >= last ? 0 : current.current },
-    )
+    if (current.current >= last) current.current = 0
+    setMotion((active) => (active?.kind === 'play' ? null : { kind: 'play' }))
   }, [last])
 
   return { playhead, playing: motion?.kind === 'play', jump, seek, toggle }
@@ -140,10 +143,10 @@ function Trail({ light, playhead }: { light: SkyLight; playhead: number }) {
 }
 
 /** `children` finishes the reading guide: what counts as activity here, and what is not drawn. */
-export function AttentionSky({ children, sky }: { children: ReactNode; sky: Sky }) {
+export function AttentionSky({ children, covered = false, sky }: { children: ReactNode; covered?: boolean; sky: Sky }) {
   const last = sky.weeks.length - 1
   const reduceMotion = useReducedMotion() ?? false
-  const { playhead, playing, jump, seek, toggle } = usePlayhead(last, reduceMotion)
+  const { playhead, playing, jump, seek, toggle } = usePlayhead(last, reduceMotion, covered)
   const [selectedKey, setSelectedKey] = useState<string>()
   const moments = useMemo(() => skyMoments(sky), [sky])
   const { stage, frame } = useSkyFrame(sky)
@@ -171,6 +174,14 @@ export function AttentionSky({ children, sky }: { children: ReactNode; sky: Sky 
           preserveAspectRatio="none"
           viewBox={`${-SKY_EXTENT} ${-SKY_EXTENT} ${SKY_EXTENT * 2} ${SKY_EXTENT * 2}`}
         >
+          <defs>
+            <radialGradient id="sky-core">
+              <stop offset="0" stopColor="#f0be73" stopOpacity="0.2" />
+              <stop offset="0.35" stopColor="#4d86ad" stopOpacity="0.13" />
+              <stop offset="1" stopColor="#4d86ad" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="0" cy="0" fill="url(#sky-core)" r={SKY_EXTENT} />
           {RINGS.map(({ share }) => (
             <circle className="sky__ring" cx="0" cy="0" key={share} r={radiusForShare(share)} />
           ))}
@@ -224,6 +235,10 @@ export function AttentionSky({ children, sky }: { children: ReactNode; sky: Sky 
               type="button"
             >
               <i />
+              {/* A ripple on the light the story has just named. */}
+              {moment?.repositoryKey === light.key && playhead - moment.week < 3 && (
+                <b aria-hidden="true" key={moment.week} />
+              )}
               <span data-name={light.key}>
                 {light.isPrivate && <Lock aria-hidden="true" size={9} />}
                 {light.name}
@@ -254,6 +269,14 @@ export function AttentionSky({ children, sky }: { children: ReactNode; sky: Sky 
               )
             })}
           </svg>
+          {moments.map((entry) => (
+            <i
+              aria-hidden="true"
+              className={`sky__mark${entry.week <= playhead + 0.01 ? ' is-past' : ''}`}
+              key={entry.week}
+              style={{ left: `${((entry.week + 0.5) / sky.weeks.length) * 100}%` }}
+            />
+          ))}
           <i aria-hidden="true" className="sky__needle" style={{ left: `${((playhead + 0.5) / sky.weeks.length) * 100}%` }} />
           <input
             aria-label="Week"

@@ -8,6 +8,17 @@ import { roomHref, type Navigate } from './useRoom'
 
 const LEVELS = { 1: 'Observed', 2: 'Derived', 3: 'Hypothesis' } as const
 
+/** "21 pull requests merged" reads better as a large 21 with its words beside it. */
+function Evidence({ text }: { text: string }) {
+  const [, figure, words] = /^(\d[\d.,]*%?)\s+(.+)$/u.exec(text) ?? []
+  if (!figure) return <li>{text}</li>
+  return (
+    <li>
+      <strong>{figure}</strong> {words}
+    </li>
+  )
+}
+
 /** The reading that goes furthest beyond counting. */
 function closingReading(insights: readonly Insight[]): Insight | undefined {
   return insights.reduce<Insight | undefined>(
@@ -17,6 +28,8 @@ function closingReading(insights: readonly Insight[]): Insight | undefined {
 }
 
 interface StoryRoomProps {
+  /** Wrapped or Share lies over the room. */
+  covered?: boolean
   data: DashboardData
   navigate: Navigate
   publicShowcase: boolean
@@ -24,7 +37,7 @@ interface StoryRoomProps {
   onOpenWrapped: () => void
 }
 
-export function StoryRoom({ data, navigate, onOpenShare, onOpenWrapped, publicShowcase }: StoryRoomProps) {
+export function StoryRoom({ covered, data, navigate, onOpenShare, onOpenWrapped, publicShowcase }: StoryRoomProps) {
   const sky = useMemo(() => buildSky(data.repositories, data.weekly), [data])
   const reading = closingReading(data.insights)
 
@@ -35,12 +48,11 @@ export function StoryRoom({ data, navigate, onOpenShare, onOpenWrapped, publicSh
         <h1>Where did the attention go?</h1>
         <p className="story-opening__lede">
           Every light is a repository. The closer to the centre, the more of that month&rsquo;s work it held.
-          Press play and watch them move.
         </p>
       </header>
 
       {sky ? (
-        <AttentionSky key={`${data.meta.range}-${data.meta.from}`} sky={sky}>
+        <AttentionSky covered={covered} key={`${data.meta.range}-${data.meta.from}`} sky={sky}>
           A commit counts 1, a pull request 5, a review 3 and an issue 2.
           {sky.hiddenCount > 0 &&
             ` ${sky.hiddenCount} more ${sky.hiddenCount === 1 ? 'repository is' : 'repositories are'} counted but not drawn.`}{' '}
@@ -67,16 +79,16 @@ export function StoryRoom({ data, navigate, onOpenShare, onOpenWrapped, publicSh
           </div>
           <div className="closing-question__support">
             <p>{reading.body}</p>
-            <ul>
-              {reading.evidence.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
             {reading.caveat && <p className="closing-question__limit">What this cannot show: {reading.caveat}</p>}
             <a className="text-link" href={roomHref('system', 'insights')} onClick={navigate}>
               See every connection <ArrowRight aria-hidden="true" size={15} />
             </a>
           </div>
+          <ul className="closing-question__evidence">
+            {reading.evidence.map((item) => (
+              <Evidence key={item} text={item} />
+            ))}
+          </ul>
         </section>
       )}
 
@@ -100,7 +112,7 @@ export function StoryRoom({ data, navigate, onOpenShare, onOpenWrapped, publicSh
 
       <p className="story-room__trust">
         {publicShowcase
-          ? `${data.meta.coverageScore}% synthetic dataset coverage. No personal GitHub data.`
+          ? 'Every number here is invented. No personal GitHub data.'
           : `${data.meta.coverageScore}% source coverage. ${data.summary.privateRepositories} private repositories included, and nothing leaves this computer.`}{' '}
         <a href={roomHref('sources')} onClick={navigate}>
           What it can and cannot see

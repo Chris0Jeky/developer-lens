@@ -53,6 +53,17 @@ export async function watchReplay() {
   }
   const nextFrame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
   await nextFrame()
+  // The map opens by playing from the first week, unless the reader asked for less motion.
+  const opening = { playing: play.textContent.trim() === 'Pause', week: Number(slider.value) }
+  // The controls share the first screen with the map: nothing may cover the button.
+  const button = play.getBoundingClientRect()
+  const covered = !play.contains(document.elementFromPoint(button.x + button.width / 2, button.bottom - 2))
+  // Moving the timeline to its end stops it there.
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(slider, slider.max)
+  slider.dispatchEvent(new Event('input', { bubbles: true }))
+  // Names that have room again fade in over 0.2 seconds.
+  await new Promise((done) => setTimeout(done, 400))
+  await nextFrame()
   look()
   const atRest = { lights: lit, names: named }
   // The replay has to reach the last week by itself.
@@ -83,7 +94,7 @@ export async function watchReplay() {
   const cut = label.getBoundingClientRect()
   const edge = stage.getBoundingClientRect()
   if (!shows(label) || cut.left < edge.left - 1 || cut.right > edge.right + 1) collisions.add('a very long name leaves the drawing')
-  return { frames, weeks: weeks.size, allWeeks: Number(slider.max) + 1, positions: positions.size, named: kept, atRest, collisions: [...collisions] }
+  return { opening, covered, frames, weeks: weeks.size, allWeeks: Number(slider.max) + 1, positions: positions.size, named: kept, atRest, collisions: [...collisions] }
 }
 
 export async function runSkySmoke(directory = 'dist') {
@@ -101,12 +112,16 @@ export async function runSkySmoke(directory = 'dist') {
       const page = await pageSession(browser, build.origin, width)
       try {
         if (reduced) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+        if (width === 375) await page.send('Emulation.setDeviceMetricsOverride', { width, height: 780, deviceScaleFactor: 1, mobile: true })
         await page.send('Page.navigate', { url: `${build.origin}/developer-lens/` })
         await page.poll(`document.readyState === 'complete' && document.fonts.status === 'loaded' && document.querySelector('[data-testid="sky-stage"]') !== null`)
         await page.evaluate(`[...document.querySelectorAll('button')].find((button) => button.textContent.trim() === ${JSON.stringify(range)}).click()`)
         await page.poll(`document.querySelector('.sky__timeline input').max ${range === '1 year' ? '>' : '<'} 40`)
         const seen = await page.evaluate(`(${watchReplay.toString()})()`, 90_000)
         const label = `${width}px, ${range}${reduced ? ', reduced motion' : ''}`
+        assert.equal(seen.opening.playing, !reduced, `${label}: the map ${reduced ? 'moves by itself' : 'does not start by itself'}`)
+        assert.ok(reduced ? seen.opening.week === seen.allWeeks - 1 : seen.opening.week < 3, `${label}: the map opens on week ${seen.opening.week}`)
+        assert.ok(!seen.covered, `${label}: the play button is not on the first screen`)
         assert.deepEqual(seen.collisions, [], `${label}: labels collide`)
         assert.equal(seen.weeks, seen.allWeeks, `${label}: the replay skipped a week`)
         // On a few publication dates one name has no room; src/lib/skyNames.test.ts holds the same limit.
