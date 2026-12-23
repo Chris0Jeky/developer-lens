@@ -93,9 +93,9 @@ function covers(box: Box, light: Placed): boolean {
 }
 
 /**
- * The names that have room at one moment, by light key. The larger share speaks first; a name that
- * would touch another light or name is left out until there is room. The chosen one always speaks,
- * and the ring labels take what is left.
+ * The names that have room at one moment, by light key. The chosen light speaks first, then the
+ * larger share; a name that would touch another light or name is left out until there is room. The
+ * ring labels take what is left.
  */
 export function labelsWithRoom(
   sky: Sky,
@@ -118,7 +118,7 @@ export function labelsWithRoom(
       box.bottom <= frame.height + 0.5 &&
       !lights.some((other) => other !== light && covers(box, other)) &&
       !shown.some((other) => touches(box, other))
-    if (hasRoom || key === chosen) {
+    if (hasRoom) {
       shown.push(box)
       names.add(key)
     }

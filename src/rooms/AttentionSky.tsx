@@ -218,11 +218,14 @@ export function AttentionSky({
           const { x, y } = lightPosition(light, playhead)
           const share = valueAt(light.shares, playhead)
           const size = lightSize(light, playhead, sky.peakCumulative)
+          const crowded = !room.names.has(light.key)
+          // Asked for by hover or focus, a crowded name slides along its light instead of off the edge.
+          const side = crowded ? (y > 0 ? 'above' : 'below') : sides[index]
           return (
             <button
               aria-label={`${light.name}, ${share > 0 ? `${percentage(light.shares[week])} of the last four weeks` : 'quiet for the last four weeks'}`}
               aria-pressed={selected === light}
-              className={`sky__light sky__light--${sides[index]}${share < 0.005 ? ' sky__light--quiet' : ''}${room.names.has(light.key) ? '' : ' sky__light--crowded'}`}
+              className={`sky__light sky__light--${side}${share < 0.005 ? ' sky__light--quiet' : ''}${crowded ? ' sky__light--crowded' : ''}`}
               key={light.key}
               onClick={() => setSelectedKey((key) => (key === light.key ? undefined : light.key))}
               style={

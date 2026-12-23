@@ -284,11 +284,22 @@
   left: auto;
 }
 
-/* A name with no room leaves at once and comes back gently. */
-.sky__light--crowded:not(:hover, :focus-visible) span {
+/* A name with no room leaves at once and comes back gently. A pointer or the keyboard can still ask
+   for it; a tap cannot leave it lying there, and the caption names the light it chose. */
+.sky__light--crowded span {
   opacity: 0;
   pointer-events: none;
   transition: none;
+}
+
+.sky__light--crowded:focus-visible span {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .sky__light--crowded:hover span {
+    opacity: 1;
+  }
 }
 
 .sky__light:is(:hover, :focus-visible, [aria-pressed="true"]) {

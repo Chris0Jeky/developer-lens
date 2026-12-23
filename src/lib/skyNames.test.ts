@@ -10,9 +10,10 @@ const weeks = (count: number) =>
 const repository = (key: string, weeklyAttention: number[]) =>
   ({ key, displayName: key, isPrivate: false, weeklyAttention }) as unknown as RepositoryMetric
 
-// A real browser measures the overlaps in scripts/skySmoke.mjs; this covers the days it does not see.
+// A real browser measures the overlaps in scripts/skySmoke.mjs. This samples every fifteenth
+// publication day; all 366 passed when it was written.
 describe('labels of the opening map', () => {
-  it.each(['6m', '12m'] as const)('names the sample at phone width on any publication day, %s', (range) => {
+  it.each(['6m', '12m'] as const)('names the sample at phone width through the publication year, %s', (range) => {
     for (let offset = 0; offset < 366; offset += 15) {
       const now = new Date(Date.UTC(2026, 11, 23 + offset, 9))
       const demo = analyzeDataset(createDemoDataset(range, now))
@@ -31,7 +32,7 @@ describe('labels of the opening map', () => {
     }
   })
 
-  it('leaves out what has no room, keeps the leader, and always names the chosen light', () => {
+  it('leaves out what has no room, keeps the leader, and lets the chosen light speak first', () => {
     const crowd = Array.from({ length: 12 }, (_, index) =>
       repository(`a-very-long-repository-name-number-${index}`, [index === 7 ? 9 : 1]),
     )
@@ -41,8 +42,18 @@ describe('labels of the opening map', () => {
     const { names } = labelsWithRoom(sky, frame, sides, 0)
     expect(names.size).toBeLessThan(12)
     expect(names).toContain(crowd[7].key)
-    const left = sky.lights.find(({ key }) => !names.has(key))!
-    expect(labelsWithRoom(sky, frame, sides, 0, left.key).names).toContain(left.key)
+    // A light on its own has room for its name on some side; the crowd around it is what hides it.
+    const rescued = sky.lights.filter(
+      ({ key }) => !names.has(key) && labelsWithRoom(sky, frame, sides, 0, key).names.has(key),
+    )
+    expect(rescued.length).toBeGreaterThan(0)
+  })
+
+  it('never lets the chosen name leave the drawing', () => {
+    const sky = buildSky([repository('x'.repeat(60), [1])], weeks(1))!
+    const frame = estimateFrame(sky)
+    const [{ key }] = sky.lights
+    expect(labelsWithRoom(sky, frame, chooseSides(sky, frame), 0, key).names.size).toBe(0)
   })
 
   it('gives a ring label up when a light stands on it', () => {
