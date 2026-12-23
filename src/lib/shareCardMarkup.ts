@@ -9,7 +9,7 @@ function escapeXml(value: string): string {
     .replaceAll("'", '&apos;')
 }
 
-function wrapText(value: string, maximum = 28): string[] {
+function wrapText(value: string, maximum = 26): string[] {
   const words = value.split(/\s+/)
   const lines: string[] = []
   let line = ''

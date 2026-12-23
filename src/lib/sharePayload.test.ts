@@ -110,7 +110,7 @@ describe('privacy-safe share payloads', () => {
       const lines = [...title.matchAll(/<tspan[^>]*>(.*?)<\/tspan>/g)].map(([, line]) => line)
       expect(lines.join(' ')).toBe(payload.title)
       expect(lines.length).toBeLessThanOrEqual(2)
-      lines.forEach((line) => expect(line.length).toBeLessThanOrEqual(28))
+      lines.forEach((line) => expect(line.length).toBeLessThanOrEqual(26))
     }
   })
 
