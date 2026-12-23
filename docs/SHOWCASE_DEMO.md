@@ -19,7 +19,8 @@ artifact and cannot connect to a real source.
 
 One separate page, `your-log.html`, draws a Git log that the visitor opens. It is read in that
 visitor's browser tab only: no request carries it, nothing is stored, and the page loads no usage
-collection. Do not open a real log on it while presenting or recording.
+collection. The visitor can record a clip of the map, which goes to their own downloads; its folder
+names are listed first and can be hidden. Do not open a real log on it while presenting or recording.
 
 ## Local fallback
 

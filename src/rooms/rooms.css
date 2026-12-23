@@ -1543,6 +1543,68 @@
   font-size: 15px;
 }
 
+.your-log__clip .share-clip {
+  display: grid;
+  margin: 34px 0 0;
+  padding: 24px;
+  border-color: var(--line-strong);
+  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  gap: 16px 30px;
+}
+
+.your-log__clip canvas {
+  width: 100%;
+  grid-row: 1 / -1;
+}
+
+.your-log__clip .share-clip :is(p, .share-action) {
+  font-size: 15px;
+}
+
+.your-log__clip .share-clip header > strong {
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.your-log__clip .share-action {
+  justify-self: start;
+}
+
+.your-log__clip .share-status {
+  margin: 0;
+  align-self: start;
+}
+
+.your-log__names p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--text-soft);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.your-log__names strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.your-log__names label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.your-log__names input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brass);
+}
+
 .your-log__message {
   min-height: 24px;
   margin: 0 0 40px;
@@ -1557,5 +1619,15 @@
 
   .your-log pre {
     font-size: 13.5px;
+  }
+
+  .your-log__clip .share-clip {
+    display: flex;
+    padding: 18px;
+  }
+
+  .your-log__clip canvas {
+    width: min(100%, 260px);
+    align-self: center;
   }
 }

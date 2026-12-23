@@ -95,6 +95,41 @@ describe('the page for a visitor’s own log', () => {
     expect(map()).toBeNull()
   })
 
+  it('names the folders beside the clip button, and hides them everywhere in the clip when asked', async () => {
+    const written: string[] = []
+    const context = new Proxy(
+      {
+        fillText: (value: string) => written.push(value),
+        measureText: (value: string) => ({ width: value.length * 7 }),
+        createRadialGradient: () => ({ addColorStop: () => undefined }),
+      } as Record<string, unknown>,
+      { get: (target, key: string) => target[key] ?? (() => undefined), set: () => true },
+    )
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never)
+    vi.stubGlobal('MediaRecorder', class { static isTypeSupported = () => true })
+    Object.defineProperty(HTMLCanvasElement.prototype, 'captureStream', { configurable: true, value: () => undefined })
+    try {
+      render(<YourLog />)
+      paste(LOG)
+      const clip = () => screen.getByRole('button', { name: 'Record the clip' }).closest('section')!
+      expect(clip()).toHaveTextContent(/shows these folder names: .*secret-plan.*Anyone you send it to can read them/)
+      expect(clip().querySelector('canvas')!.getAttribute('aria-label')).toContain('secret-plan')
+      expect(written.join('\n')).toMatch(/secret-plan|docs|<img/u)
+
+      written.length = 0
+      await userEvent.click(screen.getByRole('checkbox', { name: /hide the folder names/i }))
+      expect(clip().outerHTML).not.toMatch(/secret-plan|docs|img src/u)
+      expect(written).toContain('One Git repository. Folder names are hidden.')
+      expect(written.join('\n')).toContain('Folder ')
+      expect(written.join('\n')).not.toMatch(/secret-plan|docs|img src/u)
+      // No date leaves in either form.
+      expect(written.join('\n')).not.toMatch(/\d{4}|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/u)
+      expect(calls).toEqual([])
+    } finally {
+      delete (HTMLCanvasElement.prototype as { captureStream?: unknown }).captureStream
+    }
+  })
+
   it('says beside the file button that collection is off', () => {
     render(<YourLog />)
     const step = screen.getByLabelText(/choose the file/i).closest('li')
