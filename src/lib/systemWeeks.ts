@@ -149,11 +149,12 @@ export function ridgeLine(weights: readonly number[], peak: number): string {
 /** The dial runs clockwise from just right of the top to just left of it, so its two ends never touch. */
 const OPEN = 0.16
 
-const angleOf = (part: number) => OPEN + part * (2 * Math.PI - 2 * OPEN)
+/** How far a part of the way round is turned from the top, in radians. */
+export const dialAngle = (part: number) => OPEN + part * (2 * Math.PI - 2 * OPEN)
 
 /** The place at a part of the way round, for a dial drawn around 0,0. */
 export function dialPoint(part: number, radius: number): string {
-  const angle = angleOf(part)
+  const angle = dialAngle(part)
   return `${(Math.sin(angle) * radius).toFixed(2)},${(-Math.cos(angle) * radius).toFixed(2)}`
 }
 

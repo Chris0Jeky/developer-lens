@@ -572,7 +572,7 @@
   display: grid;
   margin-top: 18px;
   align-items: center;
-  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 600px) minmax(320px, 1fr);
   gap: 56px;
 }
 
@@ -612,7 +612,7 @@
 
 .dial__day[data-none] {
   stroke: var(--text-muted);
-  opacity: 0.5;
+  opacity: 0.8;
 }
 
 .dial__day[data-now]:not([data-none]) {
@@ -657,6 +657,30 @@
 .dial .week-picker {
   inset: 0;
   border-radius: 50%;
+}
+
+/* The chosen week from the rim to the middle. A finger turns the dial by it; elsewhere it may be scrolling the page. */
+.dial__grip {
+  position: absolute;
+  top: 2%;
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 27%;
+  touch-action: none;
+  transform-origin: 50% calc(100% * 48 / 27);
+}
+
+.dial__grip::after {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brass);
+  box-shadow: 0 0 12px rgba(240, 190, 115, 0.7);
+  content: '';
+  transform: translateX(-50%);
 }
 
 .dial-view__week {

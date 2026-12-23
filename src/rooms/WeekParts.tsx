@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type PointerEvent } from 'react'
+import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { formatDay, fullNumber } from '../lib/format'
@@ -18,14 +18,16 @@ export interface PictureProps {
 
 /**
  * Lies over a picture whose weeks are equally wide. A mouse previews a week and a click takes it, a finger
- * chooses by tapping or sliding, and the arrow keys move one week at a time.
+ * chooses by tapping or by sliding sideways, and the arrow keys move one week at a time.
  */
-export function WeekPicker({ describe, model, onHover, onKeep, onOpen, partAt, week }: Pick<PictureProps, 'model' | 'onHover' | 'onKeep' | 'week'> & {
+export function WeekPicker({ children, describe, model, onHover, onKeep, onOpen, partAt, week }: Pick<PictureProps, 'model' | 'onHover' | 'onKeep' | 'week'> & {
+  /** A handle on the chosen week, marked `data-grip`: a finger that starts there can move in any direction. */
+  children?: ReactNode
   describe: string
   /** Where a click or the Enter key leads, if not just to choosing the week. */
   onOpen?: () => void
-  /** For a picture whose weeks do not run from left to right: how far along a place in its box is, from 0 to 1. */
-  partAt?: (x: number, y: number) => number
+  /** For a picture whose weeks do not run from left to right: how far along a place in its box is, from 0 to 1, if it is on a week. */
+  partAt?: (x: number, y: number) => number | undefined
 }) {
   const count = model.weeks.length
   const finger = useRef<{ x: number; y: number; sliding: boolean }>(undefined)
@@ -33,7 +35,10 @@ export function WeekPicker({ describe, model, onHover, onKeep, onOpen, partAt, w
     const box = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - box.left) / Math.max(1, box.width)
     const part = partAt ? partAt(x, (event.clientY - box.top) / Math.max(1, box.height)) : x
-    return Math.max(0, Math.min(count - 1, Math.floor(part * count)))
+    return part === undefined ? undefined : Math.max(0, Math.min(count - 1, Math.floor(part * count)))
+  }
+  const keep = (chosen: number | undefined) => {
+    if (chosen !== undefined) onKeep(chosen)
   }
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse') return onHover(weekAt(event))
@@ -42,7 +47,7 @@ export function WeekPicker({ describe, model, onHover, onKeep, onOpen, partAt, w
     const aside = Math.abs(event.clientX - finger.current.x)
     // Up or down is the page scrolling, not a choice.
     if (aside > 6 && aside > Math.abs(event.clientY - finger.current.y)) finger.current.sliding = true
-    if (finger.current.sliding) onKeep(weekAt(event))
+    if (finger.current.sliding) keep(weekAt(event))
   }
 
   return (
@@ -55,19 +60,21 @@ export function WeekPicker({ describe, model, onHover, onKeep, onOpen, partAt, w
         // A click without a place, as some screen readers send, chooses nothing.
         if (event.detail === 0) return
         event.currentTarget.querySelector('input')?.focus({ preventScroll: true })
-        if (touched || !onOpen) return onKeep(weekAt(event))
+        if (touched || !onOpen) return keep(weekAt(event))
         // The link leads to the week in view, which is not yet this one if the mouse never moved here.
         flushSync(() => onHover(weekAt(event)))
         onOpen()
       }}
       onPointerCancel={() => (finger.current = undefined)}
       onPointerDown={(event) => {
-        finger.current = event.pointerType === 'mouse' ? undefined : { x: event.clientX, y: event.clientY, sliding: false }
+        const sliding = (event.target as Element).closest('[data-grip]') !== null
+        finger.current = event.pointerType === 'mouse' ? undefined : { x: event.clientX, y: event.clientY, sliding }
       }}
       onPointerLeave={() => onHover(undefined)}
       onPointerMove={move}
     >
       {!partAt && <i aria-hidden="true" style={{ left: `${((week + 0.5) / count) * 100}%` }} />}
+      {children}
       <input
         aria-label="Week"
         aria-valuetext={describe}

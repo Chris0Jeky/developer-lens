@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { analyzeDataset } from '../../server/analytics'
 import { createDemoDataset } from '../../server/demo'
 import type { DashboardData } from '../../shared/types'
-import { dialPoint, readWeeks } from '../lib/systemWeeks'
+import { dialPart, dialPoint, readWeeks } from '../lib/systemWeeks'
 import { SystemRoom } from './SystemRoom'
 import { useRoom } from './useRoom'
 
@@ -197,18 +197,64 @@ it('says why there are no ridges in an older file, and still opens the console',
   expect(slider()).toHaveValue(String(busiest))
 })
 
+/** The middle of a week on the dial, whose mocked box is 1000 by 400. */
+const around = (week: number, radius = 70) => {
+  const [x, y] = dialPoint((week + 0.5) / weeks.length, radius).split(',').map(Number)
+  return { clientX: 500 + x * 5, clientY: 200 + y * 2, detail: 1 }
+}
+
 it('chooses the week a click on the dial points at, and opens it in the console', async () => {
   open('?view=system&as=dial')
   expect(current()).toHaveTextContent('Dial')
-  const [x, y] = dialPoint((3 + 0.5) / weeks.length, 70).split(',').map(Number)
-  // The mocked box is 1000 by 400.
-  fireEvent.click(screen.getByTestId('week-picker'), { clientX: 500 + x * 5, clientY: 200 + y * 2, detail: 1 })
+  fireEvent.click(screen.getByTestId('week-picker'), around(3))
   expect(slider()).toHaveValue('3')
   expect(screen.getByTestId('dial-reading')).toHaveTextContent(`${weeks[3].total}signal`)
   expect(screen.getByRole('region', { name: `Days of the week of ${weeks[3].label}` })).toBeInTheDocument()
+  // The middle shows the total and is on no week.
+  fireEvent.click(screen.getByTestId('week-picker'), around(9, 30))
+  expect(slider()).toHaveValue('3')
   await userEvent.click(screen.getByRole('link', { name: 'Open in the console' }))
   expect(current()).toHaveTextContent('Console')
   expect(slider()).toHaveValue('3')
+  act(() => window.history.back())
+  await waitFor(() => expect(current()).toHaveTextContent('Dial'))
+  expect(slider()).toHaveValue('3')
+})
+
+it('lets a finger turn the dial by the chosen week, and scroll the page from anywhere else on it', () => {
+  open('?view=system&as=dial&week=' + weeks[6].week)
+  const picker = screen.getByTestId('week-picker')
+  const finger = { buttons: 1, pointerType: 'touch' }
+  // Down the right side the finger moves further down than across.
+  fireEvent.pointerDown(picker, { ...around(6), ...finger })
+  fireEvent.pointerMove(picker, { ...around(7), ...finger, clientX: around(6).clientX })
+  expect(slider()).toHaveValue('6')
+  const grip = picker.querySelector('[data-grip]')!
+  fireEvent.pointerDown(grip, { ...around(6), ...finger })
+  fireEvent.pointerMove(grip, { ...around(7), ...finger })
+  expect(slider()).toHaveValue('7')
+  fireEvent.pointerMove(grip, { ...around(9), ...finger })
+  expect(slider()).toHaveValue('9')
+  fireEvent.pointerMove(grip, { ...around(12, 20), ...finger })
+  expect(slider()).toHaveValue('9')
+})
+
+it('draws each day of the dial in its week, as long as what was seen, with weekends apart', () => {
+  open('?view=system&as=dial&week=' + weeks[4].week)
+  const lines = [...document.querySelectorAll('.dial__day')].map((line) => {
+    const [from, to] = line.getAttribute('d')!.slice(1).split('L').map((place) => place.split(',').map(Number))
+    return { line, week: Math.floor(dialPart(to[0], to[1]) * weeks.length), length: Math.hypot(...to) - Math.hypot(...from) }
+  })
+  const days = weeks.flatMap((week, index) => week.days.flatMap((day, weekday) => (day ? [{ index, weekday, signals: day.signals }] : [])))
+  expect(lines.map(({ week }) => week)).toEqual(days.map(({ index }) => index))
+  expect(lines.map(({ line }) => line.hasAttribute('data-weekend'))).toEqual(days.map(({ weekday }) => weekday > 4))
+  expect(lines.map(({ line }) => line.hasAttribute('data-now'))).toEqual(days.map(({ index }) => index === 4))
+  // One more signal is the same extra length wherever it is.
+  const long = (signals: number) => lines[days.findIndex((day) => day.signals === signals)].length
+  const most = Math.max(...days.map(({ signals }) => signals))
+  expect((long(most) - long(1)) / (long(2) - long(1))).toBeCloseTo(most - 1, 0)
+  const [start, end] = document.querySelector('.dial__week')!.getAttribute('d')!.match(/-?[\d.]+,-?[\d.]+(?=A|L)/gu)!.map((place) => place.split(',').map(Number))
+  expect([dialPart(start[0], start[1]) * weeks.length, dialPart(end[0], end[1]) * weeks.length].map((part) => Math.round(part))).toEqual([4, 5])
 })
 
 it('draws one line on the dial for every day of the window, and none for a day outside it', () => {

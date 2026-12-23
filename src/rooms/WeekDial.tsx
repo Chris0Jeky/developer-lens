@@ -1,9 +1,11 @@
 import { ArrowRight } from 'lucide-react'
-import { counted, dialPart, dialPoint, monthMarks, WEEKDAYS } from '../lib/systemWeeks'
+import { counted, dialAngle, dialPart, dialPoint, monthMarks, WEEKDAYS } from '../lib/systemWeeks'
 import { EventCounts, WeekDays, WeekPicker, WeekSteps, WeekTable, type PictureProps } from './WeekParts'
 
 const HUB = 46
 const RIM = 92
+/** A place in the dial's box, from 0 to 1 each way. The middle holds the total and is on no week. */
+const partAt = (x: number, y: number) => (Math.hypot(x - 0.5, y - 0.5) * 200 < HUB - 3 ? undefined : dialPart(x - 0.5, y - 0.5))
 
 export function WeekDial({ consoleHref, model, navigate, onHover, onKeep, week }: PictureProps) {
   const { weeks } = model
@@ -11,6 +13,8 @@ export function WeekDial({ consoleHref, model, navigate, onHover, onKeep, week }
   const most = Math.max(1, ...weeks.flatMap(({ days }) => days.map((day) => day?.signals ?? 0)))
   const slot = 1 / (weeks.length * 7)
   const wedge = [dialPoint(week / weeks.length, RIM), dialPoint((week + 1) / weeks.length, RIM), dialPoint((week + 1) / weeks.length, HUB), dialPoint(week / weeks.length, HUB)]
+  // An arc longer than half the circle has to say so: only a window of one week has one.
+  const wide = weeks.length === 1 ? 1 : 0
 
   return (
     <>
@@ -19,13 +23,13 @@ export function WeekDial({ consoleHref, model, navigate, onHover, onKeep, week }
           <svg aria-hidden="true" viewBox="-100 -100 200 200">
             <circle className="dial__ring" r={(HUB + RIM) / 2} />
             <circle className="dial__ring" r={RIM} />
-            <path className="dial__week" d={`M${wedge[0]}A${RIM},${RIM} 0 0 1 ${wedge[1]}L${wedge[2]}A${HUB},${HUB} 0 0 0 ${wedge[3]}Z`} />
+            <path className="dial__week" d={`M${wedge[0]}A${RIM},${RIM} 0 ${wide} 1 ${wedge[1]}L${wedge[2]}A${HUB},${HUB} 0 ${wide} 0 ${wedge[3]}Z`} />
             <g strokeWidth={Math.min(3, ((2 * Math.PI * HUB) / (weeks.length * 7)) * 0.66)}>
               {weeks.flatMap(({ days, week: monday }, index) =>
                 days.map((day, weekday) => {
                   if (!day) return null
                   const part = (index * 7 + weekday + 0.5) * slot
-                  const reach = day.signals > 0 ? HUB + 3 + (RIM - HUB - 3) * (day.signals / most) : HUB + 1
+                  const reach = day.signals > 0 ? HUB + 3 + (RIM - HUB - 3) * (day.signals / most) : HUB + 2
                   return (
                     <path
                       className="dial__day"
@@ -59,9 +63,11 @@ export function WeekDial({ consoleHref, model, navigate, onHover, onKeep, week }
             model={model}
             onHover={onHover}
             onKeep={onKeep}
-            partAt={(x, y) => dialPart(x - 0.5, y - 0.5)}
+            partAt={partAt}
             week={week}
-          />
+          >
+            <span aria-hidden="true" className="dial__grip" data-grip="" style={{ transform: `rotate(${dialAngle((week + 0.5) / weeks.length)}rad)` }} />
+          </WeekPicker>
         </div>
         <div className="dial-view__week">
           <header>
