@@ -473,6 +473,92 @@ BEGIN
   SELECT RAISE(ABORT, 'STORAGE_V3_SHADOW_CROSS_SCOPE_LINEAGE');
 END;`
 
+/**
+ * The scope trigger's rule for one batch of scope-unbound rows, asked once instead of once
+ * per row. For a row whose `scope_id` is NULL the trigger refuses exactly when some
+ * scope-BOUND row (an owner row, or lineage) shares its subject, cause or operation. Rows of
+ * the batch cannot conflict with each other, so the per-row question re-reads the growing
+ * batch for nothing: a deletion of n subjects cost n^2 (#183).
+ *
+ * Every arm reaches the batch through the lineage primary key, so the whole check is one
+ * pass over the batch and one over the rows that survive outside it.
+ */
+const inBatch = (subject: string): string =>
+  `batch.subject_id = ${subject} AND batch.operation_id = @operationId AND batch.scope_id IS NULL`
+const unboundLineageConflictSql = `
+WITH batch_cause(id) AS MATERIALIZED (
+  SELECT DISTINCT caused_by FROM lineage_event
+  WHERE operation_id = @operationId AND scope_id IS NULL AND caused_by IS NOT NULL
+)
+SELECT 1 FROM lineage_event AS owner
+WHERE owner.scope_id IS NOT NULL AND (
+  @operationId IN (owner.subject_id, owner.operation_id, owner.caused_by)
+  OR owner.subject_id IN (SELECT id FROM batch_cause)
+  OR owner.operation_id IN (SELECT id FROM batch_cause)
+  OR owner.caused_by IN (SELECT id FROM batch_cause)
+  OR EXISTS (
+    SELECT 1 FROM lineage_event AS batch
+    WHERE batch.subject_kind = owner.subject_kind AND ${inBatch('owner.subject_id')}
+  )
+  OR EXISTS (
+    SELECT 1 FROM lineage_event AS batch
+    WHERE batch.subject_kind IN (${LINEAGE_V3_SUBJECT_KINDS.map((kind) => `'${kind}'`).join(', ')})
+      AND ${inBatch('owner.caused_by')}
+  )
+)
+${lineageOwnerRegistry.map(({ subjectKind, tableName, idColumn }) => `UNION ALL
+SELECT 1 FROM ${tableName} AS owner
+WHERE owner.${idColumn} IN (SELECT id FROM batch_cause) OR EXISTS (
+  SELECT 1 FROM lineage_event AS batch
+  WHERE batch.subject_kind = '${subjectKind}' AND ${inBatch(`owner.${idColumn}`)}
+)`).join('\n')}
+LIMIT 1`
+
+export interface StorageV3UnboundLineageRow {
+  readonly subjectKind: string
+  readonly subjectId: string
+  readonly causedBy: string | null
+  readonly eventKind: 'tombstone_cascade' | 'index_deleted'
+}
+
+/**
+ * Write one deletion operation's scope-unbound rows in time proportional to their number.
+ *
+ * The per-row scope trigger is dropped and byte-identically recreated inside the caller's
+ * transaction, as the CAS guards already are, and the same rule is then asked of the whole
+ * batch. A conflict, a missing trigger or a schema that does not come back identical throws,
+ * so the caller's transaction rolls everything back, the dropped trigger included.
+ */
+export function insertStorageV3UnboundLineage(
+  db: Database.Database,
+  batch: Readonly<{
+    operationId: string
+    eventWeek: string
+    rows: readonly StorageV3UnboundLineageRow[]
+  }>,
+): number {
+  if (!db.inTransaction) throw new Error('STORAGE_V3_SHADOW_CROSS_SCOPE_LINEAGE')
+  if (batch.rows.length === 0) return 0
+  db.exec(`DROP TRIGGER ${STORAGE_V3_SHADOW_LINEAGE_SCOPE_TRIGGER_NAME}`)
+  const insert = db.prepare(
+    `INSERT INTO lineage_event (
+      scope_id, subject_kind, subject_id, operation_id, capability_id,
+      caused_by, event_kind, event_week
+    ) VALUES (NULL, ?, ?, ?, 'github.core', ?, ?, ?)`,
+  )
+  for (const { subjectKind, subjectId, causedBy, eventKind } of batch.rows) {
+    insert.run(subjectKind, subjectId, batch.operationId, causedBy, eventKind, batch.eventWeek)
+  }
+  if (db.prepare(unboundLineageConflictSql).get({ operationId: batch.operationId }) !== undefined) {
+    throw new Error('STORAGE_V3_SHADOW_CROSS_SCOPE_LINEAGE')
+  }
+  db.exec(lineageScopeTriggerSql)
+  if (storageV3ShadowSchemaFingerprint(db) !== STORAGE_V3_SHADOW_SCHEMA_FINGERPRINT) {
+    throw new Error('STORAGE_V3_SHADOW_SCHEMA_MISMATCH')
+  }
+  return batch.rows.length
+}
+
 const c2RetentionOwnerTriggerSql = `CREATE TRIGGER IF NOT EXISTS ${STORAGE_V3_SHADOW_C2_RETENTION_OWNER_TRIGGER_NAME}
 BEFORE INSERT ON lineage_event
 WHEN NEW.event_kind = 'c2_retention_expired' AND NOT (
