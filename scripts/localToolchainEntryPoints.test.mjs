@@ -6,7 +6,7 @@ import { validateLocalToolchain, formatLocalToolchainFailure } from './localTool
 
 // npm invokes these scripts from the package root; Vitest may transform import.meta.url.
 const { scripts } = JSON.parse(readFileSync(path.resolve('package.json'), 'utf8'))
-const guardedCommands = /(?:^|&&\s*)(?:tsx|tsc|vite|vitest|oxlint)(?:\s|$)/
+const guardedCommands = /(?:^|&&\s*)(?:node --import tsx|tsx|tsc|vite|vitest|oxlint)(?:\s|$)/
 const entrypoints = Object.entries(scripts).filter(([, command]) => guardedCommands.test(command))
 const roots = []
 afterEach(() => {
