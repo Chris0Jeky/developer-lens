@@ -74,7 +74,7 @@ Use one Node major per installation because `better-sqlite3` is ABI-specific; in
 - `scripts/`: collection/analysis/showcase generation; `server/`: ingestion, storage, analytics,
   API, analysis packs; `shared/`: closed privacy/capability/coverage/provenance/presentation
   contracts; `src/`: dashboard, Wrapped story, offline V2 demo.
-- Vitest always loads `src/test/setup.ts`; a Node-only environment directive breaks that setup.
+- Vitest uses Node for server, shared and script tests; the DOM project owns UI and Atlas rendering tests and loads `src/test/setup.ts`. Add future rendering fixtures to the DOM project, not the Node setup.
 - PRs run the hosted gate `.github/workflows/pr-gate.yml`; `main` branch protection requires its
   `Prove the pull request` job. `main` pushes rerun the full gate + Pages deploy via `pages.yml`.
 - `COMPLETE` packs are immutable by contract. A future activated reader must address the recorded
