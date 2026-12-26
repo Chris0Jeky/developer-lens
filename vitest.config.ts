@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { canonicalizeWindowsTestTempEnvironment } from './scripts/canonicalTestTempEnvironment.js'
 
@@ -20,16 +20,38 @@ const localWindows = process.platform === 'win32' && !process.env.CI
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
     ...(localWindows ? { maxWorkers: 2, testTimeout: 15_000 } : {}),
-    include: [
-      'shared/**/*.test.ts',
-      'server/**/*.test.ts',
-      'scripts/**/*.test.ts',
-      'scripts/**/*.test.mjs',
-      'src/**/*.test.ts',
-      'src/**/*.test.tsx',
+    // Server, shared contracts and command-line scripts normally run in Node.
+    // The Atlas rendering contract in scripts/ and all UI tests still need jsdom,
+    // browser matchers and the existing browser mocks.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: [
+            'shared/**/*.test.ts',
+            'server/**/*.test.ts',
+            'scripts/**/*.test.ts',
+            'scripts/**/*.test.mjs',
+          ],
+          exclude: [...configDefaults.exclude, 'scripts/atlasDrawerRendering.test.mjs'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          setupFiles: ['./src/test/setup.ts'],
+          include: [
+            'src/**/*.test.ts',
+            'src/**/*.test.tsx',
+            'scripts/atlasDrawerRendering.test.mjs',
+          ],
+        },
+      },
     ],
     restoreMocks: true,
     coverage: {
