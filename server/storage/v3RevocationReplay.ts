@@ -33,6 +33,7 @@ import {
   planStorageV3ScopeDeletion,
   type StorageV3DeletionReplaySubject,
   type StorageV3ScopeDeletionResult,
+  insertStorageV3UnboundLineage,
 } from './v3Deletion.js'
 import {
   consumeStorageV3MigrationSelectionInitialization,
@@ -1381,27 +1382,20 @@ function insertMissingReplaySubjects(
        FROM lineage_event WHERE scope_id IS NULL AND subject_kind = ? AND subject_id = ?
          AND event_kind IN ('tombstone_cascade', 'index_deleted')`,
     )
-    const insert = db.prepare(
-      `INSERT INTO lineage_event (
-        scope_id, subject_kind, subject_id, operation_id, capability_id,
-        caused_by, event_kind, event_week
-      ) VALUES (NULL, ?, ?, ?, 'github.core', ?, ?, ?)`,
-    )
+    const missing: StorageV3DeletionReplaySubject[] = []
     for (const subject of entry.subjects) {
       const rows = existing.all(subject.subjectKind, subject.subjectId) as Array<Record<string, unknown>>
       if (rows.length === 0) {
-        insert.run(
-          subject.subjectKind,
-          subject.subjectId,
-          entry.operationId,
-          subject.causedBy,
-          subject.eventKind,
-          entry.eventWeek,
-        )
+        missing.push(subject)
       } else if (rows.length !== 1 || rows[0]?.operation_id !== entry.operationId
         || rows[0]?.caused_by !== subject.causedBy || rows[0]?.event_kind !== subject.eventKind
         || rows[0]?.event_week !== entry.eventWeek) return fail()
     }
+    insertStorageV3UnboundLineage(db, {
+      operationId: entry.operationId,
+      eventWeek: entry.eventWeek,
+      rows: missing,
+    })
   }).immediate()
 }
 

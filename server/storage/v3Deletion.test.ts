@@ -30,7 +30,11 @@ import {
   recordStorageV3MigrationSelection,
 } from './v3SelectionReceipt.js'
 import { rewriteStorageV3Shadow } from './v3ShadowRewrite.js'
-import { STORAGE_V3_SHADOW_TABLES } from './v3ShadowSchema.js'
+import {
+  STORAGE_V3_SHADOW_SCHEMA_FINGERPRINT,
+  STORAGE_V3_SHADOW_TABLES,
+  storageV3ShadowSchemaFingerprint,
+} from './v3ShadowSchema.js'
 
 /**
  * B3 — complete scope deletion on the selected v3 domain. The fixture is a REAL
@@ -404,6 +408,36 @@ describe('B3 v3 scope deletion', { timeout: 30_000 }, () => {
       expect(() => fixture.target.prepare(
         'DELETE FROM continuity_cas_state WHERE scope_id = ?',
       ).run(fixture.scopeB)).toThrow(/STORAGE_V3_CONTINUITY_CAS_INVALID/)
+    } finally { fixture.cleanup() }
+  })
+
+  it('deletes a long chain of superseded claims and leaves no trace of its lookup index', () => {
+    const fixture = migratedFixture()
+    try {
+      const length = 40
+      const claimId = (index: number): string => `cl_${index.toString(16).padStart(64, '0')}`
+      const insert = fixture.target.prepare(
+        `INSERT INTO claim (
+          scope_id, claim_id, layer, statement_code, method_id, method_version,
+          window_start, window_end, schema_version, claim_id_material_version, created_at, superseded_by
+        ) VALUES (?, ?, 'modelled', 'DELIVERY_FLOW', 'method', '1.0.0', '2026-01-01T00:00:00.000Z',
+          '2026-02-01T00:00:00.000Z', ?, 'claim-id.v3', '2026-02-01T00:00:00.000Z', ?)`,
+      )
+      for (let index = 1; index <= length; index += 1) insert.run(
+        fixture.scopeA, claimId(index), CLAIM_SCHEMA_VERSION, index === 1 ? null : claimId(index - 1),
+      )
+      const schema = (): unknown[] => fixture.target.prepare(
+        'SELECT type, name, sql FROM sqlite_schema ORDER BY type, name',
+      ).all()
+      const objects = schema().length
+      const result = deleteStorageV3Scope({
+        db: fixture.target, scopeId: fixture.scopeA, asOf: DELETE_AT,
+        randomBytes: () => Buffer.alloc(32, 206),
+      })
+      expect(result.deletedRows.claim).toBe(length + 1)
+      expect(result.tombstonesWritten).toBe(length + 7)
+      expect(schema()).toHaveLength(objects)
+      expect(storageV3ShadowSchemaFingerprint(fixture.target)).toBe(STORAGE_V3_SHADOW_SCHEMA_FINGERPRINT)
     } finally { fixture.cleanup() }
   })
 
