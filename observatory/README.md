@@ -43,7 +43,7 @@ blocked or throws.
   no server constants, no network before mount, and inertness off-origin. `npm test` runs it too.
 - Rebuild from a Pulseboard checkout:
   `cd <Pulseboard>/observatory && node adapters/build-sdk.mjs developer-lens <this checkout> observatory/pulseboard.js`,
-  then update the `sha256` in `observatory.lock.json`.
+  then update `sdk` and `sha256` in `observatory.lock.json`, and name the Pulseboard commit in the commit message.
 
 Nothing is stored until Pulseboard lists `developer-lens` in `COLLECT_STAT_PROJECTS` and
 `COLLECT_PRODUCT_PROJECTS`; until then the collector refuses the requests. GitHub Pages sets no CSP for
