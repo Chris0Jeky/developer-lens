@@ -14,7 +14,7 @@ import {
   type Sky,
   type SkyLight,
 } from '../lib/attentionSky'
-import { percentage } from '../lib/format'
+import { percentage, weekEnds } from '../lib/format'
 import { chooseSides, estimateFrame, labelsWithRoom, type SkyFrame } from '../lib/skyNames'
 
 const MS_PER_WEEK = 430
@@ -160,6 +160,7 @@ export function AttentionSky({ children, covered = false, sky }: { children: Rea
     .filter((light) => week >= light.firstWeek)
     .sort((a, b) => b.shares[week] - a.shares[week])
   const selected = standing.find((light) => light.key === selectedKey)
+  const [firstSeen, lastSeen] = selected ? weekEnds(sky.weeks[selected.firstWeek].week, sky.weeks[selected.lastWeek].week) : []
   const moment = moments.findLast((candidate) => candidate.week <= playhead + 0.01)
   const room = labelsWithRoom(sky, frame, sides, playhead, selected?.key)
   const maximumTotal = Math.max(1, ...sky.weeks.map(({ total }) => total))
@@ -304,8 +305,7 @@ export function AttentionSky({ children, covered = false, sky }: { children: Rea
                 {selected.shares[week] > 0
                   ? `${percentage(selected.shares[week])} of the visible activity in the last four weeks.`
                   : 'Nothing visible in the last four weeks.'}{' '}
-                First seen in the week of {sky.weeks[selected.firstWeek].label}, last seen in the week of{' '}
-                {sky.weeks[selected.lastWeek].label}.
+                First seen in the week of {firstSeen}, last seen in the week of {lastSeen}.
               </p>
               <button className="quiet-button" onClick={() => setSelectedKey(undefined)} type="button">
                 Back to the story

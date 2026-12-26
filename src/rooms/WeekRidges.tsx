@@ -64,7 +64,7 @@ export function WeekRidges({ consoleHref, model, navigate, onHover, onKeep, week
                 title={repository.name}
                 type="button"
               >
-                {repository.isPrivate && <Lock aria-label="Private" size={10} />}
+                {repository.isPrivate && <><Lock aria-label="Private" size={10} /> </>}
                 {repository.name}
               </button>
               <div className="ridge__plot">

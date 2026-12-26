@@ -31,6 +31,17 @@ export function formatRange(from: string, to: string): string {
   return `${format(parseISO(from), 'd MMM yyyy')} — ${format(parseISO(to), 'd MMM yyyy')}`
 }
 
+/** A week as a picture labels it, such as "14 Sep". */
+export function formatWeek(week: string): string {
+  return format(parseISO(week), 'd MMM')
+}
+
+/** The two ends of a run of weeks, with the years when it crosses into another one: "29 Dec 2025" and "14 Dec 2026". */
+export function weekEnds(from: string, to: string): [string, string] {
+  if (from.slice(0, 4) === to.slice(0, 4)) return [formatWeek(from), formatWeek(to)]
+  return [format(parseISO(from), 'd MMM yyyy'), format(parseISO(to), 'd MMM yyyy')]
+}
+
 export function formatDay(value: string): string {
   return format(parseISO(value), 'EEEE, d MMMM yyyy')
 }
