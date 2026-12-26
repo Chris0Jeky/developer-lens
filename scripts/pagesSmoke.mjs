@@ -54,8 +54,8 @@ export function coveredControls() {
   for (const control of controls) {
     // The replay moves its lights over each other; scripts/skySmoke.mjs follows those frame by frame.
     if (control.disabled || control.matches('.sky__light') || control.closest('[inert], [aria-hidden="true"]')) continue
-    const style = getComputedStyle(control)
-    if (style.pointerEvents === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue
+    // What a closed "details" holds is laid out but not shown.
+    if (getComputedStyle(control).pointerEvents === 'none' || !control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
     control.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
     const box = [...control.getClientRects()].find(({ width, height }) => width > 1 && height > 1)
     if (!box) continue
