@@ -1,8 +1,7 @@
 # Pulseboard SDK v3.3 (public synthetic showcase only)
 
-Source: `Chris0Jeky/Pulseboard` `observatory/adapters/build-sdk.mjs`, built for project `developer-lens`
-from Pulseboard `main` at `1e7c880` (SDK 3.3.0, issue Chris0Jeky/Pulseboard#105). The artifact is
-`observatory/pulseboard.js`; `observatory.lock.json` pins its SHA-256.
+Source: `Chris0Jeky/Pulseboard` `observatory/adapters/build-sdk.mjs`, built for project `developer-lens`.
+The artifact is `observatory/pulseboard.js`; `observatory.lock.json` pins its version and SHA-256.
 
 ## Where it runs
 
