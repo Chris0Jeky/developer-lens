@@ -3144,7 +3144,7 @@
 
 .share-preview {
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   flex-direction: column;
   border-right: 1px solid var(--line);
   background: rgba(7, 11, 15, 0.34);
@@ -3195,8 +3195,11 @@
   position: relative;
   display: flex;
   width: 100%;
+  /* The shape of the picture that is saved, but taller when the words need it: "clip" lets the box grow
+     with them, where "hidden" would hold it to the shape and cut the figures off. */
   aspect-ratio: 1200 / 630;
-  min-height: 340px;
+  min-height: auto;
+  flex-shrink: 0;
   padding: clamp(24px, 3vw, 42px);
   flex-direction: column;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -3207,7 +3210,7 @@
     linear-gradient(145deg, #0a0f14, #111921 58%, #080d11);
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38), inset 0 1px rgba(255, 255, 255, 0.04);
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .share-preview__card::after {
@@ -3317,7 +3320,6 @@
   font-weight: 750;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .share-preview__orbit {
@@ -3907,7 +3909,6 @@
   .share-studio__layout { display: block; }
   .share-preview,
   .share-controls { padding: 18px; }
-  .share-preview__card { min-height: 0; }
   .share-preview__card h3 { font-size: clamp(22px, 6.5vw, 34px); }
   .share-preview__card > p { display: none; }
   .share-preview__metrics { padding-top: 10px; }
