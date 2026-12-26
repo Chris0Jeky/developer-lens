@@ -3030,3 +3030,14 @@ heading-bounded-retry enforcement remains selected; no new parser or structure i
 - **occurrences:** One full `npm run check` invocation on this host during the UI refresh campaign; the four failing suites were not modified.
 - **task:** [Product #222](https://github.com/Chris0Jeky/developer-lens/issues/222) retains bounded Windows proving helpers and runner-capability disposition.
 - **promotion:** Keep local Windows results distinct from hosted full-gate proof; investigate these four suites only when a Windows proof task is selected, with the hosted green run as the comparison baseline.
+
+### FR-122 - one-shot generated checks required unnecessary CLI IPC
+
+- **first-seen:** 2026-12-25
+- **status:** promoted
+- **symptom:** In a disposable Linux Node 24 proving checkout, the tsx CLI's IPC listener failed with EPERM before the generated-contract checker executed. A cross-checkout dependency link was also correctly rejected by the toolchain guard.
+- **impact:** A non-mutating generation check could not reach its comparison on a restricted runner.
+- **workaround:** Used a checkout-local copy of the already installed matching-lockfile dependency tree, checked by the existing toolchain preflight. The CLI retry still failed. The one-shot check recipes now use the installed tsx loader via Node's import option rather than launching tsx's watch-capable CLI; all comparisons execute normally.
+- **occurrences:** One isolated Linux session, 2026-12-25; no hosted failure or Windows result inferred.
+- **task:** The generated-artifact proving-gate contract in `scripts/generatedArtifactWorkflow.test.mjs` (related to the original drift-guard work, Product #193).
+- **promotion:** Preserve all five comparisons in one shared aggregate, test its wiring, and keep the toolchain guard intact. Other tsx invocation sites are outside this slice.

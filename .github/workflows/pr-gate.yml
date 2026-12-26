@@ -48,6 +48,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check generated planning and research contracts for drift
+        # Share the five fail-closed, non-mutating checks with npm run check
+        # (including main pushes). No separate hosted list can drift.
+        run: npm run check:generated
+
       - name: Verify project context
         # The issue-template check reads this repository's live labels. Without a token GitHub counts that
         # request against the runner's shared address, which is often used up (HTTP 403). This is the
@@ -55,28 +60,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: npm run verify:context
-
-      - name: Check generated planning artifacts for drift
-        # A cards.mjs edit must not leave the committed Taskdeck manifest or the 07 card index
-        # stale; --check is non-mutating and fails on drift.
-        run: node docs/analyser-program/taskdeck/tools/generate.mjs --check
-
-      - name: Check the synthetic ResearchPack for drift
-        # `npm run check` (the local aggregate) guards the committed C0 ResearchPack, but this
-        # hosted gate did not — a generateResearchPack.ts edit could drift the committed pack
-        # while the required job stayed green (issue #193). --check is non-mutating and fails
-        # closed on drift.
-        run: npm run check:research-pack
-
-      - name: Check the synthetic Method Trial view for drift
-        # Same drift guard for the committed MethodTrialView C0 exhibit, likewise missing from
-        # the hosted gate before issue #193. --check regenerates in memory and compares only.
-        run: npm run check:method-trial-view
-
-      - name: Check the PublicLensProjection.v1 schema and C0 fixture for drift
-        # Consumers vendor this fixture at a pinned commit (issue #304); --check regenerates the
-        # schema and fixture in memory under a pinned clock and UTC zone and compares only.
-        run: npm run check:lens-projection
 
       - name: Lint
         run: npm run lint

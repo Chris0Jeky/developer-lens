@@ -81,11 +81,12 @@ tree and misses whitespace you have already committed, while the two-dot form co
 and can flag base-era lines you never touched. Three dots compares against the merge base, so it
 reports your commits only.
 
-The hosted gate runs two things that `npm run check` does not: the Taskdeck planning-artifact drift
-guard, `node docs/analyser-program/taskdeck/tools/generate.mjs --check`, and `npm run build:showcase`.
-Run the drift guard yourself if you touch that tooling or its generated manifests, and run the
-showcase build for the public, demo, or export seam as the table says; otherwise the first sign of
-either problem is a red gate.
+`npm run check:generated` is the same fail-closed aggregate in the local check, PR gate and main-push
+gate. It checks the Taskdeck planning manifest/index and the ResearchPack, MethodTrialView,
+ResearchFinding and PublicLensProjection contracts without writing them. Run it first when altering
+a generator. These one-shot TypeScript checks use Node’s tsx loader directly (no watch/CLI IPC
+server); the separate generate commands are unchanged. The hosted gate additionally runs `npm run build:showcase`; run the showcase build
+locally for the public, demo or export seam as the table says.
 
 A run that never touches the files you changed is not a proof. Say in the pull request which command
 you ran and what it covered.

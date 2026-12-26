@@ -17,13 +17,13 @@
     "store:lifecycle": "node scripts/verifyLocalToolchain.mjs && tsx scripts/storeLifecycle.ts",
     "render:social": "node scripts/verifyLocalToolchain.mjs && tsx scripts/renderSocialCard.ts",
     "generate:research-pack": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateResearchPack.ts",
-    "check:research-pack": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateResearchPack.ts --check",
+    "check:research-pack": "node scripts/verifyLocalToolchain.mjs && node --import tsx scripts/generateResearchPack.ts --check",
     "generate:method-trial-view": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateMethodTrialView.ts",
-    "check:method-trial-view": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateMethodTrialView.ts --check",
+    "check:method-trial-view": "node scripts/verifyLocalToolchain.mjs && node --import tsx scripts/generateMethodTrialView.ts --check",
     "generate:research-finding": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateResearchFinding.ts",
-    "check:research-finding": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateResearchFinding.ts --check",
+    "check:research-finding": "node scripts/verifyLocalToolchain.mjs && node --import tsx scripts/generateResearchFinding.ts --check",
     "generate:lens-projection": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateLensProjection.ts",
-    "check:lens-projection": "node scripts/verifyLocalToolchain.mjs && tsx scripts/generateLensProjection.ts --check",
+    "check:lens-projection": "node scripts/verifyLocalToolchain.mjs && node --import tsx scripts/generateLensProjection.ts --check",
     "verify:toolchain": "node scripts/verifyLocalToolchain.mjs",
     "build": "npm run verify:toolchain && tsc -b && vite build && npm run verify:no-secrets && npm run verify:uninstrumented",
     "build:showcase": "npm run verify:toolchain && npm run export:demo && tsc -b && vite build --base=/developer-lens/ --mode showcase && npm run verify:showcase",
@@ -36,7 +36,9 @@
     "verify:no-secrets": "node scripts/verifyLocalToolchain.mjs && tsx scripts/verifyNoSecretsInDist.ts",
     "verify:uninstrumented": "node scripts/verifyLocalToolchain.mjs && tsx scripts/verifyUninstrumentedBuild.ts",
     "verify:showcase": "node scripts/verifyLocalToolchain.mjs && tsx scripts/verifyShowcase.ts",
-    "check": "npm run verify:toolchain && npm run lint && npm run verify:context && npm run check:research-pack && npm run check:method-trial-view && npm run check:research-finding && npm run check:lens-projection && npm run test && npm run build"
+    "check:planning": "node docs/analyser-program/taskdeck/tools/generate.mjs --check",
+    "check:generated": "npm run check:planning && npm run check:research-pack && npm run check:method-trial-view && npm run check:research-finding && npm run check:lens-projection",
+    "check": "npm run verify:toolchain && npm run check:generated && npm run lint && npm run verify:context && npm run test && npm run build"
   },
   "dependencies": {
     "@duckdb/node-api": "1.5.5-r.3",
