@@ -117,23 +117,20 @@ function detectionHeadline(baseline: Measurement, candidate: Measurement): strin
   return `Detection: baseline ${percentLabel(baseline)} vs candidate ${percentLabel(candidate)}`
 }
 
-function falseAlertHeadline(
-  baselineAlerts: Measurement,
-  candidateAlerts: Measurement,
-  excessPercent: number | null,
-): string {
-  if (
-    baselineAlerts.status !== 'measured' ||
-    candidateAlerts.status !== 'measured' ||
-    excessPercent === null ||
-    !Number.isFinite(excessPercent)
-  ) {
+function falseAlertHeadline(baseline: Measurement, candidate: Measurement): string {
+  if (baseline.status !== 'measured' || candidate.status !== 'measured') {
     return 'the candidate false-alert comparison is unavailable'
   }
-  const magnitude = Math.abs(excessPercent).toFixed(1)
-  const comparison =
-    excessPercent > 0 ? `~${magnitude}% more` : excessPercent < 0 ? `~${magnitude}% fewer` : 'the same number of'
-  return `the candidate produced ${comparison} candidate false alerts per year (${numberLabel(candidateAlerts)} vs ${numberLabel(baselineAlerts)})`
+  if (baseline.value === candidate.value) {
+    return `both methods recorded ${numberLabel(baseline)} false alerts per year`
+  }
+
+  // A zero baseline makes a percentage undefined, not the two observed rates.
+  const percent = baseline.value === 0 ? null : ((candidate.value - baseline.value) / baseline.value) * 100
+  if (percent === null || !Number.isFinite(percent)) {
+    return `false alerts per year: baseline ${numberLabel(baseline)} vs candidate ${numberLabel(candidate)}`
+  }
+  return `the candidate produced ~${Math.abs(percent).toFixed(1)}% ${percent > 0 ? 'more' : 'fewer'} false alerts per year (${numberLabel(candidate)} vs ${numberLabel(baseline)})`
 }
 
 function detectionGainClause(baseline: Measurement, candidate: Measurement): string {
@@ -267,11 +264,6 @@ export function MethodTrialViewPanel({ view }: { view: MethodTrialView }) {
     baselineAlerts.status === 'measured' && candidateAlerts.status === 'measured'
       ? candidateAlerts.value - baselineAlerts.value
       : null
-  const excessPercent =
-    additionalAlerts !== null && baselineAlerts.status === 'measured'
-      ? (additionalAlerts / baselineAlerts.value) * 100
-      : null
-
   return (
     <article className="method-trial-panel" data-testid="method-trial-panel">
       <header className="method-trial-panel__header">
@@ -281,7 +273,7 @@ export function MethodTrialViewPanel({ view }: { view: MethodTrialView }) {
         <h1>{view.trial.title}</h1>
         <p className="method-trial-headline">
           {detectionHeadline(view.scorecard.baseline.detection_rate, view.scorecard.candidate.detection_rate)};{' '}
-          {falseAlertHeadline(baselineAlerts, candidateAlerts, excessPercent)}. This is invented C0 evidence only:
+          {falseAlertHeadline(baselineAlerts, candidateAlerts)}. This is invented C0 evidence only:
           it does not establish validity on real repositories.
         </p>
         <p className="method-trial-question"><strong>Question:</strong> {view.trial.question}</p>
@@ -347,7 +339,7 @@ export function MethodTrialViewPanel({ view }: { view: MethodTrialView }) {
         <p>{view.decision.why_simple_baseline_won}</p>
         <p className="method-trial-emphasis">
           {additionalAlerts === null
-            ? `The candidate added an unavailable number of additional false alerts per year, ${detectionGainClause(view.scorecard.baseline.detection_rate, view.scorecard.candidate.detection_rate)}.`
+            ? `The difference in false alerts per year is unavailable, ${detectionGainClause(view.scorecard.baseline.detection_rate, view.scorecard.candidate.detection_rate)}.`
             : `The candidate ${additionalAlerts < 0 ? 'removed' : 'added'} exactly ${Math.abs(additionalAlerts).toFixed(4)} false alerts per year, ${detectionGainClause(view.scorecard.baseline.detection_rate, view.scorecard.candidate.detection_rate)}.`}{' '}
           {selections.baseline.viable || selections.candidate.viable
             ? 'The complete deterministic baseline remains the retained fallback.'

@@ -123,15 +123,24 @@ export function readWeeks(data: Pick<DashboardData, 'activity' | 'repositories' 
   }
 }
 
+// These labels are fixed to en-GB and UTC. Reuse the twelve labels across dial interactions.
+const shortMonth = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' })
+const monthLabels = Array.from({ length: 12 }, (_, month) => shortMonth.format(Date.UTC(2000, month, 1)).slice(0, 3))
+
 /** Where each month starts, leaving out a first one too short to carry its name. */
 export function monthMarks(weeks: ReadonlyArray<Pick<WeeklyActivity, 'week'>>): Array<{ week: number; label: string }> {
-  const month = (week: string) =>
-    new Date(week).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)
-  return weeks
-    .flatMap(({ week }, index) =>
-      index === 0 || month(week) !== month(weeks[index - 1].week) ? [{ week: index, label: month(week) }] : [],
-    )
-    .filter((_, index, marks) => index > 0 || (marks[1]?.week ?? 4) > 2)
+  const marks: Array<{ week: number; label: string }> = []
+  let previous: number | undefined
+  weeks.forEach(({ week }, index) => {
+    const date = new Date(week)
+    const month = date.getUTCMonth()
+    if (!Object.is(month, previous)) {
+      // Preserve the Date API's previous display for an unparseable week.
+      marks.push({ week: index, label: monthLabels[month] ?? date.toString().slice(0, 3) })
+      previous = month
+    }
+  })
+  return (marks[1]?.week ?? 4) > 2 ? marks : marks.slice(1)
 }
 
 /** A line through the exact weekly values: flat at every week, so it never rises above a number. */

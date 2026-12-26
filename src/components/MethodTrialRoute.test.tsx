@@ -177,6 +177,27 @@ describe('MethodTrialViewPanel', () => {
     expect(emphasis).not.toHaveTextContent('with no detection gain')
   })
 
+  it.each([
+    [0, 0, 'both methods recorded 0 false alerts per year'],
+    [0, 2, 'false alerts per year: baseline 0 vs candidate 2'],
+    [4, 4, 'both methods recorded 4 false alerts per year'],
+  ] as const)('keeps %s vs %s measured rates distinct from unavailable data', (base, next, expected) => {
+    const view = structuredClone(fixture)
+    const baseline = { status: 'measured' as const, value: base }
+    const candidate = { status: 'measured' as const, value: next }
+    view.scorecard.baseline.false_alerts_per_year = baseline
+    view.scorecard.candidate.false_alerts_per_year = candidate
+    const gate = view.acceptance_gates[4]
+    gate.relevant_values = { baseline, candidate }
+    gate.outcome = next <= base * 0.8 ? 'pass' : 'fail'
+    view.decision.reason_codes = view.acceptance_gates.filter(({ outcome }) => outcome === 'fail').map(({ reason_code }) => reason_code)
+    const { container } = render(<MethodTrialViewPanel view={MethodTrialViewSchema.parse(view)} />)
+
+    const headline = container.querySelector('.method-trial-headline')!
+    expect(headline).toHaveTextContent(expected)
+    expect(headline).not.toHaveTextContent(/unavailable|Infinity|NaN|% (more|fewer)/)
+  })
+
   it('renders neutral copy when the candidate false-alert measurement is unavailable', () => {
     const view = structuredClone(fixture)
     view.scorecard.candidate.false_alerts_per_year = { status: 'unavailable', reason: 'not_measured' }
@@ -194,7 +215,7 @@ describe('MethodTrialViewPanel', () => {
     expect(headline).not.toHaveTextContent(/% fewer/)
     const emphasis = document.querySelector('.method-trial-emphasis')!
     expect(emphasis).toHaveTextContent(
-      'The candidate added an unavailable number of additional false alerts per year',
+      'The difference in false alerts per year is unavailable',
     )
     expect(emphasis).not.toHaveTextContent(/added exactly/)
   })
