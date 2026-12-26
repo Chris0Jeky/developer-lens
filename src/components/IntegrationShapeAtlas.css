@@ -90,6 +90,8 @@
   font-weight: 580;
   letter-spacing: -0.06em;
   line-height: 0.98;
+  /* The gradient stops at the edge of the box, so the box has to hold the tail of the "g". */
+  padding-bottom: 0.14em;
 }
 
 .atlas-panel__observation {
@@ -1247,17 +1249,6 @@
 .atlas-table .atlas-mark {
   padding: 2px 7px;
   font-size: 10.5px;
-}
-
-@media (prefers-color-scheme: light) {
-  .atlas-panel {
-    background: rgba(255, 255, 255, 0.86);
-    border-color: rgba(0, 0, 0, 0.08);
-  }
-  .atlas-stage p,
-  .atlas-stage h4 {
-    color: #1e2831;
-  }
 }
 
 @media (max-width: 900px) {
