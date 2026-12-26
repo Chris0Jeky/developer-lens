@@ -38,7 +38,7 @@ export function RepoLedger({ repositories }: { repositories: RepositoryMetric[] 
             <span>
               <strong>{repo.displayName}</strong>
               <small>
-                {repo.isPrivate && <Lock size={10} aria-label="Private" />}
+                {repo.isPrivate && <><Lock size={10} aria-label="Private" /> </>}
                 {repo.primaryLanguage ?? 'Mixed stack'}
               </small>
             </span>

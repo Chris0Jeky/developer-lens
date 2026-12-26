@@ -1,4 +1,5 @@
 import { buildSky, TRAILING_WEEKS, type Sky } from './attentionSky'
+import { formatWeek } from './format'
 
 export const LOG_FILE = 'my-git-log.txt'
 /**
@@ -38,7 +39,6 @@ interface Commit {
 const iso = (day: number) => new Date(day * DAY_MS).toISOString().slice(0, 10)
 /** Days are counted from 1 January 1970, a Thursday; weeks start on Monday. */
 const mondayOf = (day: number) => day - ((((day + 3) % 7) + 7) % 7)
-const weekLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 function dayNumber(date: string): number | undefined {
   const time = Date.parse(`${date}T00:00:00Z`)
@@ -153,8 +153,8 @@ export function readGitLog(text: string, today = new Date()): LogStory {
         weeklyAttention: weights.get(folder),
       })),
     totals.map((total, index) => {
-      const week = firstWeek + index * 7
-      return { week: iso(week), label: weekLabel.format(week * DAY_MS), total }
+      const week = iso(firstWeek + index * 7)
+      return { week, label: formatWeek(week), total }
     }),
   )!
   return { sky, from: iso(firstDay), to: iso(lastDay), commits: commits.length, leftOut: touching.length - commits.length }

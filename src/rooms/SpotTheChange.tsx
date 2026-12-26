@@ -186,7 +186,7 @@ export default function SpotTheChange() {
           {NAMES.map((name, index) => (
             <button aria-pressed={index === current} key={name} onClick={() => setCurrent(index)} type="button">
               {name}
-              {revealed.has(index) && <small>answered</small>}
+              {revealed.has(index) && <> <small>answered</small></>}
             </button>
           ))}
         </div>

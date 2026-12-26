@@ -28,6 +28,7 @@ describe('the Lab', () => {
     expect(answer).toHaveTextContent('You said the work changed in week 57, 3 weeks away.')
     expect(answer).toHaveTextContent('The rolling median raised 6 false alarms.')
     expect(answer).toHaveTextContent('The Bayesian method raised 8 false alarms.')
+    expect(within(puzzle).getByRole('button', { name: 'Record A answered' })).toBeInTheDocument()
   })
 
   it('opens the dial after the third answer and reports what each setting costs', { timeout: 30_000 }, async () => {
@@ -62,6 +63,16 @@ describe('the Lab', () => {
     expect(within(exhibit).getByRole('img')).toHaveAccessibleName(`Alerts in weeks of ${steady[15].label}`)
     fireEvent.change(within(exhibit).getByRole('slider'), { target: { value: '1' } })
     expect(exhibit).not.toHaveTextContent('Silent')
+  })
+
+  it('gives the years of a record that starts in one and ends in the next', () => {
+    const weekly = data.weekly.slice(0, 20).map((week, index) => ({
+      ...week,
+      week: new Date(Date.UTC(2025, 11, 22 + index * 7)).toISOString().slice(0, 10),
+      total: index === 15 ? 60 : 20 + (index % 3),
+    }))
+    render(<LabRoom data={{ ...data, weekly }} />)
+    expect(screen.getByText('Events a week, 29 Dec 2025 to 27 Apr 2026')).toBeInTheDocument()
   })
 
   it('leaves the cut first and last week out, says when a source was incomplete, and needs nine full weeks', () => {

@@ -79,7 +79,7 @@ export function WeekConsole({ model, onHover, onKeep, week }: PictureProps) {
                 {active.map((repository) => (
                   <li key={repository.key} style={{ '--tone': repository.tone, '--part': repository.weights[week] / most } as CSSProperties}>
                     <span title={repository.name}>
-                      {repository.isPrivate && <Lock aria-label="Private" size={10} />}
+                      {repository.isPrivate && <><Lock aria-label="Private" size={10} /> </>}
                       {repository.name}
                     </span>
                     <i aria-hidden="true" />

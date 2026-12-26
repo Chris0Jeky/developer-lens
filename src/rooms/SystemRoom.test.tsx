@@ -65,6 +65,12 @@ it('opens the console on the week chosen on a ridge, and Back returns to the rid
   expect(slider()).toHaveValue(String(busiest))
 })
 
+it('reads the mark of a private repository apart from its name', () => {
+  open('?view=system')
+  const { name } = repositories.find(({ isPrivate }) => isPrivate)!
+  expect(screen.getByRole('button', { name: `Private ${name}` })).toBeInTheDocument()
+})
+
 it('opens the console from the keyboard', () => {
   open('?view=system')
   fireEvent.change(slider(), { target: { value: '2' } })

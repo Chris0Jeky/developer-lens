@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { DashboardData } from '../../shared/types'
-import { fullNumber } from '../lib/format'
+import { fullNumber, weekEnds } from '../lib/format'
 import { alertWeeks, HISTORY, LAB_THRESHOLD, readWeeks, THRESHOLD_RANGE } from '../lib/weeklyAlarm'
 import { AlertMarks, WeeklyRecord } from './WeeklyRecord'
 
@@ -55,7 +55,7 @@ export function OwnRecordExhibit({ data }: { data: DashboardData }) {
             <WeeklyRecord values={values} />
             <AlertMarks
               alerts={alerts}
-              name={`Events a week, ${weekly[1].label} to ${weekly[weekly.length - 2].label}`}
+              name={`Events a week, ${weekEnds(weekly[1].week, weekly[weekly.length - 2].week).join(' to ')}`}
               nameWeek={(week) => `of ${weekly[week].label}`}
               weekCount={values.length}
             />
