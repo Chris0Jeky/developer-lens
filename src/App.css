@@ -283,15 +283,6 @@
   line-height: 0.98;
 }
 
-.hero-copy h1 span {
-  display: block;
-  color: transparent;
-  background: linear-gradient(105deg, #f3d3a0 8%, #fbefdc 46%, #8cccbf 98%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  padding-bottom: 0.14em;
-}
-
 .hero-lede {
   max-width: 600px;
   margin: 28px 0 0;

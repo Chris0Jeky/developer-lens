@@ -40,6 +40,7 @@ public/data/dashboard-*.json
 
 # Test and coverage output.
 coverage/
+/page-pictures/
 
 # Machine-local Claude settings. Never commit. Bypass comes only from user settings or a launch flag.
 .claude/settings.local.json

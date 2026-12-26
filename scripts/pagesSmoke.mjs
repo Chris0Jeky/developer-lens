@@ -12,6 +12,9 @@ import { openBrowser, pageSession, serveBuild } from './atlasPointerSmoke.mjs'
  *
  *   node scripts/pagesSmoke.mjs dist [picture-directory]            the invented public page
  *   node scripts/pagesSmoke.mjs --local http://127.0.0.1:4141 [...]  the built local app, after `npm run seed:v2`
+ *
+ * With --local it stops unless the app is showing its invented first run, so a collected private store is never
+ * pictured. It does not open the usage button's panel or its first-visit bar.
  */
 const SCREENS = [
   { name: 'wide', width: 1440, height: 900, mobile: false },
@@ -166,7 +169,7 @@ async function walkPages(browser, { base, pages, allows, usageButton, pictures, 
       const page = await openPage(browser, new URL(path, base), screen, allows)
       try {
         await page.poll(ready(says)).catch(() => { throw new Error(`${label} never said "${says}"`) })
-        if (usageButton) await call(page, standInForUsageButton)
+        if (usageButton && !path.startsWith('your-log')) await call(page, standInForUsageButton)
         await call(page, readThrough, 60_000)
         await picture(page, pictures, `${screen.name}-${name}`)
         await inspect(page, faults, label)
@@ -245,6 +248,13 @@ async function walkJourneys(browser, { base, pictures, faults }) {
   }
 }
 
+/** Stops unless the local app says that what it shows is invented. Asked from its own page, because it answers no one else. */
+export async function requireInventedData(page) {
+  await page.poll(`document.readyState === 'complete' && location.protocol.startsWith('http')`)
+  const mode = await page.evaluate(`fetch('/api/dashboard').then((answer) => answer.ok ? answer.json() : {}).then((body) => body?.meta?.mode ?? 'unknown')`)
+  if (mode !== 'demo') throw new Error('the local app is not showing its invented first run, so nothing was checked or pictured')
+}
+
 export async function runPagesSmoke({ directory = 'dist', local, pictures } = {}) {
   if (pictures) await mkdir(pictures, { recursive: true })
   const build = local ? undefined : await serveBuild(directory)
@@ -253,6 +263,8 @@ export async function runPagesSmoke({ directory = 'dist', local, pictures } = {}
   try {
     if (local) {
       const { origin } = new URL(local)
+      const page = await openPage(browser, new URL(origin), SCREENS[0], () => true)
+      try { await requireInventedData(page) } finally { await page.close() }
       await walkPages(browser, { base: `${origin}/`, pages: LOCAL_PAGES, allows: () => true, pictures, faults })
     } else {
       const base = `${build.origin}/developer-lens/`

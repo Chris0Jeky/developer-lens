@@ -1646,11 +1646,12 @@
 }
 
 /* The public page's usage button (observatory/README.md) is fixed in the bottom left corner by inline styles.
-   There it covered the Story tab on a phone, and "Previous" in Wrapped, so it stands above them instead. */
+   There it covered the Story tab on a phone, and "Previous" in Wrapped, so it stands above them instead, and its
+   panel scrolls on a screen too short to hold it. */
 @media (max-width: 780px) {
   .pb-pill { bottom: 76px !important; }
-  .pb-panel { bottom: 112px !important; }
+  .pb-panel { bottom: 112px !important; max-height: calc(100dvh - 124px); overflow-y: auto; }
 }
 
 body:has(.wrapped) .pb-pill { bottom: 84px !important; }
-body:has(.wrapped) .pb-panel { bottom: 120px !important; }
+body:has(.wrapped) .pb-panel { bottom: 120px !important; max-height: calc(100dvh - 132px); overflow-y: auto; }

@@ -12,7 +12,9 @@ on:
       - 'src/**'
       - 'shared/**'
       - 'server/**'
+      - 'public/**'
       - 'observatory/**'
+      - observatory.lock.json
       - scripts/pagesSmoke.mjs
       - scripts/atlasPointerSmoke.mjs
       - scripts/exportDemo.ts
