@@ -54,6 +54,18 @@ it('names a month where it starts, unless the first is too short for its name', 
   expect(monthMarks(from('2026-01-26', 6))[0]).toEqual({ week: 1, label: 'Feb' })
 })
 
+it('keeps the UTC marks through year rollover, September, and an empty window', () => {
+  expect(monthMarks([])).toEqual([])
+  // The two offset timestamps fall in the preceding month in UTC.
+  const weeks = [
+    '2025-09-01T00:15:00+01:00', '2025-09-01', '2025-09-08',
+    '2025-12-22', '2025-12-29', '2026-01-01T00:15:00+01:00', '2026-01-05',
+  ].map(week => ({ week }))
+  expect(monthMarks(weeks)).toEqual([
+    { week: 1, label: 'Sep' }, { week: 3, label: 'Dec' }, { week: 6, label: 'Jan' },
+  ])
+})
+
 it('finds on the dial the same part of the way round that it drew there', () => {
   for (const part of [0.01, 0.2, 0.5, 0.77, 0.99]) {
     const [x, y] = dialPoint(part, 80).split(',').map(Number)
