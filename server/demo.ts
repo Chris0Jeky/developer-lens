@@ -1,4 +1,4 @@
-import { addDays, formatISO, subMonths } from 'date-fns'
+import { addDays, differenceInCalendarDays, formatISO, subMonths } from 'date-fns'
 import { COLLECTION_WARNINGS } from './collectionWarnings.js'
 import type { RangeKey, RawDataset } from '../shared/types.js'
 import { classifyCommit } from './github.js'
@@ -124,7 +124,8 @@ export function createDemoDataset(
   const commitDaysByRepository: RawDataset['commitDaysByRepository'] = []
   const repos = DEMO_REPOSITORIES.map((repository) => repository.name)
   const commits: RawDataset['commits'] = []
-  const totalDays = Math.ceil((toDate.getTime() - fromDate.getTime()) / 86_400_000)
+  // The loop advances local dates; an autumn clock change does not add a calendar day.
+  const totalDays = differenceInCalendarDays(toDate, fromDate)
   let contributionTotal = 0
   const pickRepository = (progress: number, draw: number, evenIndex: number) =>
     spread === 'even'

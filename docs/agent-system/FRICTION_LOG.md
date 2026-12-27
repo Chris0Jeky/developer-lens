@@ -3041,3 +3041,14 @@ heading-bounded-retry enforcement remains selected; no new parser or structure i
 - **occurrences:** One isolated Linux session, 2026-12-25; no hosted failure or Windows result inferred.
 - **task:** The generated-artifact proving-gate contract in `scripts/generatedArtifactWorkflow.test.mjs` (related to the original drift-guard work, Product #193).
 - **promotion:** Preserve all five comparisons in one shared aggregate, test its wiring, and keep the toolchain guard intact. Other tsx invocation sites are outside this slice.
+
+### FR-123 - context gate stopped before any checker ran on an IPC-restricted host
+
+- **first-seen:** 2026-12-27
+- **status:** promoted
+- **symptom:** Locally, after the toolchain, generated checks and lint passed, the tsx CLI in `verify:context` failed to create its IPC listener before checking governor policy.
+- **impact:** All four context checks were blocked even though they are one-shot scripts and do not require a listening socket.
+- **workaround:** Run each of the same four scripts with Node's tsx import loader, in its original order, after the existing local-toolchain preflight. Each retains its own process and a failure stops the chain. Hosted template validation still checks live GitHub labels; a local run does not.
+- **occurrences:** One disposable Linux proving environment; no Windows or hosted outcome inferred.
+- **task:** Continuation of FR-122 for the one-shot context gate; no changes to the validators, the hosted workflow, or live label handling.
+- **promotion:** The recipe regression checks all four invocations and the preflight. Watch and development scripts keep their CLI.
