@@ -49,3 +49,20 @@ acceptance gate.
 Merge order for the CommitAtlas bridge is explicit: Developer Lens producer first, then the
 CommitAtlas consumer pinned to this summary schema/artifact. A consumer must not fetch the live
 showcase or the full fixture as a substitute for this contract.
+
+### Observed-alert evidence study (#189)
+
+Run `node --import tsx scripts/studyMethodTrialAlerts.ts` to audit only the
+committed invented fixture and 16 in-memory variants. The pinned fixture has
+312 representative weeks and 43 alert flags; every alert is on an observed
+week with both a measured reading and threshold. For the 16 controls, each
+method gets all eight combinations of alert, measured reading and measured
+threshold. A measured zero counts as evidence, not as an unavailable value.
+This probes **presence**, not whether the reading crosses the threshold.
+
+On the frozen v1, six unsupported synthetic alerts pass both AJV and the
+runtime validator. The table reports actual acceptance separately for each
+validator and the independently expected evidence condition. Passing either
+validator is not proof of observed-alert evidence. This diagnostic does not
+change the v1 contract, fixture, or showcase. A future v2 change should
+coordinate the same acceptance cases with the Lab exporter before enforcement.
