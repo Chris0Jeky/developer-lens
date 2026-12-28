@@ -166,7 +166,7 @@ npm run export:profile
 npm run export:profile -- --source local --acknowledge-redaction --range 12m
 ```
 
-`export:profile` writes one `PublicLensProjection.v1` file (`lens-profile.v1.json`) plus a manifest into gitignored `profile-export/`, through the same scans and manifest-scoped replacement as `export:artifacts`. The default `--source showcase` is C0 synthetic data. `--source local` is the owner's C1 `redacted-local` projection: it refuses without `--acknowledge-redaction`, defaults to `--repository-redaction private-aliases` (`all-aliases` is available), and is never published to Pages or committed as a fixture. Schema, C0 fixture, coverage-score scale, and warning codes: [`research-contracts/lens-projection/v1/`](research-contracts/lens-projection/v1/README.md).
+`export:profile` writes one `PublicLensProjection.v1` file (`lens-profile.v1.json`) plus a manifest into gitignored `profile-export/`, through the same scans and manifest-scoped replacement as `export:artifacts`. The default `--source showcase` is C0 synthetic data. `--source local` is the owner's C1 `redacted-local` projection: it refuses without `--acknowledge-redaction`, defaults to `--repository-redaction private-aliases` (`all-aliases` is available), and is never published to Pages or committed as a fixture. The file names the commit that made it, so run this from a Git clone: a copy downloaded as a ZIP has no commit to name, and the command refuses. Schema, C0 fixture, coverage-score scale, and warning codes: [`research-contracts/lens-projection/v1/`](research-contracts/lens-projection/v1/README.md).
 
 Aliases reduce identification risk. They are not an anonymity guarantee. Aggregate numbers can still describe your activity.
 
@@ -221,7 +221,7 @@ Loopback is not a defence against other trusted local processes. The V2 API clos
 
 ### Usage measurement on the public showcase
 
-Only `npm run build:showcase` emits the locked Pulseboard SDK (`observatory/pulseboard.js`, SDK `3.3.1`, hash-pinned in [`observatory.lock.json`](observatory.lock.json)). Local and private builds, your datasets, share artifacts, and portable exports never load it. `npm run build` fails if `dist` mentions Pulseboard; `verify:showcase` checks the showcase page and the export outputs. Product calls in `src/lib/showcaseUsage.ts` compile away outside `--mode showcase` and fire only for the `public-demo` dataset.
+Only `npm run build:showcase` emits the locked Pulseboard SDK (`observatory/pulseboard.js`, whose version and hash are pinned in [`observatory.lock.json`](observatory.lock.json)). Local and private builds, your datasets, share artifacts, and portable exports never load it. `npm run build` fails if `dist` mentions Pulseboard; `verify:showcase` checks the showcase page and the export outputs. Product calls in `src/lib/showcaseUsage.ts` compile away outside `--mode showcase` and fire only for the `public-demo` dataset.
 
 The locked SDK, not a separate policy page in this repo, implements the notice:
 

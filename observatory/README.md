@@ -1,8 +1,7 @@
 # Pulseboard SDK v3.3 (public synthetic showcase only)
 
-Source: `Chris0Jeky/Pulseboard` `observatory/adapters/build-sdk.mjs`, built for project `developer-lens`
-from Pulseboard `main` at `1e7c880` (SDK 3.3.0, issue Chris0Jeky/Pulseboard#105). The artifact is
-`observatory/pulseboard.js`; `observatory.lock.json` pins its SHA-256.
+Source: `Chris0Jeky/Pulseboard` `observatory/adapters/build-sdk.mjs`, built for project `developer-lens`.
+The artifact is `observatory/pulseboard.js`; `observatory.lock.json` pins its version and SHA-256.
 
 ## Where it runs
 
@@ -44,7 +43,7 @@ blocked or throws.
   no server constants, no network before mount, and inertness off-origin. `npm test` runs it too.
 - Rebuild from a Pulseboard checkout:
   `cd <Pulseboard>/observatory && node adapters/build-sdk.mjs developer-lens <this checkout> observatory/pulseboard.js`,
-  then update the `sha256` in `observatory.lock.json`.
+  then update `sdk` and `sha256` in `observatory.lock.json`, and name the Pulseboard commit in the commit message.
 
 Nothing is stored until Pulseboard lists `developer-lens` in `COLLECT_STAT_PROJECTS` and
 `COLLECT_PRODUCT_PROJECTS`; until then the collector refuses the requests. GitHub Pages sets no CSP for
