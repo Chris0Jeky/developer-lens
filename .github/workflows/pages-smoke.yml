@@ -1,0 +1,71 @@
+name: Every page in a real browser
+
+# Component tests cannot see that one element lies over another, or what a light system setting does to a page.
+# This opens every page of the invented public build, then the built local app on its first run, and keeps a
+# picture of each. The pictures hold invented data only.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - 'src/**'
+      - 'shared/**'
+      - 'server/**'
+      - 'public/**'
+      - 'observatory/**'
+      - observatory.lock.json
+      - scripts/pagesSmoke.mjs
+      - scripts/atlasPointerSmoke.mjs
+      - scripts/exportDemo.ts
+      - index.html
+      - your-log.html
+      - package.json
+      - package-lock.json
+      - 'vite.config.*'
+      - .github/workflows/pages-smoke.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    if: github.event.action != 'edited' || github.event.changes.base
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the verified invented showcase
+        run: npm run build:showcase
+      - name: Open every public page and take both journeys
+        id: public
+        shell: bash
+        run: CHROME_PATH="$(command -v google-chrome)" node scripts/pagesSmoke.mjs dist page-pictures
+      - name: Build the local app and write its invented store
+        if: ${{ !cancelled() && steps.public.outcome != 'skipped' }}
+        run: |
+          npm run build
+          npm run seed:v2
+      - name: Open the local app on its first run
+        if: ${{ !cancelled() && steps.public.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          npm start &
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:4141/api/health
+          CHROME_PATH="$(command -v google-chrome)" node scripts/pagesSmoke.mjs --local http://127.0.0.1:4141 page-pictures
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: page-pictures
+          path: page-pictures
+          retention-days: 14
+          if-no-files-found: ignore

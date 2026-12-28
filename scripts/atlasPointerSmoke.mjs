@@ -134,7 +134,10 @@ export function drawerSnapshot() {
       .map((element) => /^evidence ([A-Za-z0-9_.]+) · observed$/.exec(element.textContent.trim())?.[1] ?? null) }
 }
 
-export async function pageSession(browser, origin, width) {
+/** The invented build lives below one path; the local app also answers its own API, so it names its own rule. */
+const insideBuild = (url) => url.pathname.startsWith('/developer-lens/') && !url.pathname.endsWith('/pulseboard.js')
+
+export async function pageSession(browser, origin, width, allows = insideBuild) {
   const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' })
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true })
   const send = (method, params, timeoutMs) => browser.send(method, params, sessionId, timeoutMs)
@@ -142,7 +145,7 @@ export async function pageSession(browser, origin, width) {
   const intercept = (message) => {
     if (message.sessionId !== sessionId || message.method !== 'Fetch.requestPaused') return
     const url = new URL(message.params.request.url)
-    const allowed = url.origin === origin && url.pathname.startsWith('/developer-lens/') && !url.pathname.endsWith('/pulseboard.js')
+    const allowed = url.origin === origin && allows(url)
     send(allowed ? 'Fetch.continueRequest' : 'Fetch.failRequest', { requestId: message.params.requestId,
       ...(!allowed ? { errorReason: 'BlockedByClient' } : {}) }).catch(() => failures.push('request-interception-failed'))
   }
@@ -168,7 +171,7 @@ export async function pageSession(browser, origin, width) {
     await browser.send('Target.closeTarget', { targetId })
     assert.equal(failures.length, 0, 'Network isolation could not be proved')
   }
-  return { send, evaluate, poll, close }
+  return { send, evaluate, poll, close, sessionId }
 }
 
 export async function runSmoke(directory = 'dist') {

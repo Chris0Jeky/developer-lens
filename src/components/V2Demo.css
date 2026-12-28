@@ -55,6 +55,8 @@
   -webkit-background-clip: text;
   font-size: clamp(48px, 4.8vw, 78px);
   line-height: 0.97;
+  /* The gradient stops at the edge of the box, so the box has to hold the tail of the "g". */
+  padding-bottom: 0.14em;
   text-wrap: balance;
 }
 

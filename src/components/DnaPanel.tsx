@@ -84,7 +84,7 @@ export function DnaPanel({ archetype, dna, themes }: DnaPanelProps) {
         </div>
         <div className="theme-legend">
           <span className="eyebrow">The work beneath the work</span>
-          {themes.slice(0, 5).map((theme) => (
+          {themes.map((theme) => (
             <div key={theme.key}>
               <i style={{ background: theme.color }} />
               <span>{theme.label}</span>
