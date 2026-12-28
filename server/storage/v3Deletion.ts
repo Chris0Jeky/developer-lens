@@ -18,8 +18,12 @@ import {
   STORAGE_V3_SHADOW_SCHEMA_FINGERPRINT,
   STORAGE_V3_SHADOW_TABLES,
   STORAGE_V3_SHADOW_USER_VERSION,
+  insertStorageV3UnboundLineage,
   storageV3ShadowSchemaFingerprint,
 } from './v3ShadowSchema.js'
+
+/** Replay writes its missing tombstones the way a deletion does. */
+export { insertStorageV3UnboundLineage }
 
 /**
  * DL-LIFE-02 B3 — complete, transactionally-single scope deletion on the SELECTED
@@ -32,8 +36,10 @@ import {
  * surviving record: one `tombstone_cascade` lineage row per subject under a single
  * `del-` operation, scope-unbound (`scope_id IS NULL`) exactly like the slice-A
  * legacy compatibility rows, carrying only content-free C1 identifiers and the
- * ISO-week floor of the caller's `asOf`. Verify integrity, foreign keys, schema
- * fingerprint, and CAS consistency; commit once.
+ * ISO-week floor of the caller's `asOf`. The lineage scope trigger is lifted for that
+ * batch and its rule asked of the batch as a whole (`insertStorageV3UnboundLineage`), so
+ * the cost follows the number of subjects and not its square (#183). Verify integrity,
+ * foreign keys, schema fingerprint, and CAS consistency; commit once.
  *
  * Replay is idempotent: deleting an already-tombstoned scope with the recorded
  * operation reports `replayed` and changes nothing. A DIFFERENT deletion operation
@@ -126,6 +132,9 @@ const SCOPE_ROW_DELETION_ORDER = [
   'repository_identity',
   'claim_scope',
 ] as const
+
+/** Lives only inside the deletion transaction; never part of the stored schema. */
+const CLAIM_SUPERSEDED_BY_INDEX = 'storage_v3_deletion_claim_superseded_by'
 
 /** Subject classes that receive per-subject tombstones, with their id columns. */
 const SUBJECT_ENUMERATION = [
@@ -465,11 +474,18 @@ export function deleteStorageV3Scope(
       // The claim self-reference is immediate NO ACTION: clear it first so the
       // per-table DELETE cannot trip on its own scope's supersession order.
       db.prepare('UPDATE claim SET superseded_by = NULL WHERE scope_id = ?').run(scopeId)
+      // SQLite still looks for a superseding child of every claim it deletes. Without an
+      // index on that key each look reads every claim the scope has left (#183). The index
+      // holds no row (the references were just cleared) and is gone before the schema
+      // fingerprint is read, so the store's contract does not change.
+      db.exec(`CREATE INDEX ${CLAIM_SUPERSEDED_BY_INDEX} ON claim (scope_id, superseded_by)
+        WHERE superseded_by IS NOT NULL`)
       for (const table of SCOPE_ROW_DELETION_ORDER) {
         deletedRows[table] = db.prepare(
           `DELETE FROM ${table} WHERE scope_id = ?`,
         ).run(scopeId).changes
       }
+      db.exec(`DROP INDEX ${CLAIM_SUPERSEDED_BY_INDEX}`)
       options.failAfterStage?.('scopeRowDelete')
 
       for (const trigger of STORAGE_V3_CAS_NO_DELETE_TRIGGERS) {
@@ -503,23 +519,16 @@ export function deleteStorageV3Scope(
           row.event_week,
         )
       }
-      const insertTombstone = db.prepare(
-        `INSERT INTO lineage_event (
-          scope_id, subject_kind, subject_id, operation_id, capability_id,
-          caused_by, event_kind, event_week
-        ) VALUES (NULL, ?, ?, ?, 'github.core', ?, 'tombstone_cascade', ?)`,
-      )
-      let tombstonesWritten = 0
-      for (const { subjectKind, subjectId } of subjects) {
-        insertTombstone.run(
+      const tombstonesWritten = insertStorageV3UnboundLineage(db, {
+        operationId,
+        eventWeek,
+        rows: subjects.map(({ subjectKind, subjectId }) => ({
           subjectKind,
           subjectId,
-          operationId,
-          subjectKind === 'scope' ? null : scopeId,
-          eventWeek,
-        )
-        tombstonesWritten += 1
-      }
+          causedBy: subjectKind === 'scope' ? null : scopeId,
+          eventKind: 'tombstone_cascade' as const,
+        })),
+      })
       options.failAfterStage?.('tombstones')
 
       if (String(db.prepare('PRAGMA integrity_check').pluck().get()) !== 'ok') fail('DELETION_FAILED')

@@ -113,7 +113,7 @@ an option with a provider interface + evaluation card, not planned work (D12).
 | #135 | Fold into #174 Evidence Drawer/resolver work. |
 | #168/#177 | Reassess exact residuals before real activation (H5); close stale acceptance items. |
 | #142 | One trusted writer; never claim hostile same-user containment (H4); no native VFS now. |
-| #183 | Parked until real scopes exceed ~10k retained subjects or profiling shows impact (H3). |
+| #183 | Unparked by profiling: one claim or lineage scan per subject made a deletion quadratic. Now linear, proven above 100,000 invented subjects. |
 | #80 | Split: resolver/deletion lineage joins → #174; terminal retention separate lifecycle task. |
 | #86 | Both halves closed; re-verify before real connector persistence. |
 | #5/#6/#59/#57 | One pre-activation readiness programme with discriminating tests (P2). |

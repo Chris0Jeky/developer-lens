@@ -58,6 +58,8 @@ const BACKUP = `art-${'4'.repeat(64)}`
 const BACKUP_AT = '2026-08-06T12:35:05Z'
 const SUCCESS_AT = '2026-08-06T12:40:00.000Z'
 const DELETE_AT = '2026-08-06T13:00:00.000Z'
+/** A tripwire for work that grows with the square of the subjects, not a performance target. */
+const LARGE_SCOPE_BUDGET_MS = 90_000
 
 type Fixture = Readonly<{
   workspaceRoot: string
@@ -422,7 +424,7 @@ describe('LIFE-03 external revocation replay', { timeout: 120_000 }, () => {
     } finally { fx.close() }
   })
 
-  it('durably publishes more than 100,000 invented subjects before touching SQL', async () => {
+  it('durably publishes more than 100,000 invented subjects before touching SQL, then deletes them all', async () => {
     const fx = await fixture(100_000)
     try {
       expect(() => deleteScope(fx, (stage) => {
@@ -460,6 +462,25 @@ describe('LIFE-03 external revocation replay', { timeout: 120_000 }, () => {
           'SELECT COUNT(*) FROM lineage_event WHERE operation_id = ?',
         ).pluck().get(state.entries[0]!.operationId)).toBe(0)
       } finally { selected.close() }
+
+      // The same request then finishes: SQL deletion, maintenance and replay. The work is
+      // linear in the subjects (#183), so this budget only has to tell seconds from the
+      // many minutes that one lineage or claim scan per subject used to take.
+      const started = performance.now()
+      expect(deleteScope(fx)).toMatchObject({ replayEntries: 1, maintenance: 'complete' })
+      expect(performance.now() - started).toBeLessThan(LARGE_SCOPE_BUDGET_MS)
+      const after = openSelectedStorageV3Store(fx.root)
+      try {
+        expect(after.prepare('SELECT 1 FROM claim_scope WHERE scope_id = ?').get(SCOPE_A)).toBeUndefined()
+        expect(after.prepare('SELECT COUNT(*) FROM claim WHERE scope_id = ?').pluck().get(SCOPE_A)).toBe(0)
+        expect(after.prepare(
+          `SELECT COUNT(*) AS rows, COUNT(DISTINCT subject_kind || subject_id) AS subjects
+           FROM lineage_event WHERE operation_id = ? AND scope_id IS NULL AND event_week = '2026-W32'`,
+        ).get(state.entries[0]!.operationId)).toEqual({
+          rows: state.entries[0]!.subjects.length,
+          subjects: state.entries[0]!.subjects.length,
+        })
+      } finally { after.close() }
     } finally { fx.close() }
   })
 

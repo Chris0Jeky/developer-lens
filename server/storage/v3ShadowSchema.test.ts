@@ -5,6 +5,7 @@ import { installClaimGraphStorage } from './claims.js'
 import { openStorageDatabase } from './database.js'
 import { installIncrementalGithubCoreStorage } from './incremental.js'
 import {
+  insertStorageV3UnboundLineage,
   installStorageV3ShadowSchema,
   STORAGE_V3_ARTIFACT_TABLES,
   STORAGE_V3_ARTIFACT_TRIGGER_NAMES,
@@ -630,6 +631,125 @@ describe('storage-v3 B2a shadow schema', () => {
     } finally {
       db.close()
     }
+  })
+
+  describe('one check for a batch of scope-unbound rows (#183)', () => {
+    const week = '2026-W32'
+    const operation = id('del-', '1')
+    const lineage = 'INSERT INTO lineage_event (scope_id, subject_kind, subject_id, operation_id, capability_id, caused_by, event_kind, event_week) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    const claimRow = 'INSERT INTO claim (scope_id, claim_id, layer, statement_code, method_id, method_version, window_start, window_end, schema_version, claim_id_material_version, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    const claimValues = (claimId: string): unknown[] => [
+      scopeB, claimId, 'modelled', 'DELIVERY_FLOW', 'method', '1.0.0',
+      '2026-01-01T00:00:00.000Z', '2026-02-01T00:00:00.000Z', '1.0.0', 'claim-id.v3',
+      '2026-02-01T00:00:00.000Z',
+    ]
+    // Scope A is the one that has just been deleted, so its rows are gone; scope B lives.
+    const store = (prepare: (db: Database.Database) => void): Database.Database => {
+      const db = new Database(':memory:')
+      installStorageV3ShadowSchema(db)
+      db.prepare('INSERT INTO claim_scope (scope_id) VALUES (?)').run(scopeB)
+      db.prepare(claimRow).run(...claimValues(id('cl_', '9')))
+      prepare(db)
+      return db
+    }
+    const tombstones = [
+      { subjectKind: 'scope', subjectId: scopeA, causedBy: null, eventKind: 'tombstone_cascade' as const },
+      { subjectKind: 'claim', subjectId: id('cl_', '2'), causedBy: scopeA, eventKind: 'tombstone_cascade' as const },
+      { subjectKind: 'job', subjectId: id('job-', '3'), causedBy: scopeA, eventKind: 'tombstone_cascade' as const },
+    ]
+    const oneByOne = (db: Database.Database): void => {
+      const insert = db.prepare(lineage)
+      for (const row of tombstones) insert.run(
+        null, row.subjectKind, row.subjectId, operation, 'github.core', row.causedBy, row.eventKind, week,
+      )
+    }
+    const asBatch = (db: Database.Database): void => {
+      insertStorageV3UnboundLineage(db, { operationId: operation, eventWeek: week, rows: tombstones })
+    }
+    const lineageRows = (db: Database.Database): unknown[] => db.prepare(
+      'SELECT * FROM lineage_event ORDER BY subject_kind, subject_id, operation_id',
+    ).all()
+
+    it.each<{ case: string; prepare: (db: Database.Database) => void }>([
+      {
+        case: 'a living claim is a subject',
+        prepare: (db) => { db.prepare(claimRow).run(...claimValues(id('cl_', '2'))) },
+      },
+      {
+        case: 'the deleted scope is alive after all',
+        prepare: (db) => { db.prepare('INSERT INTO claim_scope (scope_id) VALUES (?)').run(scopeA) },
+      },
+      {
+        case: 'another scope has history for a subject',
+        prepare: (db) => { db.prepare(lineage).run(scopeB, 'claim', id('cl_', '2'), id('op-', '4'), 'github.core', null, 'correction', week) },
+      },
+      {
+        case: 'another scope names a subject as its cause',
+        prepare: (db) => { db.prepare(lineage).run(scopeB, 'claim', id('cl_', '9'), id('op-', '4'), 'github.core', id('job-', '3'), 'correction', week) },
+      },
+      {
+        case: 'another scope names the deleted scope as its cause',
+        prepare: (db) => { db.prepare(lineage).run(scopeB, 'claim', id('cl_', '9'), id('op-', '4'), 'github.core', scopeA, 'correction', week) },
+      },
+      {
+        case: 'another scope already used the operation',
+        prepare: (db) => { db.prepare(lineage).run(scopeB, 'claim', id('cl_', '9'), operation, 'github.core', null, 'tombstone_cascade', week) },
+      },
+      {
+        case: 'the operation is a subject of another scope',
+        prepare: (db) => { db.prepare(lineage).run(scopeB, 'deletion', operation, id('del-', '5'), 'github.core', null, 'tombstone_cascade', week) },
+      },
+      {
+        case: 'the operation is a cause in another scope',
+        prepare: (db) => { db.prepare(lineage).run(scopeB, 'claim', id('cl_', '9'), id('op-', '4'), 'github.core', operation, 'correction', week) },
+      },
+    ])('refuses what the trigger refuses, and leaves nothing behind: $case', ({ prepare }) => {
+      const db = store(prepare)
+      try {
+        const before = db.serialize()
+        expect(() => db.transaction(() => oneByOne(db))())
+          .toThrow('STORAGE_V3_SHADOW_CROSS_SCOPE_LINEAGE')
+        expect(() => db.transaction(() => asBatch(db))())
+          .toThrow('STORAGE_V3_SHADOW_CROSS_SCOPE_LINEAGE')
+        expect(db.serialize()).toEqual(before)
+      } finally {
+        db.close()
+      }
+    })
+
+    it('writes the rows the trigger lets through, beside unrelated history, and restores the trigger', () => {
+      const unrelated = (db: Database.Database): void => {
+        const insert = db.prepare(lineage)
+        insert.run(scopeB, 'claim', id('cl_', '9'), id('op-', '4'), 'github.core', scopeB, 'correction', week)
+        // Unbound records never bind anything, whatever they share with the batch.
+        insert.run(null, 'artifact', id('art-', '6'), operation, 'github.core', scopeA, 'index_deleted', week)
+      }
+      const single = store(unrelated)
+      const batch = store(unrelated)
+      try {
+        single.transaction(() => oneByOne(single))()
+        batch.transaction(() => asBatch(batch))()
+        expect(lineageRows(batch)).toEqual(lineageRows(single))
+        expect(storageV3ShadowSchemaFingerprint(batch)).toBe(STORAGE_V3_SHADOW_SCHEMA_FINGERPRINT)
+        expect(() => batch.prepare(lineage).run(
+          scopeB, 'claim', id('cl_', '2'), id('op-', '7'), 'github.core', null, 'correction', week,
+        )).toThrow('STORAGE_V3_SHADOW_CROSS_SCOPE_LINEAGE')
+      } finally {
+        single.close()
+        batch.close()
+      }
+    })
+
+    it('refuses to lift the trigger outside a transaction', () => {
+      const db = store(() => {})
+      try {
+        const before = db.serialize()
+        expect(() => asBatch(db)).toThrow()
+        expect(db.serialize()).toEqual(before)
+      } finally {
+        db.close()
+      }
+    })
   })
 
   it('rejects empty coverage-ledger limitation and saturation codes', () => {
