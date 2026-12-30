@@ -3052,3 +3052,14 @@ heading-bounded-retry enforcement remains selected; no new parser or structure i
 - **occurrences:** One disposable Linux proving environment; no Windows or hosted outcome inferred.
 - **task:** Continuation of FR-122 for the one-shot context gate; no changes to the validators, the hosted workflow, or live label handling.
 - **promotion:** The recipe regression checks all four invocations and the preflight. Watch and development scripts keep their CLI.
+
+### FR-124 - offline dependency bootstrap and full Windows proving timeouts
+
+- **first-seen:** 2026-12-30
+- **status:** `workaround-documented`
+- **symptom:** Fresh offline installation in a disposable Linux checkout failed with `ENOTCACHED` for the pinned zod package. Installation succeeded in a separate fresh Windows checkout, but the complete check timed out in three untouched synthetic store-lifecycle tests (20 s, 15 s and 15 s limits).
+- **impact:** The Linux checkout could not execute the required test and build gates; the Windows complete check remains red (2,687 passed, 21 skipped, 3 failed). Focused passes do not replace that full result.
+- **workaround:** Used the same locked dependencies via the prescribed offline install on Windows. Generated checks, lint, context, 38 focused tests, the normal build and the synthetic showcase build passed. A clean current-main control and the restored candidate each passed the three matching isolated lifecycle tests without timeout changes. This does not establish the full baseline result or the cause of the timeouts.
+- **occurrences:** One recovery investigation on two proving environments.
+- **task:** [Product #189](https://github.com/Chris0Jeky/developer-lens/issues/189) tracks the recovered timeline-only change and remaining proof.
+- **promotion:** Retain the exact full gate and link the runner-capacity debt to FR-121 and the bootstrap observations to FR-119/FR-122. The isolated retries did not reproduce the full-run failures, so no gate or lifecycle change is justified in this presentation slice. Require fresh full qualification before readiness.

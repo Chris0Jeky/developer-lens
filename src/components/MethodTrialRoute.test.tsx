@@ -75,6 +75,36 @@ describe('MethodTrialViewPanel', () => {
     })
   })
 
+  it('preserves every baseline line and dot coordinate with varying, flat-zero and absent scores', () => {
+    const view = structuredClone(fixture)
+    for (const point of view.representative_cases[1].points) {
+      point.baseline.score = { status: 'measured', value: 0 }
+    }
+    for (const point of view.representative_cases[2].points) {
+      point.baseline.score = { status: 'unavailable', reason: 'not_measured' }
+      point.baseline.alert = false
+    }
+    render(<MethodTrialViewPanel view={MethodTrialViewSchema.parse(view)} />)
+    screen.getAllByTestId('method-trial-timeline').forEach((figure, i) => {
+      const points = view.representative_cases[i].points
+      const measured = points.flatMap((p, j) => p.baseline.score.status === 'measured'
+        ? [{ index: j, value: p.baseline.score.value }] : [])
+      const values = measured.map(row => row.value)
+      const low = Math.min(...values), high = Math.max(...values)
+      const expected = measured.map(({ index, value }) => {
+        const x = 36 + (index / Math.max(1, points.length - 1)) * 704
+        const y = 156 - (low === high ? 0.5 : (value - low) / (high - low)) * 136
+        return `${x},${y}`
+      })
+      const dots = [...figure.querySelectorAll('.timeline-dot--baseline')].map(
+        dot => `${dot.getAttribute('cx')},${dot.getAttribute('cy')}`)
+      const lines = within(figure).queryAllByTestId('timeline-segment-baseline').flatMap(
+        line => line.getAttribute('points')!.split(' '))
+      expect(dots).toEqual(expected)
+      expect(lines).toEqual(expected)
+    })
+  })
+
   it('breaks timeline segments at an interior missing observation instead of bridging measured neighbors', () => {
     const view = structuredClone(fixture)
     const gap = view.representative_cases[0].points[50]

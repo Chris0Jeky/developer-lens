@@ -38,12 +38,6 @@ function selectionLabel(selection: MethodTrialView['scorecard']['threshold_selec
   return `${selection.viable ? 'Viable' : 'Not viable'} · ${selection.reason_code.replaceAll('_', ' ')} · ${numberLabel(selection.selected_value)}`
 }
 
-function normalizeSeriesValue(value: number, values: readonly number[]): number {
-  const minimum = Math.min(...values)
-  const maximum = Math.max(...values)
-  return maximum === minimum ? 0.5 : (value - minimum) / (maximum - minimum)
-}
-
 function markerLabel(point: MethodTrialRepresentativeCase['points'][number]): string {
   const markers = []
   if (point.planted_marker !== 'none') markers.push(`planted ${point.planted_marker}`)
@@ -149,12 +143,19 @@ function TimelineFigure({ representativeCase }: { representativeCase: MethodTria
   const bottom = height - 56
   const x = (position: number) => left + (position / Math.max(1, representativeCase.points.length - 1)) * (right - left)
   const y = (value: number) => bottom - Math.max(0, Math.min(1, value)) * (bottom - top)
-  const baselineValues = representativeCase.points.flatMap((point) =>
-    point.baseline.score.status === 'measured' ? [point.baseline.score.value] : [],
-  )
+  // Both paths and point markers share one scale per case. Missing scores
+  // do not participate in the extent or acquire coordinates of their own.
+  let minimum = Infinity
+  let maximum = -Infinity
+  for (const { baseline: { score } } of representativeCase.points) {
+    if (score.status !== 'measured') continue
+    minimum = Math.min(minimum, score.value)
+    maximum = Math.max(maximum, score.value)
+  }
+  const baselineY = (value: number) => y(maximum === minimum ? 0.5 : (value - minimum) / (maximum - minimum))
   const baselineSegments = toSeriesSegments(representativeCase.points, (point, position) =>
     point.baseline.score.status === 'measured'
-      ? `${x(position)},${y(normalizeSeriesValue(point.baseline.score.value, baselineValues))}`
+      ? `${x(position)},${baselineY(point.baseline.score.value)}`
       : null,
   )
   const candidateSegments = toSeriesSegments(representativeCase.points, (point, position) =>
@@ -207,7 +208,7 @@ function TimelineFigure({ representativeCase }: { representativeCase: MethodTria
               {point.observed.state === 'missing' && (
                 <text x={pointX} y={top + 10} className="timeline-missing" textAnchor="middle">×</text>
               )}
-              {baselineScore.status === 'measured' && <circle cx={pointX} cy={y(normalizeSeriesValue(baselineScore.value, baselineValues))} r="3.5" className="timeline-dot timeline-dot--baseline" />}
+              {baselineScore.status === 'measured' && <circle cx={pointX} cy={baselineY(baselineScore.value)} r="3.5" className="timeline-dot timeline-dot--baseline" />}
               {candidateProbability.status === 'measured' && <circle cx={pointX} cy={y(candidateProbability.value)} r="3.5" className="timeline-dot timeline-dot--candidate" />}
               {point.pelt_marker.boundary && <line x1={pointX} x2={pointX} y1={top} y2={bottom} className="timeline-pelt" />}
               {point.baseline.alert && (
